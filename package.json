@@ -1,0 +1,20 @@
+{
+  "name": "freelancer-finder",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Freelancer Finder web app with a small persistent Node.js API",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/auth-smoke.test.js",
+    "build": "vite build",
+    "verify": "npm run build && npm test"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "vite": "^8.3.5"
+  }
+}
