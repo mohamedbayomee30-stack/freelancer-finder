@@ -46,7 +46,71 @@ var DEFAULT_CONFIG = {
 
 var DatabaseManager = class {
   constructor() {
+    this.remoteStateUrl = String(process.env.SUPABASE_STATE_URL || "").trim();
+    this.remoteAppToken = String(process.env.SUPABASE_APP_TOKEN || "");
+    this.remoteEnabled = Boolean(this.remoteStateUrl || this.remoteAppToken);
+    if (this.remoteEnabled && (!this.remoteStateUrl || !this.remoteAppToken)) {
+      throw new Error("Both SUPABASE_STATE_URL and SUPABASE_APP_TOKEN must be configured.");
+    }
+    this.saveQueue = Promise.resolve();
+    this.lastPersistenceError = null;
+    this.data = this.remoteEnabled ? null : this.loadData();
+  }
+  async initialize() {
+    if (!this.remoteEnabled) return;
+    const response = await fetch(this.remoteStateUrl, {
+      method: "GET",
+      headers: {
+        "x-app-token": this.remoteAppToken,
+        "apikey": process.env.SUPABASE_PUBLISHABLE_KEY || ""
+      }
+    });
+    if (!response.ok) throw new Error("Supabase state store is unavailable (HTTP " + response.status + ").");
+    const payload = await response.json();
+    if (payload.data && typeof payload.data === "object" && !Array.isArray(payload.data)) {
+      const loaded = payload.data;
+      loaded.users ||= [];
+      loaded.freelancers ||= [];
+      loaded.projects ||= [];
+      loaded.proposals ||= [];
+      loaded.messages ||= [];
+      loaded.offers ||= [];
+      loaded.reviews ||= [];
+      loaded.transactions ||= [];
+      loaded.communityPosts ||= [];
+      loaded.communityGroups ||= [];
+      loaded.paymentConfig ||= DEFAULT_CONFIG;
+      this.data = loaded;
+      await this.persistRemote(loaded);
+      return;
+    }
+    // Preserve the project's existing clean-install and local-data migration behavior.
     this.data = this.loadData();
+    await this.flush();
+  }
+  persistRemote(data) {
+    const snapshot = JSON.parse(JSON.stringify(data));
+    this.saveQueue = this.saveQueue.then(async () => {
+      const response = await fetch(this.remoteStateUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-app-token": this.remoteAppToken,
+          "apikey": process.env.SUPABASE_PUBLISHABLE_KEY || ""
+        },
+        body: JSON.stringify({ data: snapshot })
+      });
+      if (!response.ok) throw new Error("Supabase state write failed (HTTP " + response.status + ").");
+      this.lastPersistenceError = null;
+    }).catch((error) => {
+      this.lastPersistenceError = error;
+      console.error("Persistent database write failed:", error.message);
+    });
+    return this.saveQueue;
+  }
+  async flush() {
+    await this.saveQueue;
+    if (this.lastPersistenceError) throw this.lastPersistenceError;
   }
   loadData() {
     try {
@@ -104,6 +168,10 @@ var DatabaseManager = class {
     return initial;
   }
   saveData(data) {
+    if (this.remoteEnabled) {
+      this.persistRemote(data);
+      return;
+    }
     fs.mkdirSync(DATA_DIR, { recursive: true });
     const tempFile = DB_FILE + ".tmp";
     try {
@@ -1164,6 +1232,7 @@ apiRouter.put("/payments/config", (req, res) => {
 var __filename = fileURLToPath(import.meta.url);
 var __dirname = path2.dirname(__filename);
 async function startServer() {
+  await dbManager.initialize();
   const app = express();
   const port = Number(process.env.PORT) || 4173;
   const isProd = process.env.NODE_ENV === "production";
@@ -1184,8 +1253,22 @@ async function startServer() {
     });
   }
   
-  app.listen(port, "0.0.0.0", () => {
+  const server = app.listen(port, "0.0.0.0", () => {
     console.log(`Freelancer Finder full-stack server running on http://0.0.0.0:${port}`);
   });
+  const shutdown = (signal) => {
+    console.log(`Received ${signal}; closing server and flushing persistent data.`);
+    server.close(async () => {
+      try {
+        await dbManager.flush();
+        process.exit(0);
+      } catch (error) {
+        console.error("Final database flush failed:", error.message);
+        process.exit(1);
+      }
+    });
+  };
+  process.once("SIGTERM", () => shutdown("SIGTERM"));
+  process.once("SIGINT", () => shutdown("SIGINT"));
 }
 startServer();
