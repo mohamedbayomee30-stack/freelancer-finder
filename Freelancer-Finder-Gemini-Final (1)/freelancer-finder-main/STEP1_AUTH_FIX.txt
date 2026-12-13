@@ -1,0 +1,14 @@
+Historical note: this change predates the migration from the Node.js backend to FastAPI.
+The current Python backend and run instructions are documented in README.txt.
+
+Freelancer Finder — Step 1 authentication route fix
+
+Changes made only in script.js:
+- Login now calls /api/auth/login (the route implemented by server.js).
+- Registration now calls /api/auth/register.
+- Redirect after auth is selected from the returned user role because the API does not return data.next.
+- Logout now calls /api/auth/logout.
+
+No HTML/CSS/design or server/database files were changed in this step.
+
+Test: JavaScript syntax checked. Full browser test should be done locally using start.bat, then create a fresh client account and a fresh freelancer account.

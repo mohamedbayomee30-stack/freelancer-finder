@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#2563eb"><title>المجتمع | Freelancer Finder</title><link rel="stylesheet" href="styles.css"></head>
+<body class="community-page">
+<header class="community-global-header" aria-label="Freelancer Finder">
+  <a class="community-global-brand" href="index.html" aria-label="Freelancer Finder home"><span class="community-global-logo">F</span><span>Freelancer <strong>Finder</strong></span></a>
+  <label class="community-global-search">
+    <span aria-hidden="true" class="community-search-symbol">⌕</span>
+    <input id="communityGlobalSearch" type="search" data-placeholder-ar="ابحث عن مشاريع، مستقلين، أو منشورات..." data-placeholder-en="Search projects, freelancers, or posts..." placeholder="ابحث عن مشاريع، مستقلين، أو منشورات..." autocomplete="off" aria-label="بحث عام">
+  </label>
+  <div class="community-global-actions">
+    <span class="community-notification" role="img" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
+    <a class="community-header-account" id="communityHeaderAccount" href="client-dashboard.html">
+      <span class="community-header-avatar" id="communityHeaderAvatar">M</span>
+      <span class="community-header-user-copy"><strong id="communityHeaderName">مستخدم Freelancer Finder</strong><small id="communityHeaderRole">عميل</small></span>
+      <span class="community-header-chevron" aria-hidden="true">⌄</span>
+    </a>
+  </div>
+</header>
+<div class="dashboard"><aside class="sidebar">
+<a class="sidebar-brand hidden" data-community-brand="client" href="client-dashboard.html"><span class="logo">F</span><strong>Freelancer Finder</strong></a>
+<a class="sidebar-brand hidden" data-community-brand="freelancer" href="freelancer-profile.html"><span class="logo">F</span><strong>Freelancer Finder</strong></a>
+<nav class="side-nav community-role-nav hidden" aria-label="التنقل الرئيسي" data-community-nav="client">
+<a class="nav-item" href="client-dashboard.html"><span>🏠</span><span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+<a class="nav-item" href="client-freelancers.html"><span>👥</span><span data-ar="استكشف المستقلين" data-en="Find freelancers">استكشف المستقلين</span></a>
+<a class="nav-item" href="client-projects.html"><span>📁</span><span data-ar="مشاريعي" data-en="My projects">مشاريعي</span></a>
+<a class="nav-item" href="client-offers.html"><span>📋</span><span data-ar="الطلبات والعروض" data-en="Requests and offers">الطلبات والعروض</span></a>
+<a class="nav-item active" href="community.html"><span>🌐</span><span data-ar="المجتمع والمنشورات" data-en="Community feed">المجتمع والمنشورات</span></a>
+<a class="nav-item" href="client-chats.html"><span>💬</span><span data-ar="المحادثات" data-en="Messages">المحادثات</span></a>
+<a class="nav-item" href="job-request.html"><span>＋</span><span data-ar="طلب مشروع" data-en="New request">طلب مشروع</span></a></nav>
+<nav class="side-nav community-role-nav hidden" aria-label="Main navigation" data-community-nav="freelancer">
+<a class="nav-item" href="freelancer-profile.html"><span>🏠</span><span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a>
+<a class="nav-item" href="freelancer-portfolio.html"><span>🗂️</span><span data-ar="معرض أعمالي" data-en="My portfolio">معرض أعمالي</span></a>
+<a class="nav-item" href="freelancer-opportunities.html"><span>💼</span><span data-ar="فرص العمل" data-en="Work opportunities">فرص العمل</span></a>
+<a class="nav-item active" href="community.html"><span>🌐</span><span data-ar="المجتمع والمنشورات" data-en="Community feed">المجتمع والمنشورات</span></a>
+<a class="nav-item" href="freelancer-messages.html"><span>💬</span><span data-ar="المحادثات" data-en="Messages">المحادثات</span></a>
+<a class="nav-item" href="freelancer-account.html"><span>🧑‍💼</span><span data-ar="ملفي المهني" data-en="My profile">ملفي المهني</span></a></nav>
+<a class="secondary-btn logout-link" href="index.html" data-ar="تسجيل الخروج" data-en="Log out">تسجيل الخروج</a></aside>
+<main class="main-content"><header class="topbar"><div class="community-page-heading"><h1 data-ar="المجتمع والمنشورات" data-en="Community feed">المجتمع والمنشورات</h1><p class="small-label" data-ar="مجتمع Freelancer Finder" data-en="Freelancer Finder community">مجتمع Freelancer Finder</p><p class="community-heading-description" data-ar="شارك أفكارك، خبراتك، ومشاريعك، وتواصل مع العملاء والمستقلين." data-en="Share ideas, expertise, and projects, and connect with clients and freelancers.">شارك أفكارك، خبراتك، ومشاريعك، وتواصل مع العملاء والمستقلين.</p></div>
+<div class="page-tools"><button type="button" class="community-create-group-shortcut" data-community-toggle-group-form aria-expanded="false" aria-controls="communityGroupForm"><span aria-hidden="true">＋</span><span data-ar="إنشاء جروب" data-en="Create group">إنشاء جروب</span></button><div class="lang-switch"><button type="button" class="lang-btn active" data-set-lang="ar">AR</button><button type="button" class="lang-btn" data-set-lang="en">EN</button></div><button type="button" class="icon-btn" data-theme-toggle aria-label="تبديل الوضع">🌙</button></div></header>
+<div class="community-layout"><div class="community-main-column">
+<section class="panel community-compose-panel" aria-labelledby="communityComposerTitle">
+<div class="community-compose-layout">
+  <div class="community-compose-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+  <div class="community-compose-main">
+    <div class="community-compose-heading"><h2 id="communityComposerTitle" data-ar="شارك منشورًا مع المجتمع" data-en="Share a post with the community">شارك منشورًا مع المجتمع</h2><p class="muted" data-ar="اكتب طلبك أو اعرض خبرتك أو شارك تحديثًا." data-en="Share a project need, your expertise, or an update.">اكتب طلبك أو اعرض خبرتك أو شارك تحديثًا.</p></div>
+    <form id="communityPostForm" class="community-composer"><label class="sr-only" for="communityPostContent" data-ar="نص المنشور" data-en="Post text">نص المنشور</label>
+      <textarea id="communityPostContent" name="content" maxlength="2000" required data-placeholder-ar="اكتب بوست جديد... مثال: محتاج فريلانسر لتصميم متجر إلكتروني، أو أنا فريلانسر ومتخصص في تصميم المواقع..." data-placeholder-en="Write a post... e.g. I need a freelancer to build an online store, or I'm a web design freelancer..." placeholder="اكتب بوست جديد... مثال: محتاج فريلانسر لتصميم متجر إلكتروني، أو أنا فريلانسر ومتخصص في تصميم المواقع..."></textarea>
+      <input id="communityPostImageInput" class="community-image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <div id="communityImagePreview" class="community-image-preview hidden"><img id="communityImagePreviewImg" alt="معاينة الصورة المرفقة"><button type="button" data-community-remove-image aria-label="إزالة الصورة">×</button></div>
+      <div class="community-composer-footer">
+        <div class="community-composer-tools">
+          <button type="button" class="community-tool-button" data-community-composer-image aria-label="إضافة صورة" title="إضافة صورة"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></button>
+          <button type="button" class="community-tool-button" data-community-emoji-toggle aria-label="إضافة رمز تعبيري" aria-expanded="false" title="إضافة رمز تعبيري"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.4 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg></button>
+          <button type="button" class="community-tool-button" data-community-link-insert aria-label="إضافة رابط" title="إضافة رابط"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3A5 5 0 0 0 13 2.93l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"/></svg></button>
+          <div class="community-emoji-picker hidden" id="communityEmojiPicker" role="group" aria-label="اختيار رمز تعبيري"><button type="button" data-community-emoji="😀">😀</button><button type="button" data-community-emoji="👍">👍</button><button type="button" data-community-emoji="❤️">❤️</button><button type="button" data-community-emoji="🎉">🎉</button><button type="button" data-community-emoji="💡">💡</button><button type="button" data-community-emoji="🚀">🚀</button><button type="button" data-community-emoji="👏">👏</button></div>
+        </div>
+        <div class="community-compose-submit"><span class="muted"><span id="communityPostCharCount">0</span> / 2000</span><button type="submit" class="primary-btn" data-ar="نشر البوست" data-en="Publish post">نشر البوست</button></div>
+      </div>
+    </form>
+  </div>
+</div></section>
+<section class="panel community-feed-panel" aria-labelledby="communityFeedTitle"><div class="community-feed-heading-row"><div class="panel-header"><h2 id="communityFeedTitle" data-ar="آخر المنشورات" data-en="Latest posts">آخر المنشورات</h2></div>
+<div class="community-toolbar"><div class="field"><label class="sr-only" for="communitySearch" data-ar="ابحث في المنشورات" data-en="Search posts">ابحث في المنشورات</label><input id="communitySearch" type="search" aria-label="ابحث في المنشورات" data-placeholder-ar="ابحث في المنشورات..." data-placeholder-en="Search posts..." placeholder="ابحث في المنشورات..." autocomplete="off"></div>
+<div class="field"><label class="sr-only" for="communityAuthorFilter" data-ar="عرض المنشورات" data-en="Show posts">عرض المنشورات</label><select id="communityAuthorFilter" aria-label="عرض المنشورات"><option value="all" data-ar="من العملاء والفريلانسرز" data-en="Clients and freelancers">من العملاء والفريلانسرز</option><option value="client" data-ar="منشورات العملاء" data-en="Client posts">منشورات العملاء</option><option value="freelancer" data-ar="منشورات الفريلانسرز" data-en="Freelancer posts">منشورات الفريلانسرز</option></select></div></div></div>
+<div id="communityFeed" class="community-feed" aria-live="polite"><p class="muted">جاري تحميل المنشورات...</p></div></section></div><aside class="community-action-rail" aria-label="اختصارات المجتمع">
+<section class="panel community-quick-actions">
+<div class="panel-header"><h2 data-ar="اختصارات سريعة" data-en="Quick actions">اختصارات سريعة</h2></div>
+<div class="community-action-list">
+<button type="button" class="community-rail-btn community-rail-btn-primary" data-community-focus-composer><span aria-hidden="true">✍️</span><span data-ar="إنشاء منشور" data-en="Create a post">إنشاء منشور</span></button>
+<a class="community-rail-btn community-rail-btn-primary" href="job-request.html" data-community-role="client"><span aria-hidden="true">＋</span><span data-ar="طلب مشروع" data-en="Request a project">طلب مشروع</span></a>
+<a class="community-rail-btn" href="client-projects.html" data-community-role="client"><span aria-hidden="true">📁</span><span data-ar="إنشاء مشروع" data-en="Create a project">إنشاء مشروع</span></a>
+<a class="community-rail-btn community-rail-btn-primary" href="freelancer-opportunities.html" data-community-role="freelancer"><span aria-hidden="true">💼</span><span data-ar="استكشف المشاريع" data-en="Explore projects">استكشف المشاريع</span></a>
+<a class="community-rail-btn" href="freelancer-portfolio.html" data-community-role="freelancer"><span aria-hidden="true">🗂️</span><span data-ar="إضافة أعمالي" data-en="Add to my portfolio">إضافة أعمالي</span></a>
+<button type="button" class="community-rail-btn" data-community-toggle-group-form aria-expanded="false" aria-controls="communityGroupForm"><span aria-hidden="true">👥</span><span data-ar="إنشاء جروب" data-en="Create a group">إنشاء جروب</span></button>
+</div>
+</section>
+<section class="panel community-groups-panel" aria-labelledby="communityGroupsTitle">
+<div class="panel-header"><h2 id="communityGroupsTitle" data-ar="جروبات المجتمع" data-en="Community groups">جروبات المجتمع</h2></div>
+<p class="muted" data-ar="أنشئ مساحة مشتركة حسب المجال أو الاهتمامات، أو انضم لجروب موجود." data-en="Create a shared space by topic or interest, or join an existing group.">أنشئ مساحة مشتركة حسب المجال أو الاهتمامات، أو انضم لجروب موجود.</p>
+<form id="communityGroupForm" class="community-group-form hidden">
+<div class="field"><label for="communityGroupName" data-ar="اسم الجروب" data-en="Group name">اسم الجروب</label><input id="communityGroupName" name="name" minlength="3" maxlength="60" required data-placeholder-ar="مثال: مجتمع مصممي الويب" data-placeholder-en="e.g. Web Designers Community" placeholder="مثال: مجتمع مصممي الويب"></div>
+<div class="field"><label for="communityGroupTopic" data-ar="المجال (اختياري)" data-en="Topic (optional)">المجال (اختياري)</label><input id="communityGroupTopic" name="topic" maxlength="60" data-placeholder-ar="تصميم، برمجة، تسويق..." data-placeholder-en="Design, development, marketing..." placeholder="تصميم، برمجة، تسويق..."></div>
+<div class="field"><label for="communityGroupDescription" data-ar="وصف الجروب" data-en="Group description">وصف الجروب</label><textarea id="communityGroupDescription" name="description" rows="3" minlength="10" maxlength="500" required data-placeholder-ar="اشرح هدف الجروب ومَن يناسبه..." data-placeholder-en="Explain the group's purpose and who it is for..." placeholder="اشرح هدف الجروب ومَن يناسبه..."></textarea></div>
+<button type="submit" class="primary-btn" data-ar="إنشاء الجروب" data-en="Create group">إنشاء الجروب</button>
+</form>
+<div id="communityGroupsList" class="community-groups-list" aria-live="polite"><p class="muted" data-ar="جاري تحميل الجروبات..." data-en="Loading groups...">جاري تحميل الجروبات...</p></div>
+</section>
+</aside></div></main></div>
+<script type="module" src="/script.js"></script></body></html>

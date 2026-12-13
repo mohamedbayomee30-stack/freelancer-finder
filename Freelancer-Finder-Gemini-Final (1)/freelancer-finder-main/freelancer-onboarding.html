@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إعداد ملفك المهني | Freelancer Finder</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body.onboarding-page{min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(99,102,241,.13),transparent 30%),var(--page-bg,#f6f7fb);padding:28px 16px 48px}
+    .onboarding-shell{max-width:980px;margin:0 auto}
+    .onboarding-brand{display:flex;align-items:center;gap:12px;margin:0 0 24px;color:var(--text,#171923);font-weight:800}
+    .onboarding-brand .brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#625bf6,#8b5cf6);color:white;font-size:22px;box-shadow:0 8px 22px #625bf633}
+    .onboarding-hero{border-radius:24px;padding:28px;background:linear-gradient(125deg,#171a35,#35316b);color:white;position:relative;overflow:hidden;margin-bottom:20px}
+    .onboarding-hero:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff24;border-radius:50%;left:-65px;top:-110px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}
+    .onboarding-kicker{font-size:12px;letter-spacing:.08em;color:#c7c5ff;font-weight:800;margin:0 0 8px}
+    .onboarding-hero h1{font-size:clamp(24px,4vw,34px);margin:0 0 10px;line-height:1.35;color:white}
+    .onboarding-hero p{margin:0;color:#e0e2f8;max-width:680px;line-height:1.9}
+    .progress-card,.onboarding-section{background:var(--panel-bg,#fff);border:1px solid var(--border-color,#e8eaf2);border-radius:20px;box-shadow:0 10px 30px #1c24400a}
+    .progress-card{padding:18px 20px;margin-bottom:18px}
+    .progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;margin-bottom:10px}
+    .progress-track{height:8px;background:#eeeff6;border-radius:99px;overflow:hidden}
+    #onboardingProgress{height:100%;width:0;background:linear-gradient(90deg,#625bf6,#a78bfa);border-radius:99px;transition:width .2s}
+    .onboarding-section{padding:24px;margin-bottom:18px}
+    .section-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:20px}
+    .section-number{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#efeeff;color:#5b52e8;font-weight:900}
+    .section-heading h2{font-size:18px;margin:0 0 5px}
+    .section-heading p{font-size:13px;color:var(--muted,#737789);margin:0;line-height:1.7}
+    .onboarding-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .onboarding-field{min-width:0}
+    .onboarding-field.full{grid-column:1/-1}
+    .onboarding-field label,.field-label{display:block;font-size:14px;font-weight:750;margin-bottom:8px;color:var(--text,#202235)}
+    .required-star{color:#dc4664}
+    .onboarding-field input,.onboarding-field select,.onboarding-field textarea{width:100%;border:1px solid var(--border-color,#dfe2ec);border-radius:12px;background:var(--input-bg,#fff);color:var(--text,#222438);padding:12px 13px;font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+    .onboarding-field input:focus,.onboarding-field select:focus,.onboarding-field textarea:focus{border-color:#7770f5;box-shadow:0 0 0 3px #7770f51c}
+    .onboarding-field textarea{resize:vertical;min-height:100px;line-height:1.8}
+    .field-hint{font-size:12px;color:var(--muted,#777b8d);margin:7px 0 0;line-height:1.7}
+    .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .choice-option{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid var(--border-color,#e2e4ee);border-radius:12px;cursor:pointer;line-height:1.5;font-size:13px;background:var(--input-bg,#fff);transition:.15s}
+    .choice-option:has(input:checked){border-color:#817af6;background:#f5f4ff;color:#4940c7}
+    .choice-option input{accent-color:#665cf3;width:16px;height:16px;flex:0 0 16px}
+    .onboarding-actions{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 2px 0}
+    .onboarding-note{font-size:12px;color:var(--muted,#777b8d);line-height:1.7}
+    .onboarding-submit{border:0;border-radius:13px;padding:14px 22px;background:linear-gradient(110deg,#5b55e9,#8067f7);color:white;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 8px 20px #655cf533}
+    .onboarding-submit:disabled{opacity:.65;cursor:wait}
+    .onboarding-submit:hover{filter:brightness(1.04)}
+    @media(max-width:650px){body.onboarding-page{padding:18px 12px 34px}.onboarding-hero{padding:22px 19px}.onboarding-section{padding:18px}.onboarding-grid{grid-template-columns:1fr}.onboarding-field.full{grid-column:auto}.choice-grid{grid-template-columns:1fr}.onboarding-actions{align-items:stretch;flex-direction:column}.onboarding-submit{width:100%}}
+
+    /* Theme and contrast integration with the main Freelancer Finder design */
+    body.onboarding-page {
+      --ob-page: var(--bg, #f4f7fb);
+      --ob-card: var(--card, #ffffff);
+      --ob-panel: var(--panel, #f9fafb);
+      --ob-text: var(--text, #172033);
+      --ob-muted: var(--muted, #64748b);
+      --ob-border: var(--border, #e2e8f0);
+      background: radial-gradient(circle at 12% 8%, rgba(37,99,235,.10), transparent 30%), var(--ob-page) !important;
+      color: var(--ob-text) !important;
+      font-family: Arial, Tahoma, sans-serif;
+    }
+    body.onboarding-page .onboarding-brand,
+    body.onboarding-page .section-heading h2,
+    body.onboarding-page .onboarding-field label,
+    body.onboarding-page .field-label,
+    body.onboarding-page .progress-row { color: var(--ob-text) !important; }
+    body.onboarding-page .progress-card,
+    body.onboarding-page .onboarding-section {
+      background: var(--ob-card) !important;
+      border-color: var(--ob-border) !important;
+      color: var(--ob-text) !important;
+      box-shadow: var(--shadow, 0 12px 32px rgba(15,23,42,.08));
+    }
+    body.onboarding-page .section-heading p,
+    body.onboarding-page .field-hint,
+    body.onboarding-page .onboarding-note { color: var(--ob-muted) !important; opacity: 1 !important; }
+    body.onboarding-page .onboarding-field input,
+    body.onboarding-page .onboarding-field select,
+    body.onboarding-page .onboarding-field textarea {
+      background: var(--ob-panel) !important;
+      color: var(--ob-text) !important;
+      border: 1.5px solid var(--ob-border) !important;
+      opacity: 1 !important;
+      font-weight: 500;
+    }
+    body.onboarding-page .onboarding-field input::placeholder,
+    body.onboarding-page .onboarding-field textarea::placeholder {
+      color: var(--ob-muted) !important;
+      opacity: 1 !important;
+    }
+    body.onboarding-page .onboarding-field select option {
+      background: var(--ob-card);
+      color: var(--ob-text);
+    }
+    body.onboarding-page .choice-option {
+      background: var(--ob-panel) !important;
+      color: var(--ob-text) !important;
+      border: 1.5px solid var(--ob-border) !important;
+      opacity: 1 !important;
+      font-weight: 600;
+    }
+    body.onboarding-page .choice-option:has(input:checked) {
+      border-color: var(--primary) !important;
+      background: color-mix(in srgb, var(--primary) 14%, var(--ob-card)) !important;
+      color: var(--ob-text) !important;
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    body.onboarding-page .choice-option input {
+      accent-color: var(--primary);
+      outline-offset: 3px;
+    }
+    body.onboarding-page .onboarding-field input:focus-visible,
+    body.onboarding-page .onboarding-field select:focus-visible,
+    body.onboarding-page .onboarding-field textarea:focus-visible,
+    body.onboarding-page .choice-option:focus-within {
+      outline: 3px solid color-mix(in srgb, var(--primary) 28%, transparent);
+      border-color: var(--primary) !important;
+    }
+    body.onboarding-page .progress-track { background: var(--ob-border) !important; }
+    body.onboarding-page .section-number {
+      background: color-mix(in srgb, var(--primary) 14%, var(--ob-card)) !important;
+      color: var(--primary) !important;
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, var(--ob-border));
+    }
+    body.onboarding-page .onboarding-submit {
+      background: linear-gradient(110deg, var(--primary), var(--purple)) !important;
+      color: #fff !important;
+      opacity: 1 !important;
+    }
+    :root[data-theme="dark"] body.onboarding-page .onboarding-hero {
+      background: linear-gradient(125deg,#101a2c,#1c3150) !important;
+    }
+    :root[data-theme="dark"] body.onboarding-page .onboarding-hero p { color: #f0f5ff !important; }
+    :root[data-theme="dark"] body.onboarding-page .onboarding-kicker { color: #c8dcff !important; }
+    @media (prefers-reduced-motion: reduce) {
+      body.onboarding-page *, body.onboarding-page *::before, body.onboarding-page *::after { transition: none !important; }
+    }
+
+
+    .onboarding-topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+    .onboarding-topbar .onboarding-brand{margin:0}
+    .onboarding-page-tools{display:flex;align-items:center;gap:8px}
+    .onboarding-tool-btn{border:1.5px solid var(--border,#e2e8f0);border-radius:10px;padding:9px 12px;background:var(--card,#fff);color:var(--text,#172033);font-weight:700;cursor:pointer}
+    .onboarding-tool-btn:hover{border-color:var(--primary,#2563eb)}
+    .onboarding-tool-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 30%,transparent);outline-offset:2px}
+    @media(max-width:520px){.onboarding-topbar{align-items:flex-start}.onboarding-page-tools{width:100%}.onboarding-tool-btn{flex:1}}
+
+  </style>
+</head>
+<body class="onboarding-page">
+  <main class="onboarding-shell">
+    <div class="onboarding-topbar">
+      <div class="onboarding-brand"><span class="brand-mark">F</span><span>Freelancer Finder</span></div>
+      <div class="onboarding-page-tools" aria-label="Page preferences">
+        <button type="button" id="onboardingLangToggle" class="onboarding-tool-btn" aria-label="Change language">English</button>
+        <button type="button" id="onboardingThemeToggle" class="onboarding-tool-btn" aria-label="Toggle dark mode">🌙 <span>الوضع الداكن</span></button>
+      </div>
+    </div>
+    <section class="onboarding-hero">
+      <p class="onboarding-kicker">خطوتك الأولى نحو فرص أفضل</p>
+      <h1>خلّي العملاء يتعرفوا على شغلك الحقيقي</h1>
+      <p>جاوب على الأسئلة دي مرة واحدة عشان نجهز ملف مهني واضح يساعد العملاء يفهموا تخصصك وخبرتك وطريقة شغلك. إجاباتك هتتحفظ على حسابك.</p>
+    </section>
+    <section class="progress-card" aria-live="polite">
+      <div class="progress-row"><span>اكتمال الملف المهني</span><span id="onboardingProgressText">0%</span></div>
+      <div class="progress-track"><div id="onboardingProgress"></div></div>
+      <p class="field-hint">الحقول بعلامة <span class="required-star">*</span> مطلوبة. تقدر ترجع تعدّل بياناتك لاحقًا من ملفك الشخصي.</p>
+    </section>
+    <form id="freelancerOnboardingForm">
+      <section class="onboarding-section">
+        <div class="section-heading"><span class="section-number">01</span><div><h2>بياناتك المهنية</h2><p>عرّف العميل بنفسك وبالمجال اللي بتقدّم فيه خدماتك.</p></div></div>
+        <div class="onboarding-grid">
+          <div class="onboarding-field"><label for="onboardName">1. الاسم اللي هيظهر للعملاء <span class="required-star">*</span></label><input id="onboardName" required maxlength="80" placeholder="اكتب اسمك المهني"></div>
+          <div class="onboarding-field"><label for="onboardSpecialty">2. تخصصك الأساسي <span class="required-star">*</span></label><select id="onboardSpecialty" required><option value="">اختار التخصص</option><option value="تطوير الويب والتطبيقات">تطوير الويب والتطبيقات</option><option value="تصميم الجرافيك والهوية البصرية">تصميم الجرافيك والهوية البصرية</option><option value="UI/UX">تصميم تجربة وواجهة المستخدم UI/UX</option><option value="التسويق الرقمي">التسويق الرقمي والإعلانات</option><option value="كتابة المحتوى والترجمة">كتابة المحتوى والترجمة</option><option value="الفيديو والموشن جرافيك">الفيديو والمونتاج والموشن جرافيك</option><option value="البيانات والذكاء الاصطناعي">البيانات والذكاء الاصطناعي</option><option value="الأعمال والإدارة">الأعمال والإدارة والمساعد الافتراضي</option><option value="أخرى">تخصص آخر</option></select></div>
+          <div class="onboarding-field full"><span class="field-label">3. ما الخدمات التي تقدر تقدمها؟ <span class="required-star">*</span></span><div class="choice-grid">
+            <label class="choice-option"><input type="checkbox" name="onboardServices" value="تنفيذ مشروع من البداية للنهاية">تنفيذ مشروع كامل من البداية للنهاية</label>
+            <label class="choice-option"><input type="checkbox" name="onboardServices" value="تطوير وتحسين عمل موجود">تطوير أو تحسين عمل موجود</label>
+            <label class="choice-option"><input type="checkbox" name="onboardServices" value="استشارات وتخطيط">استشارات وتخطيط</label>
+            <label class="choice-option"><input type="checkbox" name="onboardServices" value="صيانة ودعم فني">صيانة ودعم فني</label>
+            <label class="choice-option"><input type="checkbox" name="onboardServices" value="تصميم ونماذج أولية">تصميم ونماذج أولية</label>
+            <label class="choice-option"><input type="checkbox" name="onboardServices" value="كتابة ومراجعة محتوى">كتابة ومراجعة محتوى</label>
+          </div><p class="field-hint">اختار خدمة واحدة على الأقل.</p></div>
+          <div class="onboarding-field"><label for="onboardExperience">4. سنوات الخبرة <span class="required-star">*</span></label><select id="onboardExperience" required><option value="">اختار مستوى الخبرة</option><option value="أقل من سنة">أقل من سنة</option><option value="1–2 سنة">من سنة إلى سنتين</option><option value="3–5 سنوات">من 3 إلى 5 سنوات</option><option value="6–9 سنوات">من 6 إلى 9 سنوات</option><option value="10 سنوات أو أكثر">10 سنوات أو أكثر</option></select></div>
+          <div class="onboarding-field"><label for="onboardSkills">5. أهم مهاراتك <span class="required-star">*</span></label><input id="onboardSkills" required placeholder="مثال: React، تصميم الشعارات، SEO"><p class="field-hint">افصل بين المهارات بفاصلة.</p></div>
+          <div class="onboarding-field full"><label for="onboardTools">6. البرامج والأدوات اللي بتستخدمها <span class="required-star">*</span></label><input id="onboardTools" required placeholder="مثال: Figma، Photoshop، Excel، VS Code"></div>
+          <div class="onboarding-field"><label for="onboardLanguages">7. اللغات ومستوى إتقانك لكل لغة <span class="required-star">*</span></label><input id="onboardLanguages" required placeholder="مثال: العربية - ممتاز، الإنجليزية - جيد جدًا"></div>
+        </div>
+      </section>
+      <section class="onboarding-section">
+        <div class="section-heading"><span class="section-number">02</span><div><h2>أعمالك وطريقتك</h2><p>ساعد العميل يشوف خبرتك ويفهم إيه اللي بيميزك.</p></div></div>
+        <div class="onboarding-grid">
+          <div class="onboarding-field full"><label for="onboardPortfolio">8. رابط معرض الأعمال أو نماذج سابقة</label><input id="onboardPortfolio" type="url" placeholder="https://your-portfolio.com"><p class="field-hint">لو معندكش معرض أعمال جاهز، سيب الحقل فاضي دلوقتي.</p></div>
+          <div class="onboarding-field full"><label for="onboardSamples">9. اذكر مشروعين أو إنجازين تفتخر بيهم <span class="required-star">*</span></label><textarea id="onboardSamples" required minlength="10" placeholder="اكتب نوع المشروع، دورك فيه، والنتيجة اللي وصلت لها..."></textarea></div>
+          <div class="onboarding-field full"><label for="onboardBio">10. نبذة مهنية عنك <span class="required-star">*</span></label><textarea id="onboardBio" required minlength="20" maxlength="1500" placeholder="عرّف بنفسك، نوع المشكلات اللي بتساعد العملاء في حلها، وإيه اللي بيميز أسلوب شغلك..."></textarea><p class="field-hint">يفضل كتابة نبذة من جملتين إلى خمس جمل.</p></div>
+          <div class="onboarding-field"><label for="onboardWorkType">11. نوع المشاريع اللي تفضّلها <span class="required-star">*</span></label><select id="onboardWorkType" required><option value="">اختار نوع المشاريع</option><option>مشاريع قصيرة</option><option>مشاريع طويلة</option><option>عمل مستمر مع عميل</option><option>عمل بدوام جزئي</option><option>كل الأنواع</option></select></div>
+          <div class="onboarding-field"><label for="onboardRate">12. السعر المبدئي بالدولار لكل ساعة <span class="required-star">*</span></label><input id="onboardRate" type="number" required min="0" max="100000" step="0.5" placeholder="مثال: 15"><p class="field-hint">اختار سعرًا مناسبًا لخبرتك؛ تقدر تفاوض على كل مشروع بشكل منفصل.</p></div>
+        </div>
+      </section>
+      <section class="onboarding-section">
+        <div class="section-heading"><span class="section-number">03</span><div><h2>التوافر والتواصل</h2><p>حدد قدرتك على استقبال المشاريع والتعامل مع العملاء.</p></div></div>
+        <div class="onboarding-grid">
+          <div class="onboarding-field"><label for="onboardAvailability">13. التوافر وعدد الساعات أسبوعيًا <span class="required-star">*</span></label><select id="onboardAvailability" required><option value="">اختار التوافر والوقت</option><option value="متاح حاليًا — أقل من 5 ساعات أسبوعيًا">متاح حاليًا — أقل من 5 ساعات أسبوعيًا</option><option value="متاح حاليًا — 5 إلى 10 ساعات أسبوعيًا">متاح حاليًا — 5 إلى 10 ساعات أسبوعيًا</option><option value="متاح حاليًا — 11 إلى 20 ساعة أسبوعيًا">متاح حاليًا — 11 إلى 20 ساعة أسبوعيًا</option><option value="متاح حاليًا — أكثر من 20 ساعة أسبوعيًا">متاح حاليًا — أكثر من 20 ساعة أسبوعيًا</option><option value="متاح جزئيًا">متاح جزئيًا</option><option value="متاح خلال أسبوعين">متاح خلال أسبوعين</option><option value="غير متاح حاليًا">غير متاح حاليًا</option></select></div>
+          
+          <div class="onboarding-field"><label for="onboardResponse">14. وقت الرد المعتاد على العملاء <span class="required-star">*</span></label><select id="onboardResponse" required><option value="">اختار وقت الرد</option><option>أقل من ساعة</option><option>خلال عدة ساعات</option><option>خلال 24 ساعة</option><option>خلال يومين</option></select></div>
+          <div class="onboarding-field"><label for="onboardCommunication">15. طريقة التواصل المفضلة <span class="required-star">*</span></label><select id="onboardCommunication" required><option value="">اختار طريقة التواصل</option><option>رسائل المنصة</option><option>مكالمات صوتية عند الحاجة</option><option>اجتماعات فيديو عند الحاجة</option><option>رسائل المنصة واجتماعات عند الحاجة</option></select></div>
+        </div>
+      </section>
+      <div class="onboarding-actions">
+        <p class="onboarding-note">🔒 إجاباتك هتتربط بحسابك وتُحفظ في قاعدة بيانات الموقع بعد نجاح الحفظ.</p>
+        <button class="onboarding-submit" type="submit">حفظ الإجابات والدخول إلى الموقع ←</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      const langKey = 'language';
+      const themeKey = 'theme';
+      const arText = {
+        kicker:'خطوتك الأولى نحو فرص أفضل',
+        title:'خلّي العملاء يتعرفوا على شغلك الحقيقي',
+        intro:'جاوب على الأسئلة دي مرة واحدة عشان نجهز ملف مهني واضح يساعد العملاء يفهموا تخصصك وخبرتك وطريقة شغلك. إجاباتك هتتحفظ على حسابك.',
+        progress:'اكتمال الملف المهني',
+        hint:'الحقول بعلامة * مطلوبة. تقدر ترجع تعدّل بياناتك لاحقًا من ملفك الشخصي.',
+        sec1:'بياناتك المهنية', sec1p:'عرّف العميل بنفسك وبالمجال اللي بتقدّم فيه خدماتك.',
+        sec2:'خبرتك وطريقة شغلك', sec2p:'وضح خبرتك والأدوات والمشروعات اللي تقدر تنفذها.',
+        sec3:'التوافر والتواصل', sec3p:'حدد قدرتك على استقبال المشاريع والتعامل مع العملاء.',
+        save:'حفظ الإجابات والدخول إلى الموقع ←', note:'🔒 إجاباتك هتتحفظ على حسابك بعد نجاح الحفظ.',
+        dark:'الوضع الداكن', light:'الوضع الفاتح', english:'English', arabic:'العربية'
+      };
+      const enText = {
+        kicker:'Your first step toward better opportunities',
+        title:'Help clients understand your real expertise',
+        intro:'Answer these questions once to create a clear professional profile that helps clients understand your specialty, experience, and working style. Your answers will be saved to your account.',
+        progress:'Professional profile completion',
+        hint:'Fields marked * are required. You can update your details later from your profile.',
+        sec1:'Professional details', sec1p:'Introduce yourself and the services you provide.',
+        sec2:'Experience and working style', sec2p:'Share your experience, tools, and the projects you can deliver.',
+        sec3:'Availability and communication', sec3p:'Tell clients when you are available and how you prefer to work.',
+        save:'Save answers and continue →', note:'🔒 Your answers will be saved to your account after a successful save.',
+        dark:'Dark mode', light:'Light mode', english:'English', arabic:'العربية'
+      };
+      const translations = [
+        ['خطوتك الأولى نحو فرص أفضل','Your first step toward better opportunities'],
+        ['خلّي العملاء يتعرفوا على شغلك الحقيقي','Help clients understand your real expertise'],
+        ['جاوب على الأسئلة دي مرة واحدة عشان نجهز ملف مهني واضح يساعد العملاء يفهموا تخصصك وخبرتك وطريقة شغلك. إجاباتك هتتحفظ على حسابك.','Answer these questions once to create a clear professional profile that helps clients understand your specialty, experience, and working style. Your answers will be saved to your account.'],
+        ['اكتمال الملف المهني','Professional profile completion'],
+        ['الحقول بعلامة','Fields marked'],
+        ['مطلوبة. تقدر ترجع تعدّل بياناتك لاحقًا من ملفك الشخصي.','are required. You can update your details later from your profile.'],
+        ['بياناتك المهنية','Professional details'],
+        ['عرّف العميل بنفسك وبالمجال اللي بتقدّم فيه خدماتك.','Introduce yourself and the services you provide.'],
+        ['خبرتك وطريقة شغلك','Experience and working style'],
+        ['وضح خبرتك والأدوات والمشروعات اللي تقدر تنفذها.','Share your experience, tools, and the projects you can deliver.'],
+        ['التوافر والتواصل','Availability and communication'],
+        ['حدد قدرتك على استقبال المشاريع والتعامل مع العملاء.','Tell clients when you are available and how you prefer to work.'],
+        ['حفظ الإجابات والدخول إلى الموقع ←','Save answers and continue →'],
+        ['🔒 إجاباتك هتتحفظ على حسابك بعد نجاح الحفظ.','🔒 Your answers will be saved to your account after a successful save.']
+      ];
+      function translateText(el, from, to) {
+        if (!el || !el.childNodes) return;
+        for (const node of [...el.childNodes]) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            let value = node.nodeValue;
+            for (const [ar,en] of translations) {
+              if (value.includes(ar)) value = value.replace(ar,en);
+              else if (value.includes(en)) value = value.replace(en,ar);
+            }
+            node.nodeValue = value;
+          } else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','INPUT','TEXTAREA','SELECT','OPTION'].includes(node.tagName)) {
+            translateText(node, from, to);
+          }
+        }
+      }
+      function setLang(lang) {
+        const next = lang === 'en' ? 'en' : 'ar';
+        const previous = document.documentElement.lang === 'en' ? 'en' : 'ar';
+        if (next !== previous) translateText(document.body, previous, next);
+        document.documentElement.lang = next;
+        document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+        localStorage.setItem(langKey, next);
+        const langBtn = document.getElementById('onboardingLangToggle');
+        if (langBtn) langBtn.textContent = next === 'ar' ? 'English' : 'العربية';
+        const themeBtn = document.getElementById('onboardingThemeToggle');
+        if (themeBtn) themeBtn.innerHTML = document.documentElement.dataset.theme === 'dark'
+          ? '☀️ <span>' + (next === 'ar' ? lightText : 'Light mode') + '</span>'
+          : '🌙 <span>' + (next === 'ar' ? darkText : 'Dark mode') + '</span>';
+      }
+      const darkText = 'الوضع الداكن', lightText = 'الوضع الفاتح';
+      function setTheme(theme) {
+        const next = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        document.body.dataset.theme = next;
+        localStorage.setItem(themeKey, next);
+        const btn = document.getElementById('onboardingThemeToggle');
+        if (btn) btn.innerHTML = next === 'dark'
+          ? '☀️ <span>' + (document.documentElement.lang === 'ar' ? lightText : 'Light mode') + '</span>'
+          : '🌙 <span>' + (document.documentElement.lang === 'ar' ? darkText : 'Dark mode') + '</span>';
+      }
+      document.getElementById('onboardingLangToggle')?.addEventListener('click', () => {
+        setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar');
+      });
+      document.getElementById('onboardingThemeToggle')?.addEventListener('click', () => {
+        setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+      setTheme(localStorage.getItem(themeKey) || document.documentElement.dataset.theme || 'light');
+      setLang(localStorage.getItem(langKey) || document.documentElement.lang || 'ar');
+    })();
+  </script>
+
+  <script type="module" src="/script.js"></script>
+  <script>
+    const servicesBoxes = [...document.querySelectorAll('[name="onboardServices"]')];
+    function validateServices() {
+      const selected = servicesBoxes.some(box => box.checked);
+      const firstBox = servicesBoxes[0];
+      if (firstBox) firstBox.setCustomValidity(selected ? '' : 'اختار خدمة واحدة على الأقل.');
+    }
+    servicesBoxes.forEach(box => box.addEventListener('change', validateServices));
+    validateServices();
+  </script>
+</body>
+</html>
