@@ -4,15 +4,34 @@ const tokenKey = 'ff_token';
 const userKey = 'ff_user';
 const $ = (id) => document.getElementById(id);
 const t = (ar, en) => currentLanguage === 'ar' ? ar : en;
-function getToken() { return localStorage.getItem(tokenKey) || ''; }
-function getUser() { try { return JSON.parse(localStorage.getItem(userKey) || 'null'); } catch { return null; } }
-function setSession(data) { if (data.token) localStorage.setItem(tokenKey, data.token); if (data.user) localStorage.setItem(userKey, JSON.stringify(data.user)); }
+function readStoredValue(key) {
+  try { const value = localStorage.getItem(key); if (value) return value; } catch {}
+  try { return sessionStorage.getItem(key) || ''; } catch { return ''; }
+}
+function writeStoredValue(key, value) {
+  let saved = false;
+  for (const storage of [localStorage, sessionStorage]) {
+    try { storage.setItem(key, value); saved = true; } catch {}
+  }
+  return saved;
+}
+function getToken() { return readStoredValue(tokenKey); }
+function getUser() { try { return JSON.parse(readStoredValue(userKey) || 'null'); } catch { return null; } }
+function setSession(data) {
+  if (!data?.token || !data?.user?.role) throw new Error(t('لم يستطع الموقع تأكيد جلسة الدخول. حاول مرة أخرى.','The app could not confirm your sign-in session. Please try again.'));
+  const tokenSaved = writeStoredValue(tokenKey, data.token);
+  const userSaved = writeStoredValue(userKey, JSON.stringify(data.user));
+  if (!tokenSaved || !userSaved) {
+    clearSession();
+    throw new Error(t('المتصفح منع حفظ جلسة الدخول. فعّل تخزين الموقع ثم حاول مرة أخرى.','The browser blocked session storage. Enable site storage and try again.'));
+  }
+}
 function destinationForRole(role, onboardingCompleted = false) {
   if (role === 'freelancer') return onboardingCompleted ? 'freelancer-profile.html' : 'freelancer-onboarding.html';
   if (role === 'admin') return 'admin-dashboard.html';
   return 'client-dashboard.html';
 }
-function clearSession() { localStorage.removeItem(tokenKey); localStorage.removeItem(userKey); }
+function clearSession() { for (const storage of [localStorage, sessionStorage]) { try { storage.removeItem(tokenKey); storage.removeItem(userKey); } catch {} } }
 if (window.location.pathname.endsWith('/freelancer-profile.html')) {
   const activeUser = getUser();
   if (activeUser?.role === 'freelancer' && !activeUser.onboardingCompleted) {
@@ -31,7 +50,11 @@ async function api(path, options = {}) {
     throw new Error(t('تعذر الاتصال بخادم الموقع. شغّل ملف start.bat الموجود داخل مجلد Project وانتظر فتح الموقع، ثم جرّب مرة أخرى.','Could not connect to the app server. Run start.bat inside the Project folder, wait for the site to open, then try again.'));
   }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error || t('حصل خطأ. حاول مرة أخرى.','Something went wrong. Please try again.'));
+  if (!response.ok) {
+    const error = new Error(data.error || t('حصل خطأ. حاول مرة أخرى.','Something went wrong. Please try again.'));
+    error.status = response.status;
+    throw error;
+  }
   return data;
 }
 function notify(message, type='error') {
@@ -50,6 +73,7 @@ function applyLanguage(language) {
   document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]').forEach(el => { el.placeholder = currentLanguage === 'ar' ? el.dataset.placeholderAr : el.dataset.placeholderEn; });
   document.querySelectorAll('[data-set-lang]').forEach(button=>button.classList.toggle('active',button.dataset.setLang===currentLanguage));
   const chatTitle=$('chatTitle'); if(chatTitle) chatTitle.textContent=t('مساعد Freelancer Finder','Freelancer Finder Assistant');
+  updateChatLanguage();
   if ($('chatQuickActions')) renderQuickActions();
 }
 applyTheme(localStorage.getItem('theme') || 'light');
@@ -62,14 +86,32 @@ const clientOnlyPages = ['client-dashboard.html','client-freelancers.html','clie
 const freelancerOnlyPages = ['freelancer-profile.html','freelancer-portfolio.html','freelancer-opportunities.html','freelancer-messages.html','freelancer-account.html','freelancer-onboarding.html'];
 const sharedRolePages = ['community.html'];
 const protectedPages = [...clientOnlyPages, ...freelancerOnlyPages, ...sharedRolePages];
-if (protectedPages.includes(pageName) && !getToken()) location.replace('index.html');
+const isProtectedPage = protectedPages.includes(pageName);
+if (isProtectedPage && !getToken()) location.replace('index.html');
 const initialUser = getUser();
+if (isProtectedPage && getToken()) {
+  const activeToken = getToken();
+  api('/api/auth/me').then(({ user }) => {
+    if (user) setSession({ token: activeToken, user });
+  }).catch(error => {
+    if (error.status === 401) {
+      clearSession();
+      location.replace('index.html');
+      return;
+    }
+    notify(t('تعذر التحقق من الجلسة الآن. تأكد أن الخادم يعمل ثم حدّث الصفحة.','Could not verify your session. Make sure the server is running, then refresh the page.'));
+  });
+}
 
 /* Shared community feed: persistent posts, comments, likes and share links. */
 let communityPostsCache = [];
 let communityGroupsCache = [];
 let communityPostImageData = '';
 let communityTargetScrolled = false;
+let communityFeedLoading = false;
+let communityGroupsLoading = false;
+let communityFeedOffset = 0;
+let communityFeedHasMore = false;
 async function compressCommunityImage(file) {
   if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type)) {
     throw new Error(t('اختَر صورة بصيغة JPG أو PNG أو WebP.','Choose a JPG, PNG, or WebP image.'));
@@ -108,7 +150,7 @@ function renderCommunityFeedFromCache() {
     return !query || searchable.includes(query);
   });
   if (!posts.length) {
-    host.innerHTML = `<div class="empty-state compact"><span class="empty-state-icon">📝</span><strong>${t('لسه مفيش منشورات هنا','No posts here yet')}</strong><p>${t('ابدأ أول منشور أو غيّر الفلتر عشان تشوف منشورات تانية.','Create the first post or change the filter to see other posts.')}</p></div>`;
+    host.innerHTML = `<div class="empty-state compact"><span class="empty-state-icon">📝</span><strong>${t('لسه مفيش منشورات هنا','No posts here yet')}</strong><p>${t('ابدأ أول منشور أو غيّر الفلتر عشان تشوف منشورات تانية.','Create the first post or change the filter to see other posts.')}</p></div>${communityFeedHasMore ? `<div class="community-load-more-wrap"><button type="button" class="secondary-btn community-load-more" data-community-load-more>${t('تحميل منشورات أقدم','Load older posts')}</button></div>` : ''}`;
     return;
   }
   host.innerHTML = posts.map(post => {
@@ -138,7 +180,7 @@ function renderCommunityFeedFromCache() {
         <form class="community-comment-form" data-post-id="${postId}"><label class="sr-only" for="comment-${postId}">${t('اكتب تعليقك','Write a comment')}</label><textarea id="comment-${postId}" name="content" rows="1" maxlength="800" required placeholder="${t('اكتب تعليقًا...','Write a comment...')}"></textarea><button type="submit" class="primary-btn">${t('إرسال','Post')}</button></form>
       </section>
     </article>`;
-  }).join('');
+  }).join('') + (communityFeedHasMore ? `<div class="community-load-more-wrap"><button type="button" class="secondary-btn community-load-more" data-community-load-more>${t('تحميل منشورات أقدم','Load older posts')}</button></div>` : '');
   const shareTarget = new URLSearchParams(location.search).get('post');
   const target = shareTarget ? document.getElementById(`community-post-${shareTarget}`) : null;
   if (target && !communityTargetScrolled) { communityTargetScrolled = true; target.scrollIntoView({ behavior:'smooth', block:'center' }); }
@@ -162,30 +204,42 @@ function renderCommunityGroupsFromCache() {
   }).join("");
 }
 async function loadCommunityGroups({ quiet = false } = {}) {
-  const host = $("communityGroupsList"); if (!host) return;
+  const host = $("communityGroupsList"); if (!host || communityGroupsLoading) return;
   if (!["client","freelancer"].includes(getUser()?.role)) {
     host.innerHTML = '<p class="muted">' + t("سجّل الدخول بحساب عميل أو فريلانسر لعرض الجروبات.","Sign in as a client or freelancer to view groups.") + '</p>';
     return;
   }
   if (!quiet) host.innerHTML = '<p class="muted">' + t("جاري تحميل الجروبات...","Loading groups...") + '</p>';
+  communityGroupsLoading = true;
   try {
     const { groups = [] } = await api("/api/community/groups");
     communityGroupsCache = groups;
     renderCommunityGroupsFromCache();
   } catch (error) {
-    host.innerHTML = '<p class="muted">' + escapeHtml(error.message) + '</p>';
+    if (!quiet) host.innerHTML = '<p class="muted">' + escapeHtml(error.message) + '</p>';
+  } finally {
+    communityGroupsLoading = false;
   }
 }
 
-async function loadCommunityFeed({ quiet = false } = {}) {
-  const host = $('communityFeed'); if (!host) return;
+async function loadCommunityFeed({ quiet = false, append = false } = {}) {
+  const host = $('communityFeed'); if (!host || communityFeedLoading) return;
   if (!['client','freelancer'].includes(getUser()?.role)) {
     host.innerHTML = `<p class="muted">${t('سجّل الدخول بحساب عميل أو فريلانسر لعرض المجتمع.','Sign in as a client or freelancer to view the community.')}</p>`;
     return;
   }
-  if (!quiet) host.innerHTML = `<p class="muted">${t('جاري تحميل المنشورات...','Loading posts...')}</p>`;
-  try { const { posts = [] } = await api('/api/community/posts'); communityPostsCache = posts; renderCommunityFeedFromCache(); }
-  catch (error) { host.innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`; }
+  if (!append) { communityFeedOffset = 0; communityFeedHasMore = false; }
+  if (!quiet && !append) host.innerHTML = `<p class="muted">${t('جاري تحميل المنشورات...','Loading posts...')}</p>`;
+  communityFeedLoading = true;
+  try {
+    const offset = append ? communityFeedOffset : 0;
+    const { posts = [], hasMore = false, nextOffset } = await api(`/api/community/posts?offset=${offset}&limit=25`);
+    communityPostsCache = append ? communityPostsCache.concat(posts) : posts;
+    communityFeedOffset = Number.isInteger(nextOffset) ? nextOffset : communityPostsCache.length;
+    communityFeedHasMore = Boolean(hasMore);
+    renderCommunityFeedFromCache();
+  } catch (error) { if (!quiet) host.innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`; }
+  finally { communityFeedLoading = false; }
 }
 document.addEventListener('input', event => {
   if (event.target.closest('#communityGlobalSearch')) {
@@ -273,6 +327,12 @@ document.addEventListener('submit', async event => {
   }
 });
 document.addEventListener('click', async event => {
+  const loadMoreButton = event.target.closest('[data-community-load-more]');
+  if (loadMoreButton) {
+    loadMoreButton.disabled = true;
+    await loadCommunityFeed({ quiet:true, append:true });
+    return;
+  }
   const imageTool = event.target.closest('[data-community-composer-image]');
   if (imageTool) { $('communityPostImageInput')?.click(); return; }
   const removeImage = event.target.closest('[data-community-remove-image]');
@@ -542,7 +602,7 @@ if (onboardingForm) {
       };
       try {
         const result = await api('/api/freelancer/profile', { method: 'POST', body: JSON.stringify(payload) });
-        if (result.user) localStorage.setItem(userKey, JSON.stringify(result.user));
+        if (result.user) writeStoredValue(userKey, JSON.stringify(result.user));
         notify(t('تم حفظ إجاباتك بنجاح! جاري فتح لوحة الفريلانسر.','Your answers were saved! Opening your freelancer dashboard.'), 'success');
         setTimeout(() => { window.location.href = 'freelancer-profile.html'; }, 650);
       } catch (error) {
@@ -561,7 +621,7 @@ if(profileForm){
   const user=getUser(); if(user && user.role!=='freelancer') { notify(t('هذه الصفحة مخصصة لعرض ملفات الفريلانسرز للعملاء.','Clients can view freelancer profiles here.'),'info'); profileForm.closest('.form-panel')?.classList.add('hidden'); }
   if(user && $('profileName') && !$('profileName').value) $('profileName').value=user.name;
   profileForm.addEventListener('submit',async event=>{event.preventDefault(); const button=profileForm.querySelector('[type="submit"]');button.disabled=true;
-    try{const data=await api('/api/freelancer/profile',{method:'POST',body:JSON.stringify({name:$('profileName').value,title:$('profileTitle').value,skills:$('profileSkills').value,experience:$('profileExperience').value,rate:$('profileRate').value,availability:$('profileAvailability').value,bio:$('profileBio').value,portfolio:$('profilePortfolio').value,category:$('profileCategory')?.value||'',tools:$('profileTools')?.value||'',education:$('profileEducation')?.value||'',workSamples:$('profileWorkSamples')?.value||'',workType:$('profileWorkType')?.value||'',languages:$('profileLanguages')?.value||'',responseTime:$('profileResponseTime')?.value||''})}); if(data.user)localStorage.setItem(userKey,JSON.stringify(data.user));notify(t('تم حفظ ملفك بنجاح، وأصبح ظاهرًا للعملاء.','Your profile was saved and is now visible to clients.'),'success');setTimeout(()=>window.location.href='freelancer-profile.html',700);}
+    try{const data=await api('/api/freelancer/profile',{method:'POST',body:JSON.stringify({name:$('profileName').value,title:$('profileTitle').value,skills:$('profileSkills').value,experience:$('profileExperience').value,rate:$('profileRate').value,availability:$('profileAvailability').value,bio:$('profileBio').value,portfolio:$('profilePortfolio').value,category:$('profileCategory')?.value||'',tools:$('profileTools')?.value||'',education:$('profileEducation')?.value||'',workSamples:$('profileWorkSamples')?.value||'',workType:$('profileWorkType')?.value||'',languages:$('profileLanguages')?.value||'',responseTime:$('profileResponseTime')?.value||''})}); if(data.user)writeStoredValue(userKey,JSON.stringify(data.user));notify(t('تم حفظ ملفك بنجاح، وأصبح ظاهرًا للعملاء.','Your profile was saved and is now visible to clients.'),'success');setTimeout(()=>window.location.href='freelancer-profile.html',700);}
     catch(error){notify(error.message);}finally{button.disabled=false;}
   });
 }
@@ -573,7 +633,7 @@ async function renderFreelancers() {
    const search=($('freelancerSearch')?.value||'').trim().toLowerCase(); const filtered=freelancers.filter(f=>`${f.name} ${f.title} ${f.skills}`.toLowerCase().includes(search));
    const count=$('freelancerCount');if(count)count.textContent=String(freelancers.length);
    if(!filtered.length){container.innerHTML=`<div class="empty-state"><span class="empty-state-icon">${search?'🔎':'🌱'}</span><h3>${search?t('لا توجد نتائج مطابقة','No matching results'):t('لسه مفيش فريلانسرز مسجلين','No freelancers have joined yet')}</h3><p>${search?t('جرّب البحث بكلمة مختلفة.','Try a different search term.'):t('لما فريلانسر يكمل بياناته، ملفه هيظهر هنا تلقائيًا.','When a freelancer completes their profile, it will appear here automatically.')}</p></div>`;return;}
-   container.innerHTML=filtered.map(f=>`<article class="freelancer-item live-freelancer-card">${avatarMarkup(f,f.name,'avatar')}<div class="freelancer-info"><strong>${escapeHtml(f.name)}</strong><p>${escapeHtml(f.title)}</p><p class="freelancer-skills">${escapeHtml(f.skills)}</p><small>${t('الخبرة: ','Experience: ')}${escapeHtml(f.experience)}</small></div><div class="freelancer-meta"><span class="rating">${t('السعر','Rate')}: $${Number(f.rate).toLocaleString()}</span><a class="primary-btn" href="freelancer-public-profile.html?id=${encodeURIComponent(f.id)}">${t('عرض الملف','View profile')}</a></div></article>`).join('');
+   container.innerHTML=filtered.map(f=>`<article class="freelancer-item live-freelancer-card">${avatarMarkup(f,f.name,'avatar')}<div class="freelancer-info"><strong>${escapeHtml(f.name)}</strong><p>${escapeHtml(f.title)}</p><p class="freelancer-skills">${escapeHtml(f.skills)}</p><small>${t('الخبرة: ','Experience: ')}${escapeHtml(f.experience)}</small></div><div class="freelancer-meta"><span class="rating">${t('السعر','Rate')}: $${Number(f.rate).toLocaleString()}</span><a class="primary-btn freelancer-profile-link" data-freelancer-profile-link href="freelancer-public-profile.html?id=${encodeURIComponent(f.id)}">${t('عرض الملف','View profile')}</a></div></article>`).join('');
  }catch(error){container.innerHTML=`<div class="empty-state"><h3>${t('تعذر تحميل الفريلانسرز','Could not load freelancers')}</h3><p>${escapeHtml(error.message)}</p></div>`;}
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -639,11 +699,40 @@ async function renderClientProjectProposals(projects){
  }catch(error){host.innerHTML=`<p class="muted">${escapeHtml(error.message)}</p>`;}
 }
 
-async function renderProfile(){const host=$('publicFreelancerProfile');if(!host)return;try{const {freelancers=[]}=await api('/api/freelancers');const params=new URLSearchParams(location.search);const id=params.get('id');let profile=id?freelancers.find(f=>f.id===id):null;const user=getUser();if(!profile&&user?.role==='freelancer')profile=freelancers.find(f=>f.userId===user.id);if(!profile){host.innerHTML=`<div class="empty-state"><span class="empty-state-icon">🧑‍💼</span><h3>${t('ملفك لسه مش مكتمل','Your profile is not complete yet')}</h3><p>${t('أكمل بياناتك عشان تظهر للعملاء وتبدأ تستقبل فرص مناسبة.','Complete your profile to appear to clients and discover opportunities.')}</p><a class="primary-btn" href="freelancer-profile.html?edit=1">${t('إكمال الملف','Complete profile')}</a></div>`;return;}
- if(user?.role==='freelancer' && !id){[['profileName',profile.name],['profileTitle',profile.title],['profileSkills',profile.skills],['profileExperience',profile.experience],['profileRate',profile.rate],['profileAvailability',profile.availability],['profileBio',profile.bio],['profilePortfolio',profile.portfolio],['profileCategory',profile.category],['profileTools',profile.tools],['profileEducation',profile.education],['profileWorkSamples',profile.workSamples],['profileWorkType',profile.workType],['profileLanguages',profile.languages],['profileResponseTime',profile.responseTime]].forEach(([field,value])=>{const input=$(field);if(input && !input.value)input.value=value??'';});}
- const avatarPreview=$('avatarPreview');
- if(avatarPreview && typeof profile.avatar==='string' && /^data:image\/(?:jpeg|png|webp);base64,/.test(profile.avatar)){avatarPreview.src=profile.avatar;avatarPreview.classList.remove('hidden');$('avatarPreviewPlaceholder')?.classList.add('hidden');}
-host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">$${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span></div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\/\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener">${escapeHtml(profile.portfolio)}</a></p>`:''}${[['التخصص','category'],['الخدمات','services'],['الأدوات','tools'],['التعليم والشهادات','education'],['نماذج الأعمال','workSamples'],['نوع العمل المفضل','workType'],['اللغات','languages'],['مستوى الإنجليزية','englishLevel'],['الساعات الأسبوعية','weeklyHours'],['طريقة التواصل','communicationPreference'],['وقت الرد','responseTime']].filter(([,key])=>profile[key] && (Array.isArray(profile[key]) ? profile[key].length : true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">تعديل بيانات الملف</a></div>`:''}`;}catch(error){host.innerHTML=`<div class="empty-state">${escapeHtml(error.message)}</div>`;}}
+async function renderProfile(){
+ const host=$('publicFreelancerProfile');
+ if(!host)return;
+ try{
+  const params=new URLSearchParams(location.search);
+  const id=params.get('id');
+  const user=getUser();
+  let profile=null;
+  if(id){
+   // Use the exact profile endpoint instead of downloading every freelancer.
+   const result=await api(`/api/freelancers/${encodeURIComponent(id)}`);
+   profile=result.freelancer||null;
+  }else if(user?.role==='freelancer'){
+   const {freelancers=[]}=await api('/api/freelancers');
+   profile=freelancers.find(item=>item.userId===user.id)||null;
+  }
+  if(!profile){
+   host.innerHTML=`<div class="empty-state"><span class="empty-state-icon">🧑‍💼</span><h3>${t('ملفك لسه مش مكتمل','Your profile is not complete yet')}</h3><p>${t('أكمل بياناتك عشان تظهر للعملاء وتبدأ تستقبل فرص مناسبة.','Complete your profile to appear to clients and discover opportunities.')}</p><a class="primary-btn" href="freelancer-profile.html?edit=1">${t('إكمال الملف','Complete profile')}</a></div>`;
+   return;
+  }
+  if(user?.role==='freelancer'&&!id){
+   [['profileName',profile.name],['profileTitle',profile.title],['profileSkills',profile.skills],['profileExperience',profile.experience],['profileRate',profile.rate],['profileAvailability',profile.availability],['profileBio',profile.bio],['profilePortfolio',profile.portfolio],['profileCategory',profile.category],['profileTools',profile.tools],['profileEducation',profile.education],['profileWorkSamples',profile.workSamples],['profileWorkType',profile.workType],['profileLanguages',profile.languages],['profileResponseTime',profile.responseTime]].forEach(([field,value])=>{
+    const input=$(field);if(input&&!input.value)input.value=value??'';
+   });
+  }
+  const avatarPreview=$('avatarPreview');
+  if(avatarPreview&&typeof profile.avatar==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/.test(profile.avatar)){
+   avatarPreview.src=profile.avatar;avatarPreview.classList.remove('hidden');$('avatarPreviewPlaceholder')?.classList.add('hidden');
+  }
+  host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">$${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span></div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\/\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(profile.portfolio)}</a></p>`:''}${[['التخصص','category'],['الخدمات','services'],['الأدوات','tools'],['التعليم والشهادات','education'],['نماذج الأعمال','workSamples'],['نوع العمل المفضل','workType'],['اللغات','languages'],['مستوى الإنجليزية','englishLevel'],['الساعات الأسبوعية','weeklyHours'],['طريقة التواصل','communicationPreference'],['وقت الرد','responseTime']].filter(([,key])=>profile[key]&&(Array.isArray(profile[key])?profile[key].length:true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">${t('تعديل بيانات الملف','Edit profile details')}</a></div>`:''}`;
+ }catch(error){
+  host.innerHTML=`<div class="empty-state"><p>${escapeHtml(error.message)}</p><a class="secondary-btn" href="client-freelancers.html">${t('العودة لقائمة المستقلين','Back to freelancers')}</a></div>`;
+ }
+}
 
 
 const avatarUploadForm=$('avatarUploadForm');
@@ -692,7 +781,7 @@ if(avatarUploadForm){
     try{
       const result=await api('/api/freelancer/avatar',{method:'POST',body:JSON.stringify({avatar:preparedAvatar})});
       const user=getUser();
-      if(user){user.avatar=result.avatar;localStorage.setItem(userKey,JSON.stringify(user));}
+      if(user){user.avatar=result.avatar;writeStoredValue(userKey,JSON.stringify(user));}
       notify(t('تم حفظ صورة البروفايل بنجاح.','Profile photo saved successfully.'),'success');
       if(input)input.value='';
       preparedAvatar='';
@@ -753,40 +842,224 @@ async function renderClientWorkspaceProjects(){
 }
 document.addEventListener("DOMContentLoaded",setupClientFreelancerWorkspace);
 
+let activeChatMode='faq';
+let chatBusy=false;
+const aiChatSuggestions={
+ guest:{
+  faq:[['ما الخدمات التي تقدمها المنصة؟','What does the platform offer?'],['كيف أبدأ كعميل أو فريلانسر؟','How do I start as a client or freelancer?'],['كيف أنشر أول مشروع؟','How do I post my first project?']],
+  guidance:[['إرشاد خطوة بخطوة لإنشاء حساب','Guide me through creating an account'],['كيف أختار نوع الحساب المناسب؟','Help me choose an account type']]
+ },
+ client:{
+  faq:[['كيف أجد فريلانسر مناسبًا لمشروعي؟','How do I find the right freelancer?'],['كيف أقارن بين عروض المستقلين؟','How should I compare freelancer proposals?'],['كيف أقدّر ميزانية مشروعي؟','How can I estimate my project budget?']],
+  guidance:[['أرشدني خطوة بخطوة لنشر مشروع','Guide me step by step through posting a project'],['أرشدني لمراجعة العروض وإدارة المشروع','Guide me through reviewing proposals and managing a project']]
+ },
+ freelancer:{
+  faq:[['كيف أحسّن فرص قبولي؟','How can I improve my chances of getting hired?'],['كيف أكتب Proposal احترافيًا؟','How do I write a professional proposal?'],['كيف أحدد سعرًا مناسبًا؟','How should I set a fair price?']],
+  guidance:[['أرشدني لتحسين ملفي الشخصي','Guide me through improving my profile'],['أرشدني للتقديم على مشروع مناسب','Guide me through applying to a suitable project']]
+ }
+};
+const aiChatStoragePrefix='ff_ai_conversations:';
+let aiChatConversations=[];
+let aiCurrentConversation=null;
+let aiChatOwner='';
+
 function createChatWidget(){
  const widget=document.createElement('div');widget.className='chat-widget';widget.id='chatWidget';
- widget.innerHTML=`<button class="chat-toggle" id="chatToggle" type="button" aria-label="Open chat">💬</button><section class="chat-panel" id="chatPanel" aria-label="Freelancer Finder guided help"><header class="chat-header"><div class="chat-title"><span class="dot"></span><span id="chatTitle"></span></div><button class="chat-theme-btn" type="button" data-theme-toggle aria-label="Toggle theme">🌙</button></header><div class="chat-body" id="chatMessages" aria-live="polite"></div><div class="chat-quick-actions" id="chatQuickActions"></div></section>`;
- document.body.appendChild(widget);applyLanguage(currentLanguage);
- addChatMessage(t('أهلًا بك! اختار موضوع من الأزرار، وهتظهر لك إجابة وخيارات تانية.','Welcome! Choose a topic below to get an answer and more options.'),'bot');
- renderQuickActions();$('chatToggle').addEventListener('click',()=>widget.classList.toggle('open'));
+ widget.innerHTML=`<button class="chat-toggle" id="chatToggle" type="button" aria-label="Open assistant" aria-expanded="false">💬</button><section class="chat-panel" id="chatPanel" aria-label="Freelancer Finder AI assistant"><header class="chat-header"><div class="chat-title"><span class="dot"></span><div><strong id="chatTitle"></strong><small id="chatSubtitle"></small></div></div><div class="chat-header-actions"><button class="chat-tool-btn" id="chatNew" type="button" title="New conversation">＋</button><button class="chat-tool-btn" id="chatHistoryToggle" type="button" aria-expanded="false" title="Conversation history">◷</button><button class="chat-theme-btn" type="button" data-theme-toggle aria-label="Toggle theme">🌙</button><button class="chat-close-btn" id="chatClose" type="button">×</button></div><div class="chat-history-menu" id="chatHistoryMenu" hidden></div></header><div class="chat-intro"><span class="chat-hybrid-badge" id="chatHybridBadge"></span><p id="chatIntroText"></p><small class="chat-privacy-note" id="chatPrivacyNote"></small></div><div class="chat-mode-tabs" id="chatModeTabs" role="tablist"><button type="button" class="active" data-chat-mode="faq" role="tab" aria-selected="true"></button><button type="button" data-chat-mode="guidance" role="tab" aria-selected="false"></button></div><div class="chat-body" id="chatMessages" aria-live="polite" aria-relevant="additions"></div><div class="chat-suggestions-label" id="chatSuggestionsLabel"></div><div class="chat-quick-actions" id="chatQuickActions"></div><form class="chat-composer" id="chatComposer"><input id="chatInput" type="text" maxlength="4000" autocomplete="off"><button type="submit" class="chat-send">➤</button></form><footer class="chat-footer" id="chatFooter"></footer></section>`;
+ document.body.appendChild(widget);
+ loadAiConversations();
+ applyLanguage(currentLanguage);
+ renderChatThread();
+ renderChatHistory();
+ renderQuickActions();
+ $('chatToggle').addEventListener('click',()=>{const open=widget.classList.toggle('open');$('chatToggle').setAttribute('aria-expanded',String(open));if(open)$('chatInput')?.focus();});
+ $('chatClose').addEventListener('click',()=>{widget.classList.remove('open');$('chatToggle').setAttribute('aria-expanded','false');$('chatToggle').focus();});
+ $('chatNew').addEventListener('click',()=>startNewAiConversation());
+ $('chatHistoryToggle').addEventListener('click',()=>{const menu=$('chatHistoryMenu');menu.hidden=!menu.hidden;$('chatHistoryToggle').setAttribute('aria-expanded',String(!menu.hidden));});
+ widget.querySelectorAll('[data-chat-mode]').forEach(button=>button.addEventListener('click',()=>setChatMode(button.dataset.chatMode)));
+ const chatComposer=$('chatComposer');
+ const chatInput=$('chatInput');
+ // Keep Enter inside the assistant from triggering page-level handlers or navigation.
+ chatInput.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && !event.shiftKey && !event.isComposing){
+   event.preventDefault();
+   event.stopPropagation();
+   chatComposer.requestSubmit();
+  }
+ });
+ chatComposer.addEventListener('submit',async event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  const input=$('chatInput');
+  const question=input.value.trim();
+  if(!question || chatBusy)return;
+  input.value='';
+  await answerFreeChat(question);
+ });
+ loadAiAssistantStatus();
 }
-const chatContent={
- guest:[
-  {id:'login',ar:'تسجيل الدخول',en:'Sign in',answerAr:'افتح صفحة الدخول، واكتب البريد الإلكتروني وكلمة المرور المسجلين، ثم اضغط «تسجيل الدخول». لو البيانات غير صحيحة، راجع البريد وكلمة المرور وحاول مرة أخرى.',answerEn:'Open the sign-in page, enter your registered email and password, then choose Sign in. If it fails, check your email and password and try again.',next:['forgot','register','role']},
-  {id:'forgot',ar:'نسيت كلمة المرور',en:'Forgot password',answerAr:'استعادة كلمة المرور بالبريد الإلكتروني تحتاج إعداد خدمة بريد آمنة. في النسخة الحالية، تواصل مع إدارة المنصة للمساعدة، ولا تشارك كلمة مرورك مع أي شخص.',answerEn:'Email password recovery requires a secure email service to be configured. For now, contact the platform administrator. Never share your password.',next:['login','register']},
-  {id:'register',ar:'إنشاء حساب جديد',en:'Create an account',answerAr:'من صفحة البداية اختار «إنشاء حساب»، واكتب الاسم والبريد وكلمة مرور لا تقل عن 8 أحرف، ثم حدد نوع الحساب. العميل ينشئ طلبات، والفريلانسر يعرض مهاراته وخبرته.',answerEn:'Choose Create account, enter your name and email, use a password of at least 8 characters, then select an account type. Clients post projects; freelancers publish their skills and experience.',next:['role','login']},
-  {id:'role',ar:'أختار عميل ولا فريلانسر؟',en:'Client or freelancer?',answerAr:'اختار «عميل» لو عايز تطلب خدمة وتتابع المشاريع. اختار «فريلانسر» لو عايز تعرض مهاراتك وسعرك وتظهر في قائمة المستقلين بعد إكمال ملفك.',answerEn:'Choose Client to hire and manage projects. Choose Freelancer to publish your skills and rate; your profile appears to clients after you complete it.',next:['register','login']}
- ],
- client:[
-  {id:'find',ar:'إزاي ألاقي فريلانسر؟',en:'Find a freelancer',answerAr:'قائمة المستقلين بتبدأ فارغة. كل فريلانسر يسجل ويكمل ملفه بيظهر تلقائيًا هنا. استخدم البحث بالاسم أو المسمى أو المهارات، وافتح «عرض الملف» للتفاصيل.',answerEn:'The freelancer list starts empty. Each freelancer appears automatically after registering and completing their profile. Search by name, title, or skills and open View profile for details.',next:['request','counts','login']},
-  {id:'request',ar:'إزاي أعمل طلب مشروع؟',en:'Create a project request',answerAr:'اختار «طلب جديد»، وحدد عنوان المشروع والمجال والميزانية والموعد النهائي والتفاصيل، ثم أرسل الطلب. هيتحفظ في حسابك ويظهر في «مشاريعي»، والأرقام هتتحدث حسب بياناتك الفعلية.',answerEn:'Choose New request, enter the project title, category, budget, deadline, and details, then submit. It is saved to your account and appears under My projects; dashboard numbers update from your actual data.',next:['counts','find','login']},
-  {id:'counts',ar:'الأرقام والطلبات بتتحسب إزاي؟',en:'How are dashboard numbers counted?',answerAr:'إجمالي الطلبات هو عدد المشاريع المحفوظة في حسابك. الطلبات المفتوحة هي التي حالتها مفتوح، وقيد التنفيذ يعرض المشاريع التي حالتها قيد التنفيذ. الحساب الجديد يبدأ بصفر، والعدد يزيد بعد حفظ كل طلب جديد.',answerEn:'Total requests counts projects saved to your account. Open requests counts open projects; In progress counts projects marked in progress. A new account starts at zero and updates after each saved request.',next:['request','find','account']},
-  {id:'account',ar:'الدخول وحسابي',en:'Sign-in and account',answerAr:'تأكد أنك داخل بحساب العميل الصحيح. الطلبات خاصة بالحساب الذي أنشأها، ولن تظهر مشاريع حساب آخر. استخدم تسجيل الخروج ثم سجّل الدخول بالبريد الصحيح لو احتجت تبدّل الحساب.',answerEn:'Make sure you are signed into the correct client account. Projects belong to the account that created them. Log out and sign in with the correct email to switch accounts.',next:['request','counts','account']}
- ],
- freelancer:[
-  {id:'profile',ar:'إكمال ملفي',en:'Complete my profile',answerAr:'املأ الاسم الظاهر والمسمى المهني والمهارات والخبرة والسعر والنبذة، وحدد التوفر. اضغط «حفظ الملف وإظهاره للعملاء». لا يظهر ملفك للعملاء قبل حفظ البيانات المطلوبة بنجاح.',answerEn:'Complete your display name, professional title, skills, experience, rate, bio, and availability. Choose Save profile and show to clients. Your profile is not listed until the required information is saved successfully.',next:['visibility','edit','login']},
-  {id:'visibility',ar:'إمتى ملفي يظهر للعميل؟',en:'When will clients see my profile?',answerAr:'بعد حفظ الملف بنجاح، يتم تحديث قائمة المستقلين ويظهر ملفك للعميل. لو لم يظهر، تأكد من نجاح الحفظ وحدّث لوحة العميل.',answerEn:'After your profile saves successfully, the freelancer list updates and your profile becomes visible to clients. If it does not appear, confirm the save succeeded and refresh the client dashboard.',next:['profile','edit']},
-  {id:'edit',ar:'تعديل بياناتي',en:'Edit my details',answerAr:'افتح صفحة ملف الفريلانسر، عدّل الحقول المطلوبة، ثم احفظ مرة أخرى. يتم تحديث نفس الملف بدل إنشاء نسخة مكررة.',answerEn:'Open the freelancer profile page, edit the fields you want, and save again. Your existing profile is updated instead of creating a duplicate.',next:['profile','visibility']},
-  {id:'opportunities',ar:'إزاي أجهز نفسي للفرص؟',en:'Improve my profile',answerAr:'اكتب مسمى واضح، وأضف المهارات الأساسية مفصولة بفواصل، وحدد خبرتك وسعرك وتوفرك، واكتب نبذة عملية وأضف رابط معرض أعمال صالح إن وجد.',answerEn:'Use a clear professional title, list key skills separated by commas, set your experience, rate and availability, write a practical bio, and add a valid portfolio link if available.',next:['profile','visibility']}
- ]
-};
+
+function currentAiChatOwner(){
+ const user=getUser();
+ if(user?.id)return `user:${user.id}`;
+ let guestId=localStorage.getItem('ff_ai_guest_id');
+ if(!guestId){guestId=globalThis.crypto?.randomUUID?.()||`guest-${Date.now()}-${Math.random().toString(36).slice(2)}`;localStorage.setItem('ff_ai_guest_id',guestId);}
+ return `guest:${guestId}`;
+}
+function saveAiConversations(){
+ if(!aiChatOwner)return;
+ try{
+  if(aiCurrentConversation){aiCurrentConversation.updatedAt=Date.now();if(!aiChatConversations.some(item=>item.id===aiCurrentConversation.id))aiChatConversations.unshift(aiCurrentConversation);}
+  aiChatConversations=aiChatConversations.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,10);
+  localStorage.setItem(aiChatStoragePrefix+aiChatOwner,JSON.stringify(aiChatConversations));
+ }catch(error){console.warn('AI chat history could not be saved in this browser.',error);}
+}
+function loadAiConversations(){
+ aiChatOwner=currentAiChatOwner();
+ try{
+  const saved=JSON.parse(localStorage.getItem(aiChatStoragePrefix+aiChatOwner)||'[]');
+  aiChatConversations=Array.isArray(saved)?saved.filter(item=>item&&typeof item.id==='string'&&Array.isArray(item.messages)).slice(0,10):[];
+ }catch{aiChatConversations=[];}
+ aiCurrentConversation=aiChatConversations[0]||null;
+ if(!aiCurrentConversation)startNewAiConversation(false);
+}
+function startNewAiConversation(announce=true){
+ if(aiCurrentConversation?.messages?.length)saveAiConversations();
+ aiCurrentConversation={id:globalThis.crypto?.randomUUID?.()||`chat-${Date.now()}-${Math.random().toString(36).slice(2)}`,title:t('محادثة جديدة','New conversation'),messages:[],updatedAt:Date.now()};
+ renderChatThread();
+ renderChatHistory();
+ if(announce)addChatMessage(t('ابدأ محادثة جديدة. اكتب سؤالك أو اختر اقتراحًا.','New conversation started. Ask a question or choose a suggestion.'),'bot');
+}
+function renderChatThread(){
+ const host=$('chatMessages');if(!host)return;host.replaceChildren();
+ for(const message of aiCurrentConversation?.messages||[])addChatMessage(message.content,message.role==='user'?'user':'bot');
+}
+function renderChatHistory(){
+ const host=$('chatHistoryMenu');if(!host)return;host.replaceChildren();
+ const entries=aiChatConversations.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+ if(!entries.length){const empty=document.createElement('p');empty.className='chat-history-empty';empty.textContent=t('لا توجد محادثات سابقة','No previous conversations');host.appendChild(empty);return;}
+ for(const conversation of entries){
+  const button=document.createElement('button');button.type='button';button.className='chat-history-item';button.textContent=conversation.title||t('محادثة جديدة','New conversation');button.setAttribute('aria-current',String(conversation.id===aiCurrentConversation?.id));
+  button.addEventListener('click',()=>{saveAiConversations();aiCurrentConversation=aiChatConversations.find(item=>item.id===conversation.id)||conversation;$('chatHistoryMenu').hidden=true;$('chatHistoryToggle').setAttribute('aria-expanded','false');renderChatThread();renderChatHistory();});
+  host.appendChild(button);
+ }
+}
+function updateChatLanguage(){
+ const set=(id,ar,en)=>{const node=$(id);if(node)node.textContent=t(ar,en);};
+ set('chatTitle','مساعد Freelancer Finder','Freelancer Finder Assistant');
+ const subtitle=$('chatSubtitle');if(subtitle)subtitle.textContent=aiAssistantConfigured===false?t('يلزم إعداد المساعد','AI setup required'):aiAssistantConfigured===true?t('إعداد Gemini موجود · تُختبر الخدمة عند الإرسال','Gemini key configured · service checked on send'):t('مساعد AI · دعم المنصة','AI assistant · platform support');
+ set('chatHybridBadge','✦ مساعد متخصص للمنصة','✦ Platform AI assistant');
+ set('chatIntroText','اسأل بطريقتك، أو تابع سؤالك السابق. أقدر أساعدك في استخدام المنصة والمشاريع والملفات والعروض.','Ask in your own words or follow up. I can help with the platform, projects, profiles, and proposals.');
+ set('chatPrivacyNote','تُرسل رسالتك إلى Google Gemini لتوليد الرد. تجنب مشاركة كلمات المرور أو البيانات الحساسة.','Your message is sent to Google Gemini to generate a reply. Do not share passwords or sensitive information.');
+ set('chatSuggestionsLabel','أسئلة مقترحة','Suggested questions');
+ set('chatFooter','Freelancer Finder · '+t('مساعد المنصة','Platform assistant'),'Freelancer Finder · Platform assistant');
+ $('chatClose')?.setAttribute('aria-label',t('إغلاق المساعد','Close assistant'));
+ $('chatToggle')?.setAttribute('aria-label',t('فتح المساعد','Open assistant'));
+ $('chatInput')?.setAttribute('placeholder',t('اكتب سؤالك هنا...','Type your question...'));
+ $('chatInput')?.setAttribute('aria-label',t('اكتب سؤالك هنا','Type your question'));
+ $('chatNew')?.setAttribute('aria-label',t('محادثة جديدة','New conversation'));
+ $('chatNew')?.setAttribute('title',t('محادثة جديدة','New conversation'));
+ $('chatHistoryToggle')?.setAttribute('aria-label',t('سجل المحادثات','Conversation history'));
+ $('chatHistoryToggle')?.setAttribute('title',t('سجل المحادثات','Conversation history'));
+ $('chatHistoryToggle')?.setAttribute('aria-expanded',String($('chatHistoryMenu')&&!$('chatHistoryMenu').hidden));
+ const send=$('chatComposer')?.querySelector('[type="submit"]');send?.setAttribute('aria-label',t('إرسال السؤال','Send question'));
+ const tabs=$('chatModeTabs')?.querySelectorAll('[data-chat-mode]');if(tabs?.[0])tabs[0].textContent=t('الأسئلة الشائعة','FAQs');if(tabs?.[1])tabs[1].textContent=t('إرشاد المنصة','Platform guide');
+}
+let aiAssistantConfigured=null;
+async function loadAiAssistantStatus(){
+ try{const status=await api('/api/assistant/status');aiAssistantConfigured=Boolean(status.configured);}
+ catch{aiAssistantConfigured=null;}
+ updateChatLanguage();
+}
 function getChatRole(){const user=getUser();if(!user)return 'guest';return user.role==='freelancer'?'freelancer':user.role==='client'?'client':'guest';}
-function chatItem(id){return Object.values(chatContent).flat().find(item=>item.id===id);}
-function addChatMessage(message,type){const messages=$('chatMessages');if(!messages)return;const node=document.createElement('div');node.className=`msg ${type}`;node.textContent=message;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
-function renderQuickActions(ids){const host=$('chatQuickActions');if(!host)return;const role=getChatRole();const options=ids?ids.map(chatItem).filter(Boolean):chatContent[role];host.innerHTML=options.map(item=>`<button type="button" class="chat-chip" data-chat-choice="${item.id}">${escapeHtml(currentLanguage==='ar'?item.ar:item.en)}</button>`).join('')+`<button type="button" class="chat-chip chat-home" data-chat-home="1">${t('القائمة الرئيسية','Main menu')}</button>`;
- host.querySelectorAll('[data-chat-choice]').forEach(button=>button.addEventListener('click',()=>{const item=chatItem(button.dataset.chatChoice);if(!item)return;addChatMessage(currentLanguage==='ar'?item.ar:item.en,'user');addChatMessage(currentLanguage==='ar'?item.answerAr:item.answerEn,'bot');renderQuickActions(item.next);}));
- host.querySelector('[data-chat-home]')?.addEventListener('click',()=>{addChatMessage(t('القائمة الرئيسية','Main menu'),'user');addChatMessage(t('اختار السؤال المناسب من الاختيارات التالية.','Choose a topic from the options below.'),'bot');renderQuickActions();});
+function setChatMode(mode){
+ activeChatMode=mode==='guidance'?'guidance':'faq';
+ document.querySelectorAll('[data-chat-mode]').forEach(button=>{const selected=button.dataset.chatMode===activeChatMode;button.classList.toggle('active',selected);button.setAttribute('aria-selected',String(selected));});
+ renderQuickActions();
 }
+function renderQuickActions(){
+ const host=$('chatQuickActions');if(!host)return;host.replaceChildren();
+ const role=getChatRole();const groups=aiChatSuggestions[role]||aiChatSuggestions.guest;const items=groups[activeChatMode]||groups.faq;
+ for(const [arabic,english] of items){
+  const button=document.createElement('button');button.type='button';button.className='chat-chip';button.textContent=currentLanguage==='ar'?arabic:english;
+  button.addEventListener('click',()=>answerFreeChat(currentLanguage==='ar'?arabic:english));host.appendChild(button);
+ }
+}
+function formatChatMarkdown(value){
+ const escape=(text)=>escapeHtml(text);
+ const inline=(text)=>escape(text)
+  .replace(/`([^`]+)`/g,'<code>$1</code>')
+  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+  .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
+ const lines=String(value??'').replace(/\r\n?/g,'\n').split('\n');
+ const output=[];let listType='';
+ const closeList=()=>{if(listType){output.push(`</${listType}>`);listType='';}};
+ for(const line of lines){
+  const unordered=line.match(/^\s*[-*]\s+(.+)$/);
+  const ordered=line.match(/^\s*\d+[.)]\s+(.+)$/);
+  const heading=line.match(/^\s{0,3}#{1,3}\s+(.+)$/);
+  if(unordered||ordered){
+   const nextType=unordered?'ul':'ol';
+   if(listType!==nextType){closeList();listType=nextType;output.push(`<${listType}>`);}
+   output.push(`<li>${inline((unordered||ordered)[1])}</li>`);
+  }else{
+   closeList();
+   if(heading)output.push(`<h4>${inline(heading[1])}</h4>`);
+   else if(line.trim())output.push(`<p>${inline(line)}</p>`);
+  }
+ }
+ closeList();
+ return output.join('');
+}
+function addChatMessage(message,type){
+ const host=$('chatMessages');if(!host)return null;const node=document.createElement('div');node.className=`msg ${type}`;
+ if(type==='bot')node.innerHTML=formatChatMarkdown(message);else node.textContent=message;
+ host.appendChild(node);host.scrollTop=host.scrollHeight;return node;
+}
+function addChatLoading(){
+ const host=$('chatMessages');if(!host)return null;const node=document.createElement('div');node.className='msg bot chat-loading';node.setAttribute('aria-label',t('المساعد يكتب','Assistant is typing'));node.innerHTML='<span></span><span></span><span></span>';host.appendChild(node);host.scrollTop=host.scrollHeight;return node;
+}
+function aiChatError(error){
+ const messages={
+  AI_NOT_CONFIGURED:['المساعد الذكي غير مفعّل بعد. على مدير الموقع إعداد GEMINI_API_KEY في ملف .env على الخادم ثم إعادة تشغيله.','The AI assistant is not configured. The site administrator must set GEMINI_API_KEY in the server .env file and restart the app.'],
+  AI_INVALID_API_KEY:['مفتاح Gemini غير صالح أو غير مسموح له بالوصول. راجع إعداد المفتاح في ملف .env.','The Gemini API key is invalid or does not have access. Check the key in the server .env file.'],
+  AI_MODEL_UNAVAILABLE:['نموذج Gemini المحدد غير متاح لهذا المفتاح أو المشروع. راجع GEMINI_MODEL وإمكانية الوصول للنموذج.','The selected Gemini model is unavailable to this key or project. Check GEMINI_MODEL and model access.'],
+  AI_NETWORK_ERROR:['تعذر الاتصال بخدمة Gemini. تحقق من الإنترنت وحاول مرة أخرى.','Could not connect to Gemini. Check your internet connection and try again.'],
+  AI_RATE_LIMITED:['Gemini فرض حدًا مؤقتًا على سرعة الطلبات. انتظر قليلًا ثم حاول مرة أخرى.','Gemini temporarily rate-limited requests. Wait briefly, then try again.'],
+  AI_APP_RATE_LIMITED:['وصلت إلى الحد المحلي للمحادثة (60 محاولة في الدقيقة). أوقف الإرسال لمدة دقيقة ثم جرّب مرة واحدة. هذا الحد من التطبيق وليس من Gemini.','The local app chat limit (60 attempts per minute) was reached. Stop sending for one minute, then try once. This limit is from the app, not Gemini.'],
+  AI_QUOTA_EXCEEDED:['مفتاح Gemini موجود، لكن المشروع وصل إلى حد الاستخدام أو الحصة المجانية. راجع حدود الاستخدام في Google AI Studio؛ قد تحتاج الانتظار حتى تجدد الحصة أو استخدام خطة أخرى.','The Gemini key is present, but the project may have exhausted its free-tier quota or usage limits. Check the AI Studio rate limits; wait for quota reset or use an eligible plan.'],
+  AI_CONTENT_BLOCKED:['لم يتمكن Gemini من الرد على هذه الصياغة بسبب فلاتر السلامة. أعد صياغة السؤال وحاول مرة أخرى.','Gemini could not answer this wording due to safety filters. Rephrase your question and try again.'],
+  AI_PROVIDER_ERROR:['تعذر على خدمة الذكاء الاصطناعي تجهيز الرد الآن. حاول مرة أخرى بعد قليل.','The AI service could not generate a reply. Please try again shortly.'],
+  AI_TIMEOUT:['استغرق الرد وقتًا أطول من المتوقع. حاول مرة أخرى.','The AI response took too long. Please try again.'],
+  AI_REQUEST_TOO_LARGE:['الرسالة طويلة جدًا. اكتب سؤالًا أقصر وحاول مرة أخرى.','The message is too long. Shorten it and try again.']
+ };
+ return messages[error?.message]?.[currentLanguage==='ar'?0:1]||error?.message||t('تعذر إرسال الرسالة. حاول مرة أخرى.','Could not send the message. Please try again.');
+}
+async function answerFreeChat(question){
+ if(chatBusy||!question.trim())return;
+ if(!aiChatOwner)loadAiConversations();
+ if(!aiCurrentConversation)startNewAiConversation(false);
+ chatBusy=true;const input=$('chatInput');const send=$('chatComposer')?.querySelector('[type="submit"]');if(send)send.disabled=true;
+ const userMessage={role:'user',content:question.trim()};aiCurrentConversation.messages.push(userMessage);
+ if(aiCurrentConversation.title===t('محادثة جديدة','New conversation'))aiCurrentConversation.title=question.trim().slice(0,48);
+ addChatMessage(userMessage.content,'user');saveAiConversations();renderChatHistory();
+ const pending=addChatLoading();
+ try{
+  const result=await api('/api/assistant/chat',{method:'POST',body:JSON.stringify({
+   message:userMessage.content,history:aiCurrentConversation.messages.slice(0,-1).slice(-20),
+   conversation_id:aiCurrentConversation.id,language:currentLanguage
+  })});
+  if(pending)pending.remove();
+  aiCurrentConversation.messages.push({role:'assistant',content:result.answer});
+  addChatMessage(result.answer,'bot');saveAiConversations();renderChatHistory();
+ }catch(error){
+  if(pending)pending.remove();
+  addChatMessage(aiChatError(error),'bot');
+ }finally{
+  chatBusy=false;if(send)send.disabled=false;input?.focus();
+ }
+}
+
 createChatWidget();
 
 
@@ -942,7 +1215,7 @@ if(getToken()){
 }
 
 // Refresh incoming offers and an open conversation while the app is running.
-window.setInterval(()=>{ if(!document.hidden && getToken()){ renderLiveOffers(); renderConversationContacts(); if($('publicProjectsList')&&!$('publicProjectsList').contains(document.activeElement))loadPublicProjects(); if($('communityFeed')&&!document.activeElement?.closest('.community-comment-form')&&!document.activeElement?.closest('#communityPostForm'))loadCommunityFeed({quiet:true}); if($('communityGroupsList'))loadCommunityGroups({quiet:true}); if(activeConversationUser) openConversation(activeConversationUser.id,activeConversationUser.name,true); } }, 7000);
+window.setInterval(()=>{ if(!document.hidden && getToken()){ renderLiveOffers(); renderConversationContacts(); if($('publicProjectsList')&&!$('publicProjectsList').contains(document.activeElement))loadPublicProjects(); if(activeConversationUser) openConversation(activeConversationUser.id,activeConversationUser.name,true); } }, 15000);
 // Freelancer-owned portfolio is separate from client-created job requests.
 const portfolioForm = $('portfolioProjectForm');
 if (portfolioForm) portfolioForm.addEventListener('submit', async event => {

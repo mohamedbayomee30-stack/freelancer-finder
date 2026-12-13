@@ -1,3 +1,6 @@
+Historical note: this change predates the migration from the Node.js backend to FastAPI.
+The current Python backend and run instructions are documented in README.txt.
+
 Freelancer Finder — Step 1 authentication route fix
 
 Changes made only in script.js:

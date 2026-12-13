@@ -3,18 +3,14 @@
   "version": "1.0.0",
   "type": "module",
   "private": true,
-  "description": "Freelancer Finder web app with a small persistent Node.js API",
+  "description": "Freelancer Finder static frontend with a FastAPI backend",
   "scripts": {
-    "start": "node server.js",
-    "test": "node tests/auth-smoke.test.js",
+    "start": "python -m uvicorn app:app --host 0.0.0.0 --port 4173",
+    "test": "python -m unittest discover -s tests -v",
     "build": "vite build",
     "verify": "npm run build && npm test"
   },
-  "engines": {
-    "node": ">=20.19.0"
-  },
-  "dependencies": {
-    "express": "^4.18.2",
+  "devDependencies": {
     "vite": "^8.3.5"
   }
 }
