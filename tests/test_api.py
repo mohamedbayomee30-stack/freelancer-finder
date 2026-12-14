@@ -62,6 +62,7 @@ class ApiRegressionTests(unittest.TestCase):
 
     def test_production_frontend_assets_and_profile_navigation(self):
         home = self.client.get("/")
+        client_dashboard_page = self.client.get("/client-dashboard.html")
         freelancers_page = self.client.get("/client-freelancers.html")
         public_profile_page = self.client.get("/freelancer-public-profile.html")
         script_match = re.search(r'<script[^>]+src=["\']([^"\']+\.js)["\']', freelancers_page.text)
@@ -71,8 +72,11 @@ class ApiRegressionTests(unittest.TestCase):
         script = self.client.get(script_match.group(1))
         styles = self.client.get(styles_match.group(1))
         self.assertEqual(home.status_code, 200)
+        self.assertEqual(client_dashboard_page.status_code, 200)
         self.assertEqual(freelancers_page.status_code, 200)
         self.assertEqual(public_profile_page.status_code, 200)
+        for control_id in ("freelancerSearch", "freelancerMinRating", "freelancerMinPrice", "freelancerMaxPrice", "freelancerSort", "liveFreelancerList"):
+            self.assertIn(f'id="{control_id}"', client_dashboard_page.text)
         self.assertEqual(script.status_code, 200)
         self.assertEqual(styles.status_code, 200)
         self.assertIn(styles_match.group(1), home.text)
