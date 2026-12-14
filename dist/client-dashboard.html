@@ -17,4 +17,28 @@
 <a class="ff-added-shortcut" href="client-projects.html"><span class="ff-added-shortcut-icon">📁</span><span><strong data-ar="مشاريعي" data-en="My projects">مشاريعي</strong><small data-ar="تابع حالة طلباتك" data-en="Track project status">تابع حالة طلباتك</small></span><span class="ff-added-arrow">←</span></a>
 <a class="ff-added-shortcut" href="client-offers.html"><span class="ff-added-shortcut-icon">📋</span><span><strong data-ar="الطلبات والعروض" data-en="Requests and offers">الطلبات والعروض</strong><small data-ar="راجع ردود المستقلين" data-en="Review freelancer replies">راجع ردود المستقلين</small></span><span class="ff-added-arrow">←</span></a>
 <a class="ff-added-shortcut" href="client-chats.html"><span class="ff-added-shortcut-icon">💬</span><span><strong data-ar="المحادثات" data-en="Messages">المحادثات</strong><small data-ar="كل رسائلك في صفحة مستقلة" data-en="All your conversations in one place">كل رسائلك في صفحة مستقلة</small></span><span class="ff-added-arrow">←</span></a>
-</section></main></div><script type="module" src="/script.js"></script></body></html>
+</section>
+<section class="panel client-home-freelancer-search" id="clientHomeFreelancerSearch">
+  <div class="panel-header">
+    <div>
+      <p class="small-label" data-ar="اكتشف المواهب" data-en="Discover talent">اكتشف المواهب</p>
+      <h2 data-ar="ابحث عن المستقل المناسب" data-en="Find the right freelancer">ابحث عن المستقل المناسب</h2>
+    </div>
+    <a class="secondary-btn" href="client-freelancers.html" data-ar="عرض كل المستقلين" data-en="View all freelancers">عرض كل المستقلين</a>
+  </div>
+  <div class="freelancer-filters">
+    <div class="field freelancer-search-field">
+      <label for="freelancerSearch" data-ar="ابحث بالاسم أو المهارة" data-en="Search by name or skill">ابحث بالاسم أو المهارة</label>
+      <input id="freelancerSearch" type="search" placeholder="ابحث بالاسم أو المهارة" data-placeholder-ar="ابحث بالاسم أو المهارة" data-placeholder-en="Search by name or skill" aria-label="Search freelancers">
+    </div>
+    <div class="freelancer-filter-grid">
+      <div class="field"><label for="freelancerMinRating" data-ar="أقل تقييم" data-en="Minimum rating">أقل تقييم</label><select id="freelancerMinRating"><option value="0" data-ar="كل التقييمات" data-en="Any rating">كل التقييمات</option><option value="4.5" data-ar="4.5 نجمة فأعلى" data-en="4.5 stars and up">4.5 نجمة فأعلى</option><option value="4" data-ar="4 نجوم فأعلى" data-en="4 stars and up">4 نجوم فأعلى</option><option value="3" data-ar="3 نجوم فأعلى" data-en="3 stars and up">3 نجوم فأعلى</option></select></div>
+      <div class="field"><label for="freelancerMinPrice" data-ar="أقل سعر ($)" data-en="Minimum price ($)">أقل سعر ($)</label><input id="freelancerMinPrice" type="number" min="0" step="1" placeholder="من" data-placeholder-ar="من" data-placeholder-en="From"></div>
+      <div class="field"><label for="freelancerMaxPrice" data-ar="أعلى سعر ($)" data-en="Maximum price ($)">أعلى سعر ($)</label><input id="freelancerMaxPrice" type="number" min="0" step="1" placeholder="إلى" data-placeholder-ar="إلى" data-placeholder-en="To"></div>
+      <div class="field"><label for="freelancerSort" data-ar="ترتيب النتائج" data-en="Sort results">ترتيب النتائج</label><select id="freelancerSort"><option value="recommended" data-ar="الترتيب الافتراضي" data-en="Recommended">الترتيب الافتراضي</option><option value="rating" data-ar="الأعلى تقييمًا" data-en="Highest rated">الأعلى تقييمًا</option><option value="price-asc" data-ar="السعر: من الأقل للأعلى" data-en="Price: low to high">السعر: من الأقل للأعلى</option><option value="price-desc" data-ar="السعر: من الأعلى للأقل" data-en="Price: high to low">السعر: high to low</option></select></div>
+    </div>
+    <p id="freelancerResultsCount" class="freelancer-results-count" aria-live="polite"></p>
+  </div>
+  <div id="liveFreelancerList" class="freelancer-list"><div class="empty-state"><span class="empty-state-icon">🌱</span><h3 data-ar="جاري تحميل المستقلين..." data-en="Loading freelancers...">جاري تحميل المستقلين...</h3></div></div>
+</section>
+</main></div><script type="module" src="/script.js"></script></body></html>
