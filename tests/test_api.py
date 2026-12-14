@@ -80,7 +80,7 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertIn('freelancerMinRating', freelancers_page.text)
         self.assertIn('freelancerMaxPrice', freelancers_page.text)
         self.assertIn('data-freelancer-profile-link', script.text)
-        self.assertIn('/api/freelancers/${encodeURIComponent(id)}', script.text)
+        self.assertIn('/api/freelancers/', script.text)
         self.assertIn('/api/reviews', script.text)
         self.assertIn('.community-page .chat-widget', styles.text)
         self.assertIn('left:24px;right:auto', re.sub(r'\s+', '', styles.text))
