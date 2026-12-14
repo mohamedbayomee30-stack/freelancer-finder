@@ -609,7 +609,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                     "id": make_id("fl"), "userId": user["id"], "name": name, "avatar": avatar,
                     "titleAr": "مستقل محترف في المنصة", "titleEn": "Verified Platform Freelancer",
                     "experienceAr": "3 سنوات خبرة", "experienceEn": "3 years experience",
-                    "rating": 5, "reviewCount": 0, "hourlyRate": 35, "completedProjects": 0,
+                    "rating": 0, "reviewCount": 0, "hourlyRate": 35, "completedProjects": 0,
                     "responseTimeAr": "خلال ساعة", "responseTimeEn": "Within 1 hour",
                     "bioAr": "خبير مستقل أسعى لتقديم أفضل جودة عمل مع الالتزام بالمواعيد والمواصفات.",
                     "bioEn": "Independent expert delivering high-end work aligned with timelines and briefs.",
@@ -1305,7 +1305,12 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
     @app.get("/api/freelancers")
     async def list_freelancers(query: str | None = None, skill: str | None = None, country: str | None = None):
-        profiles = [public_freelancer(f) for f in db.snapshot()["freelancers"] if f.get("profileComplete") is True]
+        data = db.snapshot()
+        profiles = [public_freelancer(f) for f in data["freelancers"] if f.get("profileComplete") is True]
+        for profile in profiles:
+            profile_reviews = [r for r in data["reviews"] if r.get("targetUserId") == profile.get("userId")]
+            profile["reviewCount"] = len(profile_reviews)
+            profile["rating"] = round(sum(int(r.get("rating", 0)) for r in profile_reviews) / len(profile_reviews), 1) if profile_reviews else 0
         if query:
             q = query.lower()
             profiles = [f for f in profiles if any(q in str(f.get(k, "")).lower() for k in ("name", "title", "titleAr", "titleEn", "skills"))]
@@ -1321,7 +1326,12 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         raw = next((f for f in data["freelancers"] if (f.get("id") == freelancer_id or f.get("userId") == freelancer_id) and f.get("profileComplete") is True), None)
         if not raw:
             fail(404, "Freelancer not found")
-        return {"freelancer": public_freelancer(raw), "reviews": [r for r in data["reviews"] if r.get("targetUserId") == raw["userId"]]}
+        reviews = [r for r in data["reviews"] if r.get("targetUserId") == raw["userId"]]
+        reviews.sort(key=lambda item: item.get("createdAt", ""), reverse=True)
+        profile = public_freelancer(raw)
+        profile["reviewCount"] = len(reviews)
+        profile["rating"] = round(sum(int(r.get("rating", 0)) for r in reviews) / len(reviews), 1) if reviews else 0
+        return {"freelancer": profile, "reviews": reviews}
 
     @app.post("/api/reviews", status_code=201)
     async def create_review(request: Request, authorization: str | None = Header(default=None), x_session_token: str | None = Header(default=None)):

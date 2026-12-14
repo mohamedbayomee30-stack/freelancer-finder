@@ -629,11 +629,45 @@ if(profileForm){
 async function renderFreelancers() {
  const container=$('liveFreelancerList'); if(!container)return;
  container.innerHTML=`<div class="empty-state"><span class="empty-state-icon">👥</span><h3>${t('بنبحث عن المواهب المناسبة','Finding the right talent')}</h3><p>${t('جاري تحميل ملفات الفريلانسرز...','Loading freelancer profiles...')}</p></div>`;
- try { const {freelancers=[]}=await api('/api/freelancers');
-   const search=($('freelancerSearch')?.value||'').trim().toLowerCase(); const filtered=freelancers.filter(f=>`${f.name} ${f.title} ${f.skills}`.toLowerCase().includes(search));
-   const count=$('freelancerCount');if(count)count.textContent=String(freelancers.length);
-   if(!filtered.length){container.innerHTML=`<div class="empty-state"><span class="empty-state-icon">${search?'🔎':'🌱'}</span><h3>${search?t('لا توجد نتائج مطابقة','No matching results'):t('لسه مفيش فريلانسرز مسجلين','No freelancers have joined yet')}</h3><p>${search?t('جرّب البحث بكلمة مختلفة.','Try a different search term.'):t('لما فريلانسر يكمل بياناته، ملفه هيظهر هنا تلقائيًا.','When a freelancer completes their profile, it will appear here automatically.')}</p></div>`;return;}
-   container.innerHTML=filtered.map(f=>`<article class="freelancer-item live-freelancer-card">${avatarMarkup(f,f.name,'avatar')}<div class="freelancer-info"><strong>${escapeHtml(f.name)}</strong><p>${escapeHtml(f.title)}</p><p class="freelancer-skills">${escapeHtml(f.skills)}</p><small>${t('الخبرة: ','Experience: ')}${escapeHtml(f.experience)}</small></div><div class="freelancer-meta"><span class="rating">${t('السعر','Rate')}: $${Number(f.rate).toLocaleString()}</span><a class="primary-btn freelancer-profile-link" data-freelancer-profile-link href="freelancer-public-profile.html?id=${encodeURIComponent(f.id)}">${t('عرض الملف','View profile')}</a></div></article>`).join('');
+ try {
+   const {freelancers=[]}=await api('/api/freelancers');
+   const search=String($('freelancerSearch')?.value||'').trim().toLocaleLowerCase();
+   const minRating=Number($('freelancerMinRating')?.value||0);
+   const minPriceText=String($('freelancerMinPrice')?.value||'').trim();
+   const maxPriceText=String($('freelancerMaxPrice')?.value||'').trim();
+   const minPrice=minPriceText===''?null:Number(minPriceText);
+   const maxPrice=maxPriceText===''?null:Number(maxPriceText);
+   const sortMode=$('freelancerSort')?.value||'recommended';
+   let filtered=freelancers.filter(f=>{
+     const searchable=`${f.name||''} ${f.title||''} ${f.skills||''}`.toLocaleLowerCase();
+     if(search && !searchable.includes(search))return false;
+     const reviewCount=Number(f.reviewCount||0);
+     const rating=reviewCount>0?Number(f.rating||0):0;
+     const price=Number(f.rate||0);
+     if(minRating>0 && (reviewCount===0 || rating<minRating))return false;
+     if(minPrice!==null && Number.isFinite(minPrice) && price<minPrice)return false;
+     if(maxPrice!==null && Number.isFinite(maxPrice) && price>maxPrice)return false;
+     return true;
+   });
+   if(sortMode==='rating') filtered.sort((a,b)=>Number(b.reviewCount?b.rating:0)-Number(a.reviewCount?a.rating:0)||Number(a.rate||0)-Number(b.rate||0));
+   else if(sortMode==='price-asc') filtered.sort((a,b)=>Number(a.rate||0)-Number(b.rate||0));
+   else if(sortMode==='price-desc') filtered.sort((a,b)=>Number(b.rate||0)-Number(a.rate||0));
+   const count=$('freelancerResultsCount');
+   if(count)count.textContent=t(`عدد النتائج: ${filtered.length} من ${freelancers.length}`,`Results: ${filtered.length} of ${freelancers.length}`);
+   if(!filtered.length){
+     container.innerHTML=`<div class="empty-state"><span class="empty-state-icon">🔎</span><h3>${t('لا توجد نتائج مطابقة','No matching freelancers')}</h3><p>${t('جرّب تعديل كلمات البحث أو نطاق السعر أو أقل تقييم.','Try changing the search, price range, or minimum rating.')}</p></div>`;
+     return;
+   }
+   container.innerHTML=filtered.map(f=>{
+     const reviewCount=Number(f.reviewCount||0);
+     const rating=reviewCount>0?Number(f.rating||0):0;
+     const fullStars=Math.max(0,Math.min(5,Math.round(rating)));
+     const stars='★'.repeat(fullStars)+'☆'.repeat(5-fullStars);
+     const ratingMarkup=reviewCount>0
+       ? `<div class="freelancer-rating" aria-label="${rating.toFixed(1)} out of 5"><span class="rating-stars">${stars}</span><strong>${rating.toFixed(1)}/5</strong><small>(${reviewCount} ${t('تقييم','reviews')})</small></div>`
+       : `<div class="freelancer-rating freelancer-not-rated"><span class="rating-stars">☆☆☆☆☆</span><small>${t('لا توجد تقييمات بعد','Not rated yet')}</small></div>`;
+     return `<article class="freelancer-item live-freelancer-card">${avatarMarkup(f,f.name,'avatar')}<div class="freelancer-info"><strong>${escapeHtml(f.name)}</strong><p>${escapeHtml(f.title)}</p><p class="freelancer-skills">${escapeHtml(f.skills)}</p><small>${t('الخبرة: ','Experience: ')}${escapeHtml(f.experience)}</small>${ratingMarkup}</div><div class="freelancer-meta"><span class="rating">${t('السعر','Rate')}: ${Number(f.rate||0).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US')} / ${t('ساعة','hr')}</span><a class="primary-btn freelancer-profile-link" data-freelancer-profile-link href="freelancer-public-profile.html?id=${encodeURIComponent(f.id)}">${t('عرض الملف والتقييمات','View profile & reviews')}</a></div></article>`;
+   }).join('');
  }catch(error){container.innerHTML=`<div class="empty-state"><h3>${t('تعذر تحميل الفريلانسرز','Could not load freelancers')}</h3><p>${escapeHtml(error.message)}</p></div>`;}
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -643,7 +677,8 @@ function avatarMarkup(profile,name,className='avatar'){
  if(/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)) return `<img class="${className} avatar-image" src="${escapeHtml(avatar)}" alt="${escapeHtml(name||'Profile photo')}" loading="lazy">`;
  return `<span class="${className}">${escapeHtml(initials(name))}</span>`;
 }
-const freelancerSearch=$('freelancerSearch');if(freelancerSearch)freelancerSearch.addEventListener('input',renderFreelancers);
+['freelancerSearch','freelancerMinPrice','freelancerMaxPrice'].forEach(id=>$(id)?.addEventListener('input',renderFreelancers));
+['freelancerMinRating','freelancerSort'].forEach(id=>$(id)?.addEventListener('change',renderFreelancers));
 renderFreelancers();
 
 const jobRequestForm=$('jobRequestForm');
@@ -707,10 +742,11 @@ async function renderProfile(){
   const id=params.get('id');
   const user=getUser();
   let profile=null;
+  let profileReviews=[];
   if(id){
-   // Use the exact profile endpoint instead of downloading every freelancer.
    const result=await api(`/api/freelancers/${encodeURIComponent(id)}`);
    profile=result.freelancer||null;
+   profileReviews=Array.isArray(result.reviews)?result.reviews:[];
   }else if(user?.role==='freelancer'){
    const {freelancers=[]}=await api('/api/freelancers');
    profile=freelancers.find(item=>item.userId===user.id)||null;
@@ -720,20 +756,50 @@ async function renderProfile(){
    return;
   }
   if(user?.role==='freelancer'&&!id){
-   [['profileName',profile.name],['profileTitle',profile.title],['profileSkills',profile.skills],['profileExperience',profile.experience],['profileRate',profile.rate],['profileAvailability',profile.availability],['profileBio',profile.bio],['profilePortfolio',profile.portfolio],['profileCategory',profile.category],['profileTools',profile.tools],['profileEducation',profile.education],['profileWorkSamples',profile.workSamples],['profileWorkType',profile.workType],['profileLanguages',profile.languages],['profileResponseTime',profile.responseTime]].forEach(([field,value])=>{
-    const input=$(field);if(input&&!input.value)input.value=value??'';
-   });
+   [['profileName',profile.name],['profileTitle',profile.title],['profileSkills',profile.skills],['profileExperience',profile.experience],['profileRate',profile.rate],['profileAvailability',profile.availability],['profileBio',profile.bio],['profilePortfolio',profile.portfolio],['profileCategory',profile.category],['profileTools',profile.tools],['profileEducation',profile.education],['profileWorkSamples',profile.workSamples],['profileWorkType',profile.workType],['profileLanguages',profile.languages],['profileResponseTime',profile.responseTime]].forEach(([field,value])=>{const input=$(field);if(input&&!input.value)input.value=value??'';});
   }
   const avatarPreview=$('avatarPreview');
-  if(avatarPreview&&typeof profile.avatar==='string'&&/^data:image\/(?:jpeg|png|webp);base64,/.test(profile.avatar)){
+  if(avatarPreview&&typeof profile.avatar==='string'&&/^data:image\\/(?:jpeg|png|webp);base64,/.test(profile.avatar)){
    avatarPreview.src=profile.avatar;avatarPreview.classList.remove('hidden');$('avatarPreviewPlaceholder')?.classList.add('hidden');
   }
-  host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">$${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span></div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\/\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(profile.portfolio)}</a></p>`:''}${[['التخصص','category'],['الخدمات','services'],['الأدوات','tools'],['التعليم والشهادات','education'],['نماذج الأعمال','workSamples'],['نوع العمل المفضل','workType'],['اللغات','languages'],['مستوى الإنجليزية','englishLevel'],['الساعات الأسبوعية','weeklyHours'],['طريقة التواصل','communicationPreference'],['وقت الرد','responseTime']].filter(([,key])=>profile[key]&&(Array.isArray(profile[key])?profile[key].length:true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">${t('تعديل بيانات الملف','Edit profile details')}</a></div>`:''}`;
+  const ratingCount=Number(profile.reviewCount||profileReviews.length||0);
+  const ratingValue=ratingCount>0?Number(profile.rating||0):0;
+  const profileRating=ratingCount>0
+   ? `<div class="profile-rating-summary"><span class="rating-stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(ratingValue))))}${'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(ratingValue))))}</span><strong>${ratingValue.toFixed(1)}/5</strong><small>(${ratingCount} ${t('تقييم','reviews')})</small></div>`
+   : `<div class="profile-rating-summary freelancer-not-rated"><span class="rating-stars">☆☆☆☆☆</span><small>${t('لم يحصل على تقييمات بعد','Not rated yet')}</small></div>`;
+  host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span>${profileRating}</div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\\/\\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(profile.portfolio)}</a></p>`:''}${[['التخصص','category'],['الخدمات','services'],['الأدوات','tools'],['التعليم والشهادات','education'],['نماذج الأعمال','workSamples'],['نوع العمل المفضل','workType'],['اللغات','languages'],['مستوى الإنجليزية','englishLevel'],['الساعات الأسبوعية','weeklyHours'],['طريقة التواصل','communicationPreference'],['وقت الرد','responseTime']].filter(([,key])=>profile[key]&&(Array.isArray(profile[key])?profile[key].length:true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">${t('تعديل بيانات الملف','Edit profile details')}</a></div>`:''}`;
+  const reviewsHost=$('freelancerReviews');
+  if(reviewsHost){
+   const sortedReviews=profileReviews.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+   let eligibleProjects=[];
+   if(user?.role==='client'&&id){
+    try{
+     const {projects=[]}=await api('/api/projects?status=completed');
+     eligibleProjects=projects.filter(project=>project.status==='completed'&&project.selectedFreelancerId===profile.userId&&!profileReviews.some(review=>review.projectId===project.id&&review.authorId===user.id));
+    }catch(error){console.warn('Could not load completed projects for reviews.',error);}
+   }
+   const reviewCards=sortedReviews.length?sortedReviews.map(review=>{
+    const score=Math.max(0,Math.min(5,Number(review.rating)||0));
+    const stars='★'.repeat(score)+'☆'.repeat(5-score);
+    const date=review.createdAt?new Date(review.createdAt).toLocaleDateString(currentLanguage==='ar'?'ar-EG':'en-US'):'';
+    return `<article class="freelancer-review-card"><div class="freelancer-review-head"><strong>${escapeHtml(review.authorName||t('عميل','Client'))}</strong><span class="rating-stars">${stars}</span><b>${score}/5</b></div><p>${escapeHtml(review.comment||'')}</p><small>${escapeHtml(date)}</small></article>`;
+   }).join(''):`<div class="empty-state compact"><span class="empty-state-icon">⭐</span><strong>${t('لا توجد تقييمات حتى الآن','No reviews yet')}</strong><p>${t('ستظهر هنا تقييمات العملاء بعد اكتمال المشاريع.','Client reviews will appear here after completed projects.')}</p></div>`;
+   const reviewForm=eligibleProjects.length?`<form id="freelancerReviewForm" class="freelancer-review-form"><h3>${t('أضف تقييمك','Add your review')}</h3><div class="field"><label for="reviewProjectId">${t('المشروع المكتمل','Completed project')}</label><select id="reviewProjectId" name="projectId" required>${eligibleProjects.map(project=>`<option value="${escapeHtml(project.id)}">${escapeHtml(project.title||t('مشروع','Project'))}</option>`).join('')}</select></div><div class="field"><label for="reviewRating">${t('التقييم','Rating')}</label><select id="reviewRating" name="rating" required><option value="5">★★★★★ 5/5</option><option value="4">★★★★☆ 4/5</option><option value="3">★★★☆☆ 3/5</option><option value="2">★★☆☆☆ 2/5</option><option value="1">★☆☆☆☆ 1/5</option></select></div><div class="field"><label for="reviewComment">${t('تعليقك','Your comment')}</label><textarea id="reviewComment" name="comment" rows="3" maxlength="3000" required placeholder="${t('اكتب تجربتك مع الفريلانسر...','Describe your experience with this freelancer...')}"></textarea></div><button type="submit" class="primary-btn">${t('إرسال التقييم','Submit review')}</button></form>`:'';
+   reviewsHost.innerHTML=`<div class="freelancer-reviews-summary"><strong>${ratingCount>0?ratingValue.toFixed(1):'—'}/5</strong><span class="rating-stars">${ratingCount>0?'★'.repeat(Math.max(0,Math.min(5,Math.round(ratingValue))))+'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(ratingValue))):'☆☆☆☆☆'}</span><small>${ratingCount} ${t('تقييم','reviews')}</small></div><div class="freelancer-reviews-list">${reviewCards}</div>${reviewForm}`;
+   const reviewFormNode=$('freelancerReviewForm');
+   if(reviewFormNode)reviewFormNode.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=reviewFormNode.querySelector('[type="submit"]');button.disabled=true;
+    const payload={projectId:reviewFormNode.elements.projectId.value,targetUserId:profile.userId,rating:Number(reviewFormNode.elements.rating.value),comment:reviewFormNode.elements.comment.value.trim()};
+    try{await api('/api/reviews',{method:'POST',body:JSON.stringify(payload)});notify(t('شكرًا لك! تم حفظ تقييمك.','Thank you! Your review has been saved.'),'success');await renderProfile();}
+    catch(error){notify(error.message);}
+    finally{if(button.isConnected)button.disabled=false;}
+   });
+  }
  }catch(error){
   host.innerHTML=`<div class="empty-state"><p>${escapeHtml(error.message)}</p><a class="secondary-btn" href="client-freelancers.html">${t('العودة لقائمة المستقلين','Back to freelancers')}</a></div>`;
  }
 }
-
 
 const avatarUploadForm=$('avatarUploadForm');
 if(avatarUploadForm){
