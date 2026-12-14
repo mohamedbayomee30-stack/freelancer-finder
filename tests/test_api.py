@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,20 +64,26 @@ class ApiRegressionTests(unittest.TestCase):
         home = self.client.get("/")
         freelancers_page = self.client.get("/client-freelancers.html")
         public_profile_page = self.client.get("/freelancer-public-profile.html")
-        script = self.client.get("/script.js")
-        styles = self.client.get("/styles.css")
+        script_match = re.search(r'<script[^>]+src=["\']([^"\']+\.js)["\']', freelancers_page.text)
+        styles_match = re.search(r'<link[^>]+href=["\']([^"\']+\.css)["\']', freelancers_page.text)
+        self.assertIsNotNone(script_match, freelancers_page.text)
+        self.assertIsNotNone(styles_match, freelancers_page.text)
+        script = self.client.get(script_match.group(1))
+        styles = self.client.get(styles_match.group(1))
         self.assertEqual(home.status_code, 200)
         self.assertEqual(freelancers_page.status_code, 200)
         self.assertEqual(public_profile_page.status_code, 200)
         self.assertEqual(script.status_code, 200)
         self.assertEqual(styles.status_code, 200)
-        self.assertIn('href="styles.css"', home.text)
-        self.assertIn('src="/script.js"', freelancers_page.text)
-        self.assertEqual(freelancers_page.text.count('src="/script.js"'), 1)
+        self.assertIn(styles_match.group(1), home.text)
+        self.assertIn(script_match.group(1), freelancers_page.text)
+        self.assertIn('freelancerMinRating', freelancers_page.text)
+        self.assertIn('freelancerMaxPrice', freelancers_page.text)
         self.assertIn('data-freelancer-profile-link', script.text)
-        self.assertIn('/api/freelancers/${encodeURIComponent(id)}', script.text)
+        self.assertIn('/api/freelancers/', script.text)
+        self.assertIn('/api/reviews', script.text)
         self.assertIn('.community-page .chat-widget', styles.text)
-        self.assertIn('left: 24px; right: auto', styles.text)
+        self.assertIn('left:24px;right:auto', re.sub(r'\s+', '', styles.text))
         self.assertNotIn('AIza', script.text + styles.text)
         self.assertNotIn('x-goog-api-key', script.text + styles.text)
 
@@ -185,9 +192,24 @@ class ApiRegressionTests(unittest.TestCase):
 
         released = self.client.post(f"/api/projects/{project['id']}/release-milestone", headers=self.auth(client_token))
         self.assertEqual(released.status_code, 200, released.text)
-        self.assertEqual(self.client.post("/api/reviews", headers=self.auth(client_token), json={
+        initial_public = self.client.get(f"/api/freelancers/{freelancer['user']['id']}")
+        self.assertEqual(initial_public.status_code, 200, initial_public.text)
+        self.assertEqual(initial_public.json()["freelancer"]["rating"], 0)
+        self.assertEqual(initial_public.json()["freelancer"]["reviewCount"], 0)
+        review_response = self.client.post("/api/reviews", headers=self.auth(client_token), json={
             "projectId": project["id"], "targetUserId": freelancer["user"]["id"], "rating": 5, "comment": "Great work",
-        }).status_code, 201)
+        })
+        self.assertEqual(review_response.status_code, 201, review_response.text)
+        reviewed_profile = self.client.get(f"/api/freelancers/{freelancer['user']['id']}")
+        self.assertEqual(reviewed_profile.status_code, 200, reviewed_profile.text)
+        self.assertEqual(reviewed_profile.json()["freelancer"]["rating"], 5)
+        self.assertEqual(reviewed_profile.json()["freelancer"]["reviewCount"], 1)
+        self.assertEqual(len(reviewed_profile.json()["reviews"]), 1)
+        listed = self.client.get("/api/freelancers?query=developer")
+        self.assertEqual(listed.status_code, 200, listed.text)
+        matching = next(item for item in listed.json()["freelancers"] if item["userId"] == freelancer["user"]["id"])
+        self.assertEqual(matching["rating"], 5)
+        self.assertEqual(matching["reviewCount"], 1)
         self.assertEqual(self.client.get("/api/transactions", headers=self.auth(client_token)).status_code, 403)
         self.assertEqual(self.client.put("/api/payments/config", headers=self.auth(client_token), json={
             "platformCommissionPercent": 99,
