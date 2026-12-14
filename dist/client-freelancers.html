@@ -13,7 +13,16 @@
 <section id="clientFreelancersView" class="single-view-grid">
                 <article class="panel">
                     <div class="panel-header"><h2 data-ar="المستقلون المتاحون" data-en="Available freelancers">المستقلون المتاحون</h2></div>
-                    <div class="field freelancer-search-field"><input id="freelancerSearch" type="search" placeholder="ابحث بالاسم أو المهارة" aria-label="Search freelancers"></div>
+                    <div class="freelancer-filters">
+                        <div class="field freelancer-search-field"><label for="freelancerSearch" data-ar="ابحث بالاسم أو المهارة" data-en="Search by name or skill">ابحث بالاسم أو المهارة</label><input id="freelancerSearch" type="search" placeholder="ابحث بالاسم أو المهارة" data-placeholder-ar="ابحث بالاسم أو المهارة" data-placeholder-en="Search by name or skill" aria-label="Search freelancers"></div>
+                        <div class="freelancer-filter-grid">
+                            <div class="field"><label for="freelancerMinRating" data-ar="أقل تقييم" data-en="Minimum rating">أقل تقييم</label><select id="freelancerMinRating"><option value="0" data-ar="كل التقييمات" data-en="Any rating">كل التقييمات</option><option value="4.5" data-ar="4.5 نجمة فأعلى" data-en="4.5 stars and up">4.5 نجمة فأعلى</option><option value="4" data-ar="4 نجوم فأعلى" data-en="4 stars and up">4 نجوم فأعلى</option><option value="3" data-ar="3 نجوم فأعلى" data-en="3 stars and up">3 نجوم فأعلى</option></select></div>
+                            <div class="field"><label for="freelancerMinPrice" data-ar="أقل سعر ($)" data-en="Minimum price ($)">أقل سعر ($)</label><input id="freelancerMinPrice" type="number" min="0" step="1" placeholder="من" data-placeholder-ar="من" data-placeholder-en="From"></div>
+                            <div class="field"><label for="freelancerMaxPrice" data-ar="أعلى سعر ($)" data-en="Maximum price ($)">أعلى سعر ($)</label><input id="freelancerMaxPrice" type="number" min="0" step="1" placeholder="إلى" data-placeholder-ar="إلى" data-placeholder-en="To"></div>
+                            <div class="field"><label for="freelancerSort" data-ar="ترتيب النتائج" data-en="Sort results">ترتيب النتائج</label><select id="freelancerSort"><option value="recommended" data-ar="الترتيب الافتراضي" data-en="Recommended">الترتيب الافتراضي</option><option value="rating" data-ar="الأعلى تقييمًا" data-en="Highest rated">الأعلى تقييمًا</option><option value="price-asc" data-ar="السعر: من الأقل للأعلى" data-en="Price: low to high">السعر: من الأقل للأعلى</option><option value="price-desc" data-ar="السعر: من الأعلى للأقل" data-en="Price: high to low">السعر: من الأعلى للأقل</option></select></div>
+                        </div>
+                        <p id="freelancerResultsCount" class="freelancer-results-count" aria-live="polite"></p>
+                    </div>
                     <div id="liveFreelancerList" class="freelancer-list"><div class="empty-state"><span class="empty-state-icon">🌱</span><h3 data-ar="لسه مفيش فريلانسرز مسجلين" data-en="No freelancers yet">لسه مفيش فريلانسرز مسجلين</h3><p data-ar="ملفات الفريلانسرز هتظهر هنا بعد التسجيل وإكمال الملف." data-en="Freelancers will appear here after registration and profile completion.">ملفات الفريلانسرز هتظهر هنا بعد التسجيل وإكمال الملف.</p></div></div>
                 </article>
             </section></main></div><script type="module" src="/script.js"></script></body></html>
