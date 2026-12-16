@@ -1041,3 +1041,80 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item>span:nth-child(2){
     height:calc(100dvh - 150px);max-height:calc(100dvh - 150px)
   }
 }
+
+
+/* Premium crystal-glass navigation polish + live home indicator. */
+body.ff-workspace-mode .ff-bottom-nav{
+  isolation:isolate;
+  padding:10px 12px!important;
+  border:1px solid rgba(255,255,255,.88)!important;
+  border-radius:27px!important;
+  background:
+    radial-gradient(120% 160% at 12% 0%,rgba(255,255,255,.94),transparent 48%),
+    linear-gradient(135deg,rgba(255,255,255,.82),rgba(226,237,255,.62) 48%,rgba(248,251,255,.78))!important;
+  -webkit-backdrop-filter:blur(34px) saturate(1.9)!important;
+  backdrop-filter:blur(34px) saturate(1.9)!important;
+  box-shadow:0 22px 55px rgba(19,43,84,.2),0 5px 14px rgba(30,64,115,.08),inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(148,177,220,.22)!important;
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item{
+  position:relative;
+  border:1px solid transparent;
+  border-radius:20px!important;
+  color:#64748b;
+  transition:transform .28s cubic-bezier(.2,.85,.25,1),background .25s,border-color .25s,filter .25s!important;
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child{
+  position:relative;
+  width:39px!important;height:39px!important;
+  display:grid;place-items:center;
+  border-radius:14px!important;
+  color:#385477;
+  font-size:20px!important;
+  background:linear-gradient(145deg,#fff 0%,#edf4ff 48%,#dce9fb 100%)!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.98),inset 0 -2px 4px rgba(100,132,180,.13),0 7px 13px rgba(34,66,112,.13),0 2px 3px rgba(34,66,112,.08)!important;
+  filter:none!important;
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item:hover{
+  transform:translateY(-3px);
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active{
+  transform:translateY(-12px);
+  border-color:rgba(255,255,255,.72);
+  background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(219,234,254,.42))!important;
+  box-shadow:0 9px 20px rgba(37,99,235,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active>span:first-child{
+  width:48px!important;height:48px!important;
+  border-radius:17px!important;
+  color:#fff!important;font-size:23px!important;
+  background:linear-gradient(145deg,#8bc5ff 0%,#3985f6 42%,#1e4ed8 100%)!important;
+  border:1px solid rgba(255,255,255,.96)!important;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.58),inset 0 -3px 5px rgba(14,55,145,.22),0 11px 22px rgba(37,99,235,.34),0 3px 6px rgba(15,23,42,.12)!important;
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active>span:nth-child(2){
+  color:#1748a4;
+  font-weight:900;
+  text-shadow:0 1px 0 rgba(255,255,255,.95);
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item[data-home-tab="true"].active::after{
+  content:"";
+  position:absolute;
+  top:5px;right:calc(50% - 25px);
+  width:9px;height:9px;border-radius:50%;
+  background:#ef4444;
+  border:2px solid rgba(255,255,255,.98);
+  box-shadow:0 0 0 3px rgba(239,68,68,.13),0 0 12px rgba(239,68,68,.7);
+  animation:ff-home-live-pulse 1.8s ease-in-out infinite;
+}
+@keyframes ff-home-live-pulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(239,68,68,.12),0 0 8px rgba(239,68,68,.45);transform:scale(1)}
+  50%{box-shadow:0 0 0 6px rgba(239,68,68,.04),0 0 15px rgba(239,68,68,.75);transform:scale(1.12)}
+}
+@media(max-width:520px){
+  body.ff-workspace-mode .ff-bottom-nav{padding:7px 7px!important;border-radius:23px!important}
+  body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child{width:34px!important;height:34px!important;border-radius:12px!important}
+  body.ff-workspace-mode .ff-bottom-nav .nav-item.active>span:first-child{width:41px!important;height:41px!important;border-radius:14px!important}
+  body.ff-workspace-mode .ff-bottom-nav .nav-item[data-home-tab="true"].active::after{top:2px;right:calc(50% - 22px);width:8px;height:8px}
+}
+@media(prefers-reduced-motion:reduce){body.ff-workspace-mode .ff-bottom-nav .nav-item[data-home-tab="true"].active::after{animation:none}}
