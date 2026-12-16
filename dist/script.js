@@ -133,6 +133,12 @@ function syncCommunityPageState(user) {
 function enforceAuthenticatedPageAccess(user) {
   if (!user?.role) return false;
   const role = user.role;
+  if (!['client', 'freelancer', 'admin'].includes(role)) {
+    clearSession();
+    window.__ffRouteRedirecting = true;
+    location.replace('index.html');
+    return true;
+  }
   const freelancerId = new URLSearchParams(location.search).get('id');
   let target = '';
   if (pageName === 'freelancer-profile.html' && role === 'client') {
