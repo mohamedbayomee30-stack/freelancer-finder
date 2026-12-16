@@ -1451,6 +1451,8 @@ function setupWorkspaceNavigation() {
   const sourceNav = sidebar ? [...sidebar.querySelectorAll('.side-nav')].find(nav => !nav.classList.contains('hidden') && (!nav.dataset.communityNav || nav.dataset.communityNav === currentRole)) || sidebar.querySelector('.side-nav:not(.hidden)') || sidebar.querySelector('.side-nav') : null;
   if (!dashboard || !sidebar || !sourceNav || document.querySelector('.ff-bottom-nav')) return;
 
+  // Keep the legacy sidebar invisible until the replacement navigation is fully mounted.
+  dashboard.classList.add('ff-nav-ready');
   document.body.classList.add('ff-workspace-mode');
   sidebar.id = sidebar.id || 'ffWorkspaceDrawer';
   sidebar.setAttribute('aria-label', t('القائمة الجانبية','Side menu'));
