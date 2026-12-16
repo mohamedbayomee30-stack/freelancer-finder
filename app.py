@@ -1481,10 +1481,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             fail(404, "Not found")
         if target.is_file():
             return FileResponse(target)
-        if not Path(relative).suffix:
-            index = static_dir / "index.html"
-            if index.is_file():
-                return FileResponse(index)
+        # This is a multi-page app, not an SPA. Unknown page paths must not
+        # silently fall back to the sign-in screen.
         fail(404, "Not found")
 
     return app
