@@ -1190,3 +1190,76 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item.active::before{
 @media(prefers-reduced-motion:reduce){
   body.ff-workspace-mode .ff-bottom-nav .nav-item.active::after{animation:none}
 }
+
+
+/* Premium workspace header and glass shortcut tiles. */
+body.ff-workspace-mode .topbar .ff-page-heading{display:none!important}
+body.ff-workspace-mode .topbar>.page-tools{flex-wrap:wrap}
+body.ff-workspace-mode .ff-page-title-chip{
+  display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:min(310px,42vw);
+  padding:7px 15px 7px 11px;border:1px solid rgba(255,255,255,.92);border-radius:16px;
+  color:#1748a4;font-weight:850;font-size:.92rem;white-space:nowrap;
+  background:linear-gradient(135deg,rgba(219,237,255,.92),rgba(255,255,255,.72) 54%,rgba(186,230,253,.72));
+  -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.98),inset 0 -1px 0 rgba(59,130,246,.10),0 8px 22px rgba(37,99,235,.16);
+}
+body.ff-workspace-mode .ff-page-title-icon{
+  display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border-radius:10px;
+  color:#fff;font-size:17px;background:linear-gradient(145deg,#60a5fa,#2563eb 68%,#1d4ed8);
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 1px #ffffffaa,0 4px 10px rgba(37,99,235,.3)
+}
+body.ff-workspace-mode .ff-page-title-text{overflow:hidden;text-overflow:ellipsis}
+body.ff-workspace-mode .ff-added-shortcuts{gap:16px}
+body.ff-workspace-mode .ff-added-shortcut{
+  position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:19px 17px;
+  border:1px solid rgba(255,255,255,.86)!important;border-radius:22px!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(232,243,255,.82) 58%,rgba(219,234,254,.74))!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.35);backdrop-filter:blur(20px) saturate(1.35);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.98),inset 0 -2px 0 rgba(59,130,246,.08),0 12px 25px rgba(30,64,175,.10),0 3px 7px rgba(15,23,42,.06)!important;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,border-color .24s;
+}
+body.ff-workspace-mode .ff-added-shortcut::before{
+  content:"";position:absolute;z-index:-1;inset:0 0 auto;height:48%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.64),transparent);border-radius:inherit
+}
+body.ff-workspace-mode .ff-added-shortcut:hover{
+  transform:translateY(-5px);border-color:rgba(96,165,250,.8)!important;
+  box-shadow:inset 0 1px 1px #fff,0 18px 32px rgba(37,99,235,.17),0 5px 10px rgba(15,23,42,.08)!important
+}
+body.ff-workspace-mode .ff-added-shortcut-icon{
+  display:grid;place-items:center;width:58px;height:58px;flex:0 0 58px;border-radius:19px;
+  font-size:27px;color:#fff!important;
+  background:linear-gradient(145deg,#93c5fd 0%,#3b82f6 48%,#1d4ed8 100%)!important;
+  border:1px solid rgba(255,255,255,.94);
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.68),inset 0 -3px 5px rgba(14,55,145,.2),0 9px 18px rgba(37,99,235,.28),0 2px 4px rgba(15,23,42,.1);
+  transform:translateY(-2px)
+}
+body.ff-workspace-mode .ff-added-shortcut strong{color:#173b75;font-weight:900}
+body.ff-workspace-mode .ff-added-shortcut small{color:#64748b;line-height:1.55}
+body.ff-workspace-mode .ff-added-arrow{color:#2563eb;font-size:1.2rem}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut{
+  border-color:rgba(148,190,255,.2)!important;
+  background:linear-gradient(145deg,rgba(30,48,76,.96),rgba(18,34,59,.92) 60%,rgba(20,48,79,.88))!important;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.09),0 14px 28px rgba(0,0,0,.22)!important
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut strong{color:#e5f0ff}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut small{color:#a9bdd8}
+
+/* Home is the red live marker; every other selected destination stays green. */
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active::after{
+  background:radial-gradient(circle at 35% 30%,#fecaca 0%,#ef4444 48%,#b91c1c 100%);
+  box-shadow:0 0 0 3px rgba(239,68,68,.13),0 0 13px rgba(239,68,68,.72)
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active:not([data-home-tab="true"])::after{
+  background:radial-gradient(circle at 35% 30%,#bbf7d0 0%,#22c55e 48%,#15803d 100%);
+  box-shadow:0 0 0 3px rgba(34,197,94,.12),0 0 13px rgba(34,197,94,.7)
+}
+@media(max-width:700px){
+  body.ff-workspace-mode .ff-page-title-chip{min-height:40px;max-width:min(220px,38vw);padding:6px 10px 6px 8px;font-size:.8rem;gap:7px}
+  body.ff-workspace-mode .ff-page-title-icon{width:27px;height:27px;flex-basis:27px;font-size:15px}
+  body.ff-workspace-mode .topbar>.page-tools{gap:7px}
+  body.ff-workspace-mode .ff-added-shortcut{min-height:100px;padding:15px 13px}
+  body.ff-workspace-mode .ff-added-shortcut-icon{width:52px;height:52px;flex-basis:52px;border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){body.ff-workspace-mode .ff-added-shortcut{transition:none}}

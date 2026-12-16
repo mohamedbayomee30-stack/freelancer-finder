@@ -1407,6 +1407,24 @@ document.addEventListener('DOMContentLoaded', () => {
   else if (topbar) topbar.prepend(menu);
   else document.querySelector('.main-content')?.prepend(menu);
 
+  // Put the current page name in a compact blue glass pill beside the header controls.
+  const headingWrap = topbar?.firstElementChild;
+  const pageHeading = headingWrap?.querySelector('h1');
+  if (headingWrap) headingWrap.classList.add('ff-page-heading');
+  const pageChip = document.createElement('span');
+  pageChip.className = 'ff-page-title-chip';
+  const pageChipIcon = document.createElement('span');
+  pageChipIcon.className = 'ff-page-title-icon';
+  pageChipIcon.setAttribute('aria-hidden','true');
+  pageChipIcon.textContent = sourceNav.querySelector('.nav-item.active > span:first-child')?.textContent?.trim() || '✦';
+  const pageChipText = document.createElement('span');
+  pageChipText.className = 'ff-page-title-text';
+  pageChipText.textContent = pageHeading?.textContent?.trim() || document.title.split('|')[0].trim();
+  pageChip.append(pageChipIcon,pageChipText);
+  if (tools) tools.append(pageChip);
+  const refreshPageChip = () => { if (pageHeading) pageChipText.textContent = pageHeading.textContent.trim(); };
+  document.addEventListener('click', event => { if (event.target.closest('[data-set-lang]')) setTimeout(refreshPageChip,0); });
+
   const overlay = document.createElement('button');
   overlay.type = 'button';
   overlay.className = 'ff-drawer-overlay';
@@ -1431,6 +1449,16 @@ document.addEventListener('DOMContentLoaded', () => {
     logout.setAttribute('aria-label', t('تسجيل الخروج','Log out'));
     logout.innerHTML = '<span class="ff-logout-icon" aria-hidden="true">↪</span><span>' + t('تسجيل الخروج','Log out') + '</span>';
   }
+
+  // Keep the messages destination aligned with the signed-in account role.
+  const currentRole = getUser()?.role;
+  sourceNav.querySelectorAll('a.nav-item').forEach(link => {
+    const label = (link.querySelectorAll('span')[1]?.textContent || '').trim();
+    if (/المحادثات|messages/i.test(label)) {
+      if (currentRole === 'client') link.href = 'client-chats.html';
+      else if (currentRole === 'freelancer') link.href = 'freelancer-messages.html';
+    }
+  });
 
   const bottom = document.createElement('nav');
   bottom.className = 'ff-bottom-nav';
