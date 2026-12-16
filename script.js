@@ -891,20 +891,29 @@ function setupClientFreelancerWorkspace(){
   nav?.querySelector('[data-view="freelancerHomeView"]')?.classList.add("hidden");
   $("freelancerHomeView")?.classList.remove("active");
   const order=["profileView","offersView","chatsView","projectsView"];
-  const labels={profileView:"ملف الفريلانسر",offersView:"تقديم عرض ومتابعته",chatsView:"المحادثة",projectsView:"المشاريع"};
   const icons={profileView:"🧑‍💼",offersView:"📨",chatsView:"💬",projectsView:"📦"};
+  const labels={profileView:t("ملف الفريلانسر","Freelancer profile"),offersView:t("تقديم عرض ومتابعته","Submit and track an offer"),chatsView:t("المحادثة","Conversation"),projectsView:t("المشاريع","Projects")};
   order.forEach(id=>{const link=nav?.querySelector(`[data-view="${id}"]`);const view=$(id);if(link&&nav)nav.appendChild(link);if(view&&view.parentElement)view.parentElement.appendChild(view);if(link){const spans=link.querySelectorAll("span");if(spans[0])spans[0].textContent=icons[id];if(spans[1])spans[1].textContent=labels[id];}});
   document.querySelectorAll(".view-section").forEach(v=>v.classList.remove("active"));$("profileView")?.classList.add("active");
   nav?.querySelectorAll(".nav-item").forEach(a=>a.classList.toggle("active",a.dataset.view==="profileView"));
-  if($("pageTitle"))$("pageTitle").textContent="ملف الفريلانسر";if(document.querySelector(".small-label"))document.querySelector(".small-label").textContent="مساحة العميل";
-  if($("projectsViewHeading"))$("projectsViewHeading").textContent="مشاريعي وطلباتي";if($("offersViewHeading"))$("offersViewHeading").textContent="تقديم عرض ومتابعته";
+  const updateClientProfileLabels=()=>{
+    const currentLabels={profileView:t("ملف الفريلانسر","Freelancer profile"),offersView:t("تقديم عرض ومتابعته","Submit and track an offer"),chatsView:t("المحادثة","Conversation"),projectsView:t("المشاريع","Projects")};
+    nav?.querySelectorAll(".nav-item").forEach(link=>{const id=link.dataset.view;if(!currentLabels[id])return;const spans=link.querySelectorAll("span");if(spans[1])spans[1].textContent=currentLabels[id];});
+    if($("pageTitle"))$("pageTitle").textContent=t("ملف الفريلانسر","Freelancer profile");
+    const smallLabel=document.querySelector(".small-label");if(smallLabel)smallLabel.textContent=t("مساحة العميل","Client workspace");
+    if($("projectsViewHeading"))$("projectsViewHeading").textContent=t("مشاريعي وطلباتي","My projects and requests");
+    if($("offersViewHeading"))$("offersViewHeading").textContent=t("تقديم عرض ومتابعته","Submit and track an offer");
+  };
+  updateClientProfileLabels();
+  document.addEventListener("click",event=>{if(event.target.closest("[data-set-lang]"))setTimeout(updateClientProfileLabels,0);});
   renderClientWorkspaceProjects();
+  
 }
 async function renderClientWorkspaceProjects(){
   const host=$("availableProjectsList");if(!host||getUser()?.role!=="client"||!new URLSearchParams(location.search).get("id"))return;
-  try{const {projects=[]}=await api("/api/projects");if(!projects.length){host.innerHTML='<div class="empty-state compact"><p>لسه ما أضفتش أي مشاريع.</p><a class="primary-btn" href="job-request.html">إنشاء طلب جديد</a></div>';return;}
-    const statuses={open:"مفتوح",pending:"قيد المراجعة",in_progress:"قيد التنفيذ",completed:"مكتمل",closed:"مغلق"};
-    host.innerHTML=projects.map(p=>`<article class="live-item"><strong>${escapeHtml(p.title)}</strong><p>${escapeHtml(p.category||"غير محدد")} · الميزانية: $${Number(p.budget||0).toLocaleString()}</p><p>${escapeHtml(p.details||"")}</p><p><strong>الحالة:</strong> ${escapeHtml(statuses[p.status]||p.status||"مفتوح")}</p></article>`).join("");
+  try{const {projects=[]}=await api("/api/projects");if(!projects.length){host.innerHTML=`<div class="empty-state compact"><p>${t("لسه ما أضفتش أي مشاريع.","You haven't added any projects yet.")}</p><a class="primary-btn" href="job-request.html">${t("إنشاء طلب جديد","Create a new request")}</a></div>`;return;}
+    const statuses={open:t("مفتوح","Open"),pending:t("قيد المراجعة","Under review"),in_progress:t("قيد التنفيذ","In progress"),completed:t("مكتمل","Completed"),closed:t("مغلق","Closed")};
+    host.innerHTML=projects.map(p=>`<article class="live-item"><strong>${escapeHtml(p.title)}</strong><p>${escapeHtml(p.category||t("غير محدد","Not specified"))} · ${t("الميزانية","Budget")}: ${Number(p.budget||0).toLocaleString()}</p><p>${escapeHtml(p.details||"")}</p><p><strong>${t("الحالة","Status")}:</strong> ${escapeHtml(statuses[p.status]||p.status||t("مفتوح","Open"))}</p></article>`).join("");
   }catch(error){host.innerHTML=`<p>${escapeHtml(error.message)}</p>`;}
 }
 document.addEventListener("DOMContentLoaded",setupClientFreelancerWorkspace);
@@ -1313,27 +1322,8 @@ document.addEventListener('submit', async event => {
   } catch (error) { notify(error.message); } finally { button.disabled = false; }
 });
 
-// Role-aware ordering: clients see profile, request tracking, chat, then the freelancer portfolio.
-document.addEventListener('DOMContentLoaded', () => {
-  const user = getUser(); const profileId = new URLSearchParams(location.search).get('id');
-  if (user?.role === 'client' && profileId) {
-    const nav = document.querySelector('.side-nav');
-    const navMap = { profileView: ['🧑‍💼','ملف الفريلانسر'], offersView: ['📨','تقديم طلب ومتابعته'], chatsView: ['💬','المحادثة'], projectsView: ['🗂️','مشاريع الفريلانسر'] };
-    ['profileView','offersView','chatsView','projectsView'].forEach(id => {
-      const link = nav?.querySelector(`[data-view="${id}"]`); const section = $(id);
-      if (link) { link.querySelector('span').textContent = navMap[id][0]; link.querySelectorAll('span')[1].textContent = navMap[id][1]; nav.appendChild(link); }
-      if (section) section.parentElement.appendChild(section);
-    });
-    const profileLink = nav?.querySelector('[data-view="profileView"]'); profileLink?.classList.add('active');
-    nav?.querySelectorAll('.nav-item').forEach(link => link.classList.toggle('active', link.dataset.view === 'profileView'));
-    document.querySelectorAll('.view-section').forEach(section => section.classList.toggle('active', section.id === 'profileView'));
-    const title = $('pageTitle'); if (title) title.textContent = 'ملف الفريلانسر';
-    const form = $('portfolioProjectForm'); if (form) form.classList.add('hidden');
-    const offersHeading = $('offersViewHeading'); if (offersHeading) offersHeading.textContent = 'تقديم الطلب ومتابعة عرض الفريلانسر';
-    const projectsHeading = $('projectsViewHeading'); if (projectsHeading) projectsHeading.textContent = 'مشاريع الفريلانسر ومعرض أعماله';
-  }
-  renderFreelancerPortfolio();
-});
+// Portfolio rendering is independent of the client-view navigation setup above.
+document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(); });
 
 
 /* Guided question flows */
