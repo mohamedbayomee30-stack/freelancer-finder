@@ -907,7 +907,7 @@ function setupClientFreelancerWorkspace(){
   updateClientProfileLabels();
   document.addEventListener("click",event=>{if(event.target.closest("[data-set-lang]"))setTimeout(updateClientProfileLabels,0);});
   renderClientWorkspaceProjects();
-  
+  document.addEventListener("click",event=>{if(event.target.closest(".start-conversation")){const tab=nav?.querySelector('[data-view="chatsView"]');if(tab)tab.click();}});
 }
 async function renderClientWorkspaceProjects(){
   const host=$("availableProjectsList");if(!host||getUser()?.role!=="client"||!new URLSearchParams(location.search).get("id"))return;
