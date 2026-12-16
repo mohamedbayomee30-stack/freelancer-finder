@@ -136,6 +136,13 @@
 
 
     .onboarding-topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+    body.onboarding-page .onboarding-page-tools{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+    body.onboarding-page .onboarding-tool-btn{min-height:42px;padding:9px 15px;border:1px solid transparent;border-radius:11px;background:var(--bg-soft);color:var(--text);font-weight:800;transition:background .18s,border-color .18s,transform .18s}
+    body.onboarding-page .onboarding-tool-btn:hover{border-color:var(--primary);transform:translateY(-1px)}
+    body.onboarding-page .onboarding-tool-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 32%,transparent);outline-offset:2px}
+    :root[data-theme="dark"] body.onboarding-page .onboarding-page-tools{background:rgba(17,27,44,.88);border-color:var(--border)}
+    :root[data-theme="dark"] body.onboarding-page .choice-option:has(input:checked){background:color-mix(in srgb,var(--primary) 18%,var(--card))!important;color:var(--text)!important;border-color:var(--primary)!important}
+    @media(max-width:520px){body.onboarding-page .onboarding-topbar{align-items:center}.onboarding-page-tools{width:100%;justify-content:stretch}.onboarding-tool-btn{flex:1}}
     .onboarding-topbar .onboarding-brand{margin:0}
     .onboarding-page-tools{display:flex;align-items:center;gap:8px}
     .onboarding-tool-btn{border:1.5px solid var(--border,#e2e8f0);border-radius:10px;padding:9px 12px;background:var(--card,#fff);color:var(--text,#172033);font-weight:700;cursor:pointer}
@@ -252,7 +259,78 @@
         ['التوافر والتواصل','Availability and communication'],
         ['حدد قدرتك على استقبال المشاريع والتعامل مع العملاء.','Tell clients when you are available and how you prefer to work.'],
         ['حفظ الإجابات والدخول إلى الموقع ←','Save answers and continue →'],
-        ['🔒 إجاباتك هتتحفظ على حسابك بعد نجاح الحفظ.','🔒 Your answers will be saved to your account after a successful save.']
+        ['🔒 إجاباتك هتتحفظ على حسابك بعد نجاح الحفظ.','🔒 Your answers will be saved to your account after a successful save.'],
+        ['1. الاسم اللي هيظهر للعملاء','1. Name shown to clients'],
+        ['2. تخصصك الأساسي','2. Primary specialty'],
+        ['اختار التخصص','Choose a specialty'],
+        ['تطوير الويب والتطبيقات','Web and app development'],
+        ['تصميم الجرافيك والهوية البصرية','Graphic design and visual identity'],
+        ['تصميم تجربة وواجهة المستخدم UI/UX','User experience and interface design (UI/UX)'],
+        ['التسويق الرقمي والإعلانات','Digital marketing and advertising'],
+        ['كتابة المحتوى والترجمة','Content writing and translation'],
+        ['الفيديو والمونتاج والموشن جرافيك','Video editing and motion graphics'],
+        ['البيانات والذكاء الاصطناعي','Data and artificial intelligence'],
+        ['الأعمال والإدارة والمساعد الافتراضي','Business, administration, and virtual assistance'],
+        ['تخصص آخر','Other specialty'],
+        ['3. ما الخدمات التي تقدر تقدمها؟','3. What services can you provide?'],
+        ['تنفيذ مشروع كامل من البداية للنهاية','Delivering a complete project from start to finish'],
+        ['تطوير أو تحسين عمل موجود','Improving or developing an existing product'],
+        ['استشارات وتخطيط','Consulting and planning'],
+        ['صيانة ودعم فني','Maintenance and technical support'],
+        ['تصميم ونماذج أولية','Design and prototyping'],
+        ['كتابة ومراجعة محتوى','Content writing and editing'],
+        ['اختار خدمة واحدة على الأقل.','Select at least one service.'],
+        ['4. سنوات الخبرة','4. Years of experience'],
+        ['اختار مستوى الخبرة','Choose your experience level'],
+        ['أقل من سنة','Less than 1 year'],
+        ['من سنة إلى سنتين','1–2 years'],
+        ['من 3 إلى 5 سنوات','3–5 years'],
+        ['من 6 إلى 9 سنوات','6–9 years'],
+        ['10 سنوات أو أكثر','10 years or more'],
+        ['5. أهم مهاراتك','5. Key skills'],
+        ['افصل بين المهارات بفاصلة.','Separate skills with commas.'],
+        ['6. البرامج والأدوات اللي بتستخدمها','6. Software and tools you use'],
+        ['7. اللغات ومستوى إتقانك لكل لغة','7. Languages and your proficiency level'],
+        ['أعمالك وطريقتك','Your work and approach'],
+        ['ساعد العميل يشوف خبرتك ويفهم إيه اللي بيميزك.','Help clients see your experience and understand what sets you apart.'],
+        ['8. رابط معرض الأعمال أو نماذج سابقة','8. Portfolio or previous work link'],
+        ['لو معندكش معرض أعمال جاهز، سيب الحقل فاضي دلوقتي.','If you don\'t have a portfolio yet, you can leave this field empty.'],
+        ['9. اذكر مشروعين أو إنجازين تفتخر بيهم','9. Describe two projects or achievements you are proud of'],
+        ['10. نبذة مهنية عنك','10. Professional summary'],
+        ['يفضل كتابة نبذة من جملتين إلى خمس جمل.','A summary of two to five sentences is recommended.'],
+        ['11. نوع المشاريع اللي تفضّلها','11. Preferred project types'],
+        ['اختار نوع المشاريع','Choose project types'],
+        ['مشاريع قصيرة','Short-term projects'],
+        ['مشاريع طويلة','Long-term projects'],
+        ['عمل مستمر مع عميل','Ongoing work with a client'],
+        ['عمل بدوام جزئي','Part-time work'],
+        ['كل الأنواع','All types'],
+        ['12. السعر المبدئي بالدولار لكل ساعة','12. Starting hourly rate in USD'],
+        ['اختار سعرًا مناسبًا لخبرتك؛ تقدر تفاوض على كل مشروع بشكل منفصل.','Choose a rate that reflects your experience; you can negotiate separately for each project.'],
+        ['التوافر والتواصل','Availability and communication'],
+        ['حدد قدرتك على استقبال المشاريع والتعامل مع العملاء.','Tell clients when you are available and how you prefer to work.'],
+        ['13. التوافر وعدد الساعات أسبوعيًا','13. Availability and weekly hours'],
+        ['اختار التوافر والوقت','Choose your availability and hours'],
+        ['متاح حاليًا — أقل من 5 ساعات أسبوعيًا','Available now — under 5 hours per week'],
+        ['متاح حاليًا — 5 إلى 10 ساعات أسبوعيًا','Available now — 5–10 hours per week'],
+        ['متاح حاليًا — 11 إلى 20 ساعة أسبوعيًا','Available now — 11–20 hours per week'],
+        ['متاح حاليًا — أكثر من 20 ساعة أسبوعيًا','Available now — over 20 hours per week'],
+        ['متاح جزئيًا','Partially available'],
+        ['متاح خلال أسبوعين','Available in two weeks'],
+        ['غير متاح حاليًا','Currently unavailable'],
+        ['14. وقت الرد المعتاد على العملاء','14. Typical client response time'],
+        ['اختار وقت الرد','Choose a response time'],
+        ['أقل من ساعة','Under one hour'],
+        ['خلال عدة ساعات','Within a few hours'],
+        ['خلال 24 ساعة','Within 24 hours'],
+        ['خلال يومين','Within two days'],
+        ['15. طريقة التواصل المفضلة','15. Preferred communication method'],
+        ['اختار طريقة التواصل','Choose a communication method'],
+        ['رسائل المنصة','Platform messages'],
+        ['مكالمات صوتية عند الحاجة','Voice calls when needed'],
+        ['اجتماعات فيديو عند الحاجة','Video meetings when needed'],
+        ['رسائل المنصة واجتماعات عند الحاجة','Platform messages and meetings when needed'],
+        ['🔒 إجاباتك هتتربط بحسابك وتُحفظ في قاعدة بيانات الموقع بعد نجاح الحفظ.','🔒 Your answers will be linked to your account and saved to the website database after a successful save.']
       ];
       function translateText(el, from, to) {
         if (!el || !el.childNodes) return;
@@ -264,10 +342,26 @@
               else if (value.includes(en)) value = value.replace(en,ar);
             }
             node.nodeValue = value;
-          } else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','INPUT','TEXTAREA','SELECT','OPTION'].includes(node.tagName)) {
+          } else if (node.nodeType === Node.ELEMENT_NODE && !['SCRIPT','STYLE','INPUT','TEXTAREA'].includes(node.tagName)) {
             translateText(node, from, to);
           }
         }
+      }
+      const onboardingPlaceholders = {
+        onboardName: ['اكتب اسمك المهني','Enter your professional name'],
+        onboardSkills: ['مثال: React، تصميم الشعارات، SEO','e.g. React, logo design, SEO'],
+        onboardTools: ['مثال: Figma، Photoshop، Excel، VS Code','e.g. Figma, Photoshop, Excel, VS Code'],
+        onboardLanguages: ['مثال: العربية - ممتاز، الإنجليزية - جيد جدًا','e.g. Arabic - Native, English - Very good'],
+        onboardPortfolio: ['https://your-portfolio.com','https://your-portfolio.com'],
+        onboardSamples: ['اكتب نوع المشروع، دورك فيه، والنتيجة اللي وصلت لها...','Describe the project, your role, and the result...'],
+        onboardBio: ['عرّف بنفسك، نوع المشكلات اللي بتساعد العملاء في حلها، وإيه اللي بيميز أسلوب شغلك...','Introduce yourself, explain the problems you solve, and what makes your approach unique...'],
+        onboardRate: ['مثال: 15','e.g. 15']
+      };
+      function syncOnboardingPlaceholders(lang) {
+        Object.entries(onboardingPlaceholders).forEach(([id, values]) => {
+          const field = document.getElementById(id);
+          if (field) field.placeholder = values[lang === 'en' ? 1 : 0];
+        });
       }
       function setLang(lang) {
         const next = lang === 'en' ? 'en' : 'ar';
@@ -276,6 +370,7 @@
         document.documentElement.lang = next;
         document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
         localStorage.setItem(langKey, next);
+        syncOnboardingPlaceholders(next);
         const langBtn = document.getElementById('onboardingLangToggle');
         if (langBtn) langBtn.textContent = next === 'ar' ? 'English' : 'العربية';
         const themeBtn = document.getElementById('onboardingThemeToggle');
@@ -311,7 +406,7 @@
     function validateServices() {
       const selected = servicesBoxes.some(box => box.checked);
       const firstBox = servicesBoxes[0];
-      if (firstBox) firstBox.setCustomValidity(selected ? '' : 'اختار خدمة واحدة على الأقل.');
+      if (firstBox) firstBox.setCustomValidity(selected ? '' : (document.documentElement.lang === 'ar' ? 'اختار خدمة واحدة على الأقل.' : 'Select at least one service.'));
     }
     servicesBoxes.forEach(box => box.addEventListener('change', validateServices));
     validateServices();
