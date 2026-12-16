@@ -1437,40 +1437,105 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
 })();
 
 
-/* iOS-inspired workspace navigation: floating bottom tabs + compact side drawer. */
+/* One canonical glass workspace shell. Navigation is built from the verified account role. */
 function setupWorkspaceNavigation() {
   if (isProtectedPage && getToken() && !window.__ffAuthVerified) {
     document.addEventListener('ff:auth-verified', setupWorkspaceNavigation, { once: true });
     return;
   }
   if (window.__ffRouteRedirecting) return;
-  const dashboard = document.querySelector('.dashboard');
-  const sidebar = dashboard?.querySelector('.sidebar');
-  const currentRole = getUser()?.role;
-  // Community contains both role-specific menus; never clone the hidden client's menu for a freelancer.
-  const sourceNav = sidebar ? [...sidebar.querySelectorAll('.side-nav')].find(nav => !nav.classList.contains('hidden') && (!nav.dataset.communityNav || nav.dataset.communityNav === currentRole)) || sidebar.querySelector('.side-nav:not(.hidden)') || sidebar.querySelector('.side-nav') : null;
-  if (!dashboard || !sidebar || !sourceNav || document.querySelector('.ff-bottom-nav')) return;
 
-  // Keep the legacy sidebar invisible until the replacement navigation is fully mounted.
+  const dashboard = document.querySelector('.dashboard');
+  const currentRole = getUser()?.role;
+  if (!dashboard || !['client', 'freelancer', 'admin'].includes(currentRole)) return;
+  if (document.querySelector('.ff-bottom-nav') || document.querySelector('.ff-glass-drawer')) return;
+
+  const menus = {
+    freelancer: [
+      { icon: '🏠', href: 'freelancer-profile.html', ar: 'الرئيسية', en: 'Home' },
+      { icon: '🗂️', href: 'freelancer-portfolio.html', ar: 'معرض أعمالي', en: 'My portfolio' },
+      { icon: '💼', href: 'freelancer-opportunities.html', ar: 'فرص العمل', en: 'Work opportunities' },
+      { icon: '🌐', href: 'community.html', ar: 'المجتمع والمنشورات', en: 'Community feed' },
+      { icon: '💬', href: 'freelancer-messages.html', ar: 'المحادثات', en: 'Messages' },
+      { icon: '🧑‍💼', href: 'freelancer-account.html', ar: 'ملفي المهني', en: 'My profile' }
+    ],
+    client: [
+      { icon: '🏠', href: 'client-dashboard.html', ar: 'الرئيسية', en: 'Home' },
+      { icon: '👥', href: 'client-freelancers.html', ar: 'استكشف المستقلين', en: 'Find freelancers' },
+      { icon: '📁', href: 'client-projects.html', ar: 'مشاريعي', en: 'My projects' },
+      { icon: '📋', href: 'client-offers.html', ar: 'الطلبات والعروض', en: 'Requests and offers' },
+      { icon: '🌐', href: 'community.html', ar: 'المجتمع والمنشورات', en: 'Community feed' },
+      { icon: '💬', href: 'client-chats.html', ar: 'المحادثات', en: 'Messages' },
+      { icon: '＋', href: 'job-request.html', ar: 'طلب مشروع', en: 'New project' }
+    ],
+    admin: [
+      { icon: '🛡️', href: 'admin-dashboard.html', ar: 'لوحة الإدارة', en: 'Admin dashboard' },
+      { icon: '👥', href: 'client-dashboard.html', ar: 'لوحة العميل', en: 'Client dashboard' },
+      { icon: '📦', href: 'job-request.html', ar: 'طلب جديد', en: 'New request' },
+      { icon: '🧑‍💼', href: 'freelancer-profile.html', ar: 'ملف الفريلانسر', en: 'Freelancer profile' }
+    ]
+  };
+  const items = menus[currentRole];
+  const activeItem = items.find(item => item.href === pageName) ||
+    (pageName === 'freelancer-public-profile.html' ? items.find(item => item.href === 'client-freelancers.html') : null);
+
+  const drawer = document.createElement('aside');
+  drawer.id = 'ffWorkspaceDrawer';
+  drawer.className = 'sidebar ff-glass-drawer';
+  drawer.setAttribute('aria-label', t('القائمة الرئيسية', 'Main menu'));
+
+  const brand = document.createElement('a');
+  brand.className = 'sidebar-brand';
+  brand.href = items[0].href;
+  brand.setAttribute('aria-label', 'Freelancer Finder');
+  brand.innerHTML = '<span class="logo" aria-hidden="true">F</span><strong>Freelancer Finder</strong>';
+
+  const nav = document.createElement('nav');
+  nav.className = 'side-nav';
+  nav.setAttribute('aria-label', t('التنقل الرئيسي', 'Main navigation'));
+  items.forEach(item => {
+    const isActive = activeItem === item;
+    const link = document.createElement('a');
+    link.className = 'nav-item' + (isActive ? ' active' : '');
+    link.href = item.href;
+    if (isActive) link.setAttribute('aria-current', 'page');
+    const icon = document.createElement('span');
+    icon.textContent = item.icon;
+    icon.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.dataset.ar = item.ar;
+    label.dataset.en = item.en;
+    label.textContent = t(item.ar, item.en);
+    link.setAttribute('aria-label', t(item.ar, item.en));
+    link.append(icon, label);
+    nav.append(link);
+  });
+
+  const logout = document.createElement('a');
+  logout.className = 'secondary-btn logout-link ff-compact-logout';
+  logout.href = 'index.html';
+  logout.setAttribute('aria-label', t('تسجيل الخروج', 'Log out'));
+  logout.innerHTML = '<span class="ff-logout-icon" aria-hidden="true">↪</span><span data-ar="تسجيل الخروج" data-en="Log out">' + t('تسجيل الخروج', 'Log out') + '</span>';
+  drawer.append(brand, nav, logout);
+
+  // Replace, rather than clone, the old HTML sidebar. There is exactly one brand and one menu.
   dashboard.classList.add('ff-nav-ready');
   document.body.classList.add('ff-workspace-mode');
-  sidebar.id = sidebar.id || 'ffWorkspaceDrawer';
-  sidebar.setAttribute('aria-label', t('القائمة الجانبية','Side menu'));
+  dashboard.prepend(drawer);
 
   const topbar = document.querySelector('.main-content .topbar');
   const tools = topbar?.querySelector('.page-tools');
   const menu = document.createElement('button');
   menu.type = 'button';
   menu.className = 'ff-menu-toggle';
-  menu.setAttribute('aria-label', t('فتح القائمة','Open menu'));
-  menu.setAttribute('aria-controls', sidebar.id);
+  menu.setAttribute('aria-label', t('فتح القائمة', 'Open menu'));
+  menu.setAttribute('aria-controls', drawer.id);
   menu.setAttribute('aria-expanded', 'false');
   menu.innerHTML = '<span></span><span></span><span></span>';
   if (tools) tools.prepend(menu);
   else if (topbar) topbar.prepend(menu);
   else document.querySelector('.main-content')?.prepend(menu);
 
-  // Put the current page name in a compact blue glass pill beside the header controls.
   const headingWrap = topbar?.firstElementChild;
   const pageHeading = headingWrap?.querySelector('h1');
   if (headingWrap) headingWrap.classList.add('ff-page-heading');
@@ -1478,68 +1543,55 @@ function setupWorkspaceNavigation() {
   pageChip.className = 'ff-page-title-chip';
   const pageChipIcon = document.createElement('span');
   pageChipIcon.className = 'ff-page-title-icon';
-  pageChipIcon.setAttribute('aria-hidden','true');
-  pageChipIcon.textContent = sourceNav.querySelector('.nav-item.active > span:first-child')?.textContent?.trim() || '✦';
+  pageChipIcon.setAttribute('aria-hidden', 'true');
+  pageChipIcon.textContent = activeItem?.icon || '✦';
   const pageChipText = document.createElement('span');
   pageChipText.className = 'ff-page-title-text';
   pageChipText.textContent = pageHeading?.textContent?.trim() || document.title.split('|')[0].trim();
-  pageChip.append(pageChipIcon,pageChipText);
+  pageChip.append(pageChipIcon, pageChipText);
   if (tools) tools.append(pageChip);
-  const refreshPageChip = () => { if (pageHeading) pageChipText.textContent = pageHeading.textContent.trim(); };
+  const refreshPageChip = () => {
+    if (pageHeading) pageChipText.textContent = pageHeading.textContent.trim();
+  };
   document.addEventListener('ff:languagechange', refreshPageChip);
 
   const overlay = document.createElement('button');
   overlay.type = 'button';
   overlay.className = 'ff-drawer-overlay';
-  overlay.setAttribute('aria-label', t('إغلاق القائمة','Close menu'));
+  overlay.setAttribute('aria-label', t('إغلاق القائمة', 'Close menu'));
   document.body.append(overlay);
 
   const closeMenu = () => {
     document.body.classList.remove('ff-menu-open');
-    menu.setAttribute('aria-expanded','false');
+    menu.setAttribute('aria-expanded', 'false');
   };
   menu.addEventListener('click', () => {
     const open = document.body.classList.toggle('ff-menu-open');
     menu.setAttribute('aria-expanded', String(open));
   });
   overlay.addEventListener('click', closeMenu);
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
-  sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-
-  const logout = sidebar.querySelector('.logout-link');
-  if (logout) {
-    logout.classList.add('ff-compact-logout');
-    logout.setAttribute('aria-label', t('تسجيل الخروج','Log out'));
-    logout.innerHTML = '<span class="ff-logout-icon" aria-hidden="true">↪</span><span>' + t('تسجيل الخروج','Log out') + '</span>';
-  }
-
-  // Keep the messages destination aligned with the signed-in account role.
-  sourceNav.querySelectorAll('a.nav-item').forEach(link => {
-    const label = (link.querySelectorAll('span')[1]?.textContent || '').trim();
-    if (/المحادثات|messages/i.test(label)) {
-      if (currentRole === 'client') link.href = 'client-chats.html';
-      else if (currentRole === 'freelancer') link.href = 'freelancer-messages.html';
-    }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
   });
+  drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
 
   const bottom = document.createElement('nav');
   bottom.className = 'ff-bottom-nav';
-  bottom.setAttribute('aria-label', t('التنقل الرئيسي','Main navigation'));
-  [...sourceNav.querySelectorAll('a.nav-item')].forEach(source => {
+  bottom.setAttribute('aria-label', t('التنقل الرئيسي', 'Main navigation'));
+  nav.querySelectorAll('a.nav-item').forEach(source => {
     const link = source.cloneNode(true);
     link.removeAttribute('style');
     const label = link.querySelectorAll('span')[1];
     if (label) link.setAttribute('aria-label', label.textContent.trim());
     const navLabel = (label?.textContent || '').trim().toLowerCase();
-    const navHref = (link.getAttribute('href') || '').toLowerCase();
-    if (/الرئيسية|home|dashboard/.test(navLabel) || /(^|\/)index\.html(?:$|[?#])/.test(navHref)) {
+    if (/الرئيسية|home/.test(navLabel)) {
       link.dataset.homeTab = 'true';
-      link.title = t('الصفحة الرئيسية — أنت متصل','Home — connected');
+      link.title = t('الصفحة الرئيسية — أنت متصل', 'Home — connected');
     }
-    if (source.classList.contains('active')) link.setAttribute('aria-current','page');
     bottom.append(link);
   });
   document.body.append(bottom);
 }
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupWorkspaceNavigation, { once: true });
 else setupWorkspaceNavigation();
