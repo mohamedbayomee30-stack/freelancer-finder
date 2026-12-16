@@ -373,6 +373,11 @@
         syncOnboardingPlaceholders(next);
         const langBtn = document.getElementById('onboardingLangToggle');
         if (langBtn) langBtn.textContent = next === 'ar' ? 'English' : 'العربية';
+        const langBtnLabel = document.getElementById('onboardingLangToggle');
+        if (langBtnLabel) langBtnLabel.setAttribute('aria-label', next === 'ar' ? 'تغيير اللغة' : 'Change language');
+        const services = [...document.querySelectorAll('[name="onboardServices"]')];
+        const firstService = services[0];
+        if (firstService) firstService.setCustomValidity(services.some(box => box.checked) ? '' : (next === 'ar' ? 'اختار خدمة واحدة على الأقل.' : 'Select at least one service.'));
         const themeBtn = document.getElementById('onboardingThemeToggle');
         if (themeBtn) themeBtn.innerHTML = document.documentElement.dataset.theme === 'dark'
           ? '☀️ <span>' + (next === 'ar' ? lightText : 'Light mode') + '</span>'
@@ -385,9 +390,12 @@
         document.body.dataset.theme = next;
         localStorage.setItem(themeKey, next);
         const btn = document.getElementById('onboardingThemeToggle');
-        if (btn) btn.innerHTML = next === 'dark'
-          ? '☀️ <span>' + (document.documentElement.lang === 'ar' ? lightText : 'Light mode') + '</span>'
-          : '🌙 <span>' + (document.documentElement.lang === 'ar' ? darkText : 'Dark mode') + '</span>';
+        if (btn) {
+          btn.innerHTML = next === 'dark'
+            ? '☀️ <span>' + (document.documentElement.lang === 'ar' ? lightText : 'Light mode') + '</span>'
+            : '🌙 <span>' + (document.documentElement.lang === 'ar' ? darkText : 'Dark mode') + '</span>';
+          btn.setAttribute('aria-label', document.documentElement.lang === 'ar' ? (next === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن') : (next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'));
+        }
       }
       document.getElementById('onboardingLangToggle')?.addEventListener('click', () => {
         setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar');
