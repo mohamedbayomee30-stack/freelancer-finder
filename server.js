@@ -1247,10 +1247,9 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else if (isProd) {
+    // Serve the built multi-page app. Missing routes stay 404 instead of
+    // sending visitors back to the sign-in page.
     app.use(express.static(path2.resolve(__dirname, "dist")));
-    app.get("*", (req, res) => {
-      res.sendFile(path2.resolve(__dirname, "dist", "index.html"));
-    });
   }
   
   const server = app.listen(port, "0.0.0.0", () => {
