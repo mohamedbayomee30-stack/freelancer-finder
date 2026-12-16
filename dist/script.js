@@ -1234,25 +1234,26 @@ async function renderLiveOffers(){
   const host=$('clientOffers')||$('freelancerOffers'); if(!host)return;
   try {
     const {offers=[]}=await api('/api/offers');
-    if(!offers.length){host.innerHTML='<div class="empty-state compact"><p>لا توجد طلبات أو عروض حتى الآن.</p></div>';return;}
+    if(!offers.length){host.innerHTML=`<div class="empty-state compact"><p>${t('لا توجد طلبات أو عروض حتى الآن.','There are no requests or offers yet.')}</p></div>`;return;}
     const isClient=getUser()?.role==='client';
-    const statusLabels={new:'طلب جديد — بانتظار عرض الفريلانسر',offered:'تم تقديم عرض — بانتظار قرار العميل',accepted:'مقبول',declined:'مرفوض',in_progress:'قيد التنفيذ',completed:'مكتمل'};
+    const statusLabels={new:t('طلب جديد — بانتظار عرض الفريلانسر','New request — waiting for freelancer offer'),offered:t('تم تقديم عرض — بانتظار قرار العميل','Offer submitted — waiting for client decision'),accepted:t('مقبول','Accepted'),declined:t('مرفوض','Declined'),in_progress:t('قيد التنفيذ','In progress'),completed:t('مكتمل','Completed')};
     host.innerHTML=offers.map(o=>{
       const otherId=isClient?o.freelancerUserId:o.clientId;
       const otherName=isClient?o.freelancerName:o.clientName;
-      const quote = o.status !== 'new' && o.freelancerOfferAmount != null ? `<div class="offer-quote"><p><strong>عرض الفريلانسر:</strong> $${Number(o.freelancerOfferAmount).toLocaleString()}</p><p><strong>مدة التنفيذ:</strong> ${Number(o.freelancerDeliveryDays)} يوم</p><p>${escapeHtml(o.freelancerOfferMessage||'')}</p></div>` : '';
-      const submitForm = !isClient && o.status === 'new' ? `<form class="freelancer-quote-form job-form" data-offer-id="${escapeHtml(o.id)}"><div class="field"><label>السعر المقترح</label><input name="amount" type="number" min="1" step="0.01" required></div><div class="field"><label>مدة التنفيذ بالأيام</label><input name="deliveryDays" type="number" min="1" max="365" step="1" required></div><div class="field"><label>رسالتك للعميل</label><textarea name="message" rows="3" maxlength="3000" required placeholder="اشرح ما ستقدمه للعميل"></textarea></div><button type="submit" class="primary-btn">إرسال العرض للعميل</button></form>` : '';
-      const clientDecision = isClient && o.status === 'offered' ? `<button type="button" class="primary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="accepted">قبول عرض الفريلانسر</button><button type="button" class="secondary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="declined">رفض العرض</button>` : '';
-      const progress = isClient && o.status === 'accepted' ? `<button type="button" class="primary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="in_progress">بدء التنفيذ</button>` : (isClient && o.status === 'in_progress' ? `<button type="button" class="primary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="completed">تحديد كمكتمل</button>` : '');
-      return `<article class="live-item"><strong>${escapeHtml(o.title)}</strong><p>${escapeHtml(isClient?'الفريلانسر: '+o.freelancerName:'العميل: '+o.clientName)}</p><p>${escapeHtml(o.details)}</p>${o.budget?`<p><strong>ميزانية العميل:</strong> $${Number(o.budget).toLocaleString()}</p>`:''}<p><strong>الحالة:</strong> ${escapeHtml(statusLabels[o.status]||o.status)}</p>${quote}<div class="live-item-actions"><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(otherId)}" data-other-name="${escapeHtml(otherName)}">فتح المحادثة</button>${clientDecision}${progress}</div>${submitForm}</article>`;
+      const quote=o.status!=='new'&&o.freelancerOfferAmount!=null?`<div class="offer-quote"><p><strong>${t('عرض الفريلانسر:',"Freelancer's offer:")}</strong> $${Number(o.freelancerOfferAmount).toLocaleString()}</p><p><strong>${t('مدة التنفيذ:','Delivery time:')}</strong> ${Number(o.freelancerDeliveryDays)} ${t('يوم','days')}</p><p>${escapeHtml(o.freelancerOfferMessage||'')}</p></div>`:'';
+      const submitForm=!isClient&&o.status==='new'?`<form class="freelancer-quote-form job-form" data-offer-id="${escapeHtml(o.id)}"><div class="field"><label>${t('السعر المقترح','Proposed price')}</label><input name="amount" type="number" min="1" step="0.01" required></div><div class="field"><label>${t('مدة التنفيذ بالأيام','Delivery time in days')}</label><input name="deliveryDays" type="number" min="1" max="365" step="1" required></div><div class="field"><label>${t('رسالتك للعميل','Your message to the client')}</label><textarea name="message" rows="3" maxlength="3000" required placeholder="${t('اشرح ما ستقدمه للعميل','Describe what you will deliver to the client')}"></textarea></div><button type="submit" class="primary-btn">${t('إرسال العرض للعميل','Send offer to client')}</button></form>`:'';
+      const clientDecision=isClient&&o.status==='offered'?`<button type="button" class="primary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="accepted">${t('قبول عرض الفريلانسر','Accept freelancer offer')}</button><button type="button" class="secondary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="declined">${t('رفض العرض','Decline offer')}</button>`:'';
+      const progress=isClient&&o.status==='accepted'?`<button type="button" class="primary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="in_progress">${t('بدء التنفيذ','Start work')}</button>`:(isClient&&o.status==='in_progress'?`<button type="button" class="primary-btn offer-status" data-offer-id="${escapeHtml(o.id)}" data-status="completed">${t('تحديد كمكتمل','Mark as completed')}</button>`:'');
+      const partyLabel=isClient?t('الفريلانسر:','Freelancer:'):t('العميل:','Client:');
+      return `<article class="live-item"><strong>${escapeHtml(o.title)}</strong><p>${escapeHtml(partyLabel+' '+(otherName||''))}</p><p>${escapeHtml(o.details)}</p>${o.budget?`<p><strong>${t('ميزانية العميل:','Client budget:')}</strong> $${Number(o.budget).toLocaleString()}</p>`:''}<p><strong>${t('الحالة:','Status:')}</strong> ${escapeHtml(statusLabels[o.status]||o.status)}</p>${quote}<div class="live-item-actions"><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(otherId)}" data-other-name="${escapeHtml(otherName)}">${t('فتح المحادثة','Open conversation')}</button>${clientDecision}${progress}</div>${submitForm}</article>`;
     }).join('');
   } catch(error){host.innerHTML=`<p>${escapeHtml(error.message)}</p>`;}
 }
 async function renderConversationContacts(){
   const host=$('clientChats')||$('freelancerChats'); if(!host)return;
   try { const {contacts=[]}=await api('/api/conversations');
-    if(!contacts.length){host.innerHTML='<p class="muted">ابدأ مراسلة من ملف الفريلانسر أو من مشروع متاح. ستظهر المحادثات هنا.</p>';return;}
-    host.innerHTML=contacts.map(contact=>`<div class="live-item"><strong>${escapeHtml(contact.name)}</strong><div class="live-item-actions"><button type="button" class="primary-btn start-conversation" data-other-user="${escapeHtml(contact.id)}" data-other-name="${escapeHtml(contact.name)}">فتح المحادثة</button></div></div>`).join('');
+    if(!contacts.length){host.innerHTML=`<p class="muted">${t('ابدأ مراسلة من ملف الفريلانسر أو من مشروع متاح. ستظهر المحادثات هنا.','Start a conversation from a freelancer profile or an available project. Your conversations will appear here.')}</p>`;return;}
+    host.innerHTML=contacts.map(contact=>`<div class="live-item"><strong>${escapeHtml(contact.name)}</strong><div class="live-item-actions"><button type="button" class="primary-btn start-conversation" data-other-user="${escapeHtml(contact.id)}" data-other-name="${escapeHtml(contact.name)}">${t('فتح المحادثة','Open conversation')}</button></div></div>`).join('');
   }catch(error){host.innerHTML=`<p>${escapeHtml(error.message)}</p>`;}
 }
 document.addEventListener('click',async event=>{
@@ -1277,7 +1278,7 @@ document.addEventListener('click',async event=>{
     }
     await openConversation(chatButton.dataset.otherUser,chatButton.dataset.otherName);return;
   }
-  const statusButton=event.target.closest('.offer-status'); if(statusButton){try{await api(`/api/offers/${encodeURIComponent(statusButton.dataset.offerId)}`,{method:'PATCH',body:JSON.stringify({status:statusButton.dataset.status})});notify('تم تحديث حالة العرض.','success');await renderLiveOffers();await renderConversationContacts();}catch(error){notify(error.message);}return;}
+  const statusButton=event.target.closest('.offer-status'); if(statusButton){try{await api(`/api/offers/${encodeURIComponent(statusButton.dataset.offerId)}`,{method:'PATCH',body:JSON.stringify({status:statusButton.dataset.status})});notify(t('تم تحديث حالة العرض.','Offer status updated.'),'success');await renderLiveOffers();await renderConversationContacts();}catch(error){notify(error.message);}return;}
 });
 document.addEventListener('submit',async event=>{const liveConversationForm=event.target.closest('#conversationForm');if(!liveConversationForm)return;event.preventDefault();if(!activeConversationUser)return;const input=liveConversationForm.querySelector('#conversationInput');const message=input.value.trim();if(!message)return;const button=liveConversationForm.querySelector('[type=submit]');button.disabled=true;try{await api('/api/messages',{method:'POST',body:JSON.stringify({toId:activeConversationUser.id,message})});input.value='';await openConversation(activeConversationUser.id,activeConversationUser.name);}catch(error){notify(error.message);}finally{button.disabled=false;}});
 if(getToken()){
@@ -1299,7 +1300,7 @@ if (portfolioForm) portfolioForm.addEventListener('submit', async event => {
   const button = portfolioForm.querySelector('[type="submit"]'); button.disabled = true;
   try {
     await api('/api/freelancer/portfolio', { method: 'POST', body: JSON.stringify({ title: $('portfolioTitle').value.trim(), category: $('portfolioCategory').value.trim(), description: $('portfolioDescription').value.trim(), link: $('portfolioLink').value.trim() }) });
-    portfolioForm.reset(); notify('تمت إضافة المشروع إلى معرض أعمالك.','success'); await renderFreelancerPortfolio();
+    portfolioForm.reset(); notify(t('تمت إضافة المشروع إلى معرض أعمالك.','Project added to your portfolio.'),'success'); await renderFreelancerPortfolio();
   } catch (error) { notify(error.message); } finally { button.disabled = false; }
 });
 
@@ -1307,7 +1308,7 @@ document.addEventListener('click', async event => {
   const deleteButton = event.target.closest('.delete-portfolio-project');
   if (deleteButton) {
     if (!confirm('هل تريد حذف هذا المشروع من معرض أعمالك؟')) return;
-    try { await api(`/api/freelancer/portfolio/${encodeURIComponent(deleteButton.dataset.projectId)}`, { method: 'DELETE' }); notify('تم حذف المشروع.','success'); await renderFreelancerPortfolio(); }
+    try { await api(`/api/freelancer/portfolio/${encodeURIComponent(deleteButton.dataset.projectId)}`, { method: 'DELETE' }); notify(t('تم حذف المشروع.','Project deleted.'),'success'); await renderFreelancerPortfolio(); }
     catch (error) { notify(error.message); }
   }
 });
@@ -1318,7 +1319,7 @@ document.addEventListener('submit', async event => {
   event.preventDefault(); const button = quoteForm.querySelector('[type="submit"]'); button.disabled = true;
   try {
     await api(`/api/offers/${encodeURIComponent(quoteForm.dataset.offerId)}/submit-offer`, { method: 'POST', body: JSON.stringify({ amount: Number(quoteForm.elements.amount.value), deliveryDays: Number(quoteForm.elements.deliveryDays.value), message: quoteForm.elements.message.value.trim() }) });
-    notify('تم إرسال عرضك للعميل بنجاح.','success'); await renderLiveOffers();
+    notify(t('تم إرسال عرضك للعميل بنجاح.','Your offer was sent to the client.'),'success'); await renderLiveOffers();
   } catch (error) { notify(error.message); } finally { button.disabled = false; }
 });
 
