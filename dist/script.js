@@ -68,14 +68,31 @@ function applyTheme(theme) {
   document.querySelectorAll('[data-theme-toggle]').forEach(button => { button.textContent = selectedTheme === 'dark' ? '☀️' : '🌙'; button.setAttribute('aria-label', selectedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); });
 }
 function applyLanguage(language) {
-  currentLanguage = language === 'en' ? 'en' : 'ar'; root.lang=currentLanguage; root.dir=currentLanguage==='ar'?'rtl':'ltr'; localStorage.setItem('language',currentLanguage);
-  document.querySelectorAll('[data-ar][data-en]').forEach(el => { if (!el.dataset.keepMarkup) el.textContent = el.dataset[currentLanguage]; });
-  document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]').forEach(el => { el.placeholder = currentLanguage === 'ar' ? el.dataset.placeholderAr : el.dataset.placeholderEn; });
-  document.querySelectorAll('[data-set-lang]').forEach(button=>button.classList.toggle('active',button.dataset.setLang===currentLanguage));
-  const chatTitle=$('chatTitle'); if(chatTitle) chatTitle.textContent=t('مساعد Freelancer Finder','Freelancer Finder Assistant');
+  currentLanguage = language === 'en' ? 'en' : 'ar';
+  root.lang = currentLanguage;
+  root.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
+  localStorage.setItem('language', currentLanguage);
+  document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+    if (!el.dataset.keepMarkup) el.textContent = el.dataset[currentLanguage];
+  });
+  document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]').forEach(el => {
+    el.placeholder = currentLanguage === 'ar' ? el.dataset.placeholderAr : el.dataset.placeholderEn;
+  });
+  document.querySelectorAll('[data-set-lang]').forEach(button => button.classList.toggle('active', button.dataset.setLang === currentLanguage));
+  const chatTitle = $('chatTitle');
+  if (chatTitle) chatTitle.textContent = t('مساعد Freelancer Finder', 'Freelancer Finder Assistant');
   updateChatLanguage();
   if ($('chatQuickActions')) renderQuickActions();
+  document.dispatchEvent(new CustomEvent('ff:languagechange', { detail: { language: currentLanguage } }));
 }
+document.addEventListener('ff:languagechange', event => {
+  const language = event.detail?.language;
+  if (language === 'ar' || language === 'en') currentLanguage = language;
+});
+window.addEventListener('storage', event => {
+  if (event.key === 'language' && (event.newValue === 'ar' || event.newValue === 'en') && event.newValue !== currentLanguage) applyLanguage(event.newValue);
+  if (event.key === 'theme' && (event.newValue === 'dark' || event.newValue === 'light')) applyTheme(event.newValue);
+});
 applyTheme(localStorage.getItem('theme') || 'light');
 applyLanguage(currentLanguage);
 if (window.location.protocol === 'file:') {
@@ -88,18 +105,86 @@ const sharedRolePages = ['community.html'];
 const protectedPages = [...clientOnlyPages, ...freelancerOnlyPages, ...sharedRolePages];
 const isProtectedPage = protectedPages.includes(pageName);
 if (isProtectedPage && !getToken()) location.replace('index.html');
-const initialUser = getUser();
-if (isProtectedPage && getToken()) {
+const cachedUser = getUser();
+const adminOnlyPages = ['admin-dashboard.html'];
+window.__ffAuthVerified = !isProtectedPage;
+function syncCommunityPageState(user) {
+  if (pageName !== 'community.html' || !user) return;
+  document.querySelectorAll('[data-community-nav]').forEach(nav => nav.classList.toggle('hidden', nav.dataset.communityNav !== user.role));
+  document.querySelectorAll('[data-community-brand]').forEach(brand => brand.classList.toggle('hidden', brand.dataset.communityBrand !== user.role));
+  document.querySelectorAll('[data-community-role]').forEach(action => action.classList.toggle('hidden', action.dataset.communityRole !== user.role));
+  const name = $('communityHeaderName');
+  const role = $('communityHeaderRole');
+  const avatar = $('communityHeaderAvatar');
+  const account = $('communityHeaderAccount');
+  if (name) name.textContent = user.name || t('مستخدم Freelancer Finder', 'Freelancer Finder user');
+  if (role) role.textContent = user.role === 'client' ? t('عميل', 'Client') : t('فريلانسر', 'Freelancer');
+  if (avatar) {
+    const initials = String(user.name || 'FF').trim().split(/\\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase() || 'FF';
+    const avatarValue = typeof user.avatar === 'string' ? user.avatar : '';
+    if (avatarValue.startsWith('data:image/')) {
+      const image = document.createElement('img');
+      image.src = avatarValue;
+      image.alt = '';
+      avatar.replaceChildren(image);
+    } else avatar.textContent = avatarValue || initials;
+  }
+  if (account) account.href = user.role === 'client' ? 'client-dashboard.html' : 'freelancer-account.html';
+}
+function enforceAuthenticatedPageAccess(user) {
+  if (!user?.role) return false;
+  const role = user.role;
+  const freelancerId = new URLSearchParams(location.search).get('id');
+  let target = '';
+  if (pageName === 'freelancer-profile.html' && role === 'client') {
+    target = freelancerId ? `freelancer-public-profile.html?id=${encodeURIComponent(freelancerId)}` : 'client-dashboard.html';
+  } else if (pageName === 'community.html' && !['client', 'freelancer'].includes(role)) {
+    target = 'admin-dashboard.html';
+  } else if (clientOnlyPages.includes(pageName) && role !== 'client') {
+    target = role === 'freelancer' ? destinationForRole(role, user.onboardingCompleted) : 'admin-dashboard.html';
+  } else if (freelancerOnlyPages.includes(pageName) && role !== 'freelancer') {
+    target = role === 'client' ? 'client-dashboard.html' : 'admin-dashboard.html';
+  } else if (adminOnlyPages.includes(pageName) && role !== 'admin') {
+    target = destinationForRole(role, user.onboardingCompleted);
+  } else if (role === 'freelancer' && !user.onboardingCompleted &&
+    (freelancerOnlyPages.includes(pageName) || sharedRolePages.includes(pageName)) &&
+    pageName !== 'freelancer-onboarding.html') {
+    target = 'freelancer-onboarding.html';
+  } else if (pageName === 'freelancer-public-profile.html' && !freelancerId) {
+    target = 'client-dashboard.html';
+  }
+  if (!target) return false;
+  const targetPage = target.split('?')[0];
+  if (targetPage === pageName && target === location.pathname.split('/').pop() + location.search) return false;
+  window.__ffRouteRedirecting = true;
+  location.replace(target);
+  return true;
+}
+function signalAuthReady() {
+  window.__ffAuthVerified = true;
+  document.dispatchEvent(new Event('ff:auth-verified'));
+}
+if (isProtectedPage && !getToken()) {
+  window.__ffRouteRedirecting = true;
+  location.replace('index.html');
+} else if (isProtectedPage && getToken()) {
   const activeToken = getToken();
   api('/api/auth/me').then(({ user }) => {
-    if (user) setSession({ token: activeToken, user });
+    if (!user) throw new Error('The session endpoint did not return a user.');
+    setSession({ token: activeToken, user });
+    syncCommunityPageState(user);
+    enforceAuthenticatedPageAccess(user);
+    signalAuthReady();
   }).catch(error => {
     if (error.status === 401) {
       clearSession();
+      window.__ffRouteRedirecting = true;
       location.replace('index.html');
       return;
     }
-    notify(t('تعذر التحقق من الجلسة الآن. تأكد أن الخادم يعمل ثم حدّث الصفحة.','Could not verify your session. Make sure the server is running, then refresh the page.'));
+    syncCommunityPageState(cachedUser);
+    notify(t('تعذر التحقق من الجلسة الآن. تأكد أن الخادم يعمل ثم حدّث الصفحة.', 'Could not verify your session. Make sure the server is running, then refresh the page.'));
+    signalAuthReady();
   });
 }
 
@@ -467,51 +552,27 @@ document.addEventListener('click', async event => {
   }
 });
 
-if (initialUser && pageName === 'community.html' && !['client','freelancer'].includes(initialUser.role)) location.replace('admin-dashboard.html');
-if (initialUser && pageName === 'community.html') {
-  document.querySelectorAll('[data-community-nav]').forEach(nav => nav.classList.toggle('hidden', nav.dataset.communityNav !== initialUser.role));
-  document.querySelectorAll('[data-community-brand]').forEach(brand => brand.classList.toggle('hidden', brand.dataset.communityBrand !== initialUser.role));
-  document.querySelectorAll('[data-community-role]').forEach(action => action.classList.toggle('hidden', action.dataset.communityRole !== initialUser.role));
-}
-if (pageName === 'community.html' && initialUser) {
-  const name = $('communityHeaderName');
-  const role = $('communityHeaderRole');
-  const avatar = $('communityHeaderAvatar');
-  const account = $('communityHeaderAccount');
-  if (name) name.textContent = initialUser.name || t('مستخدم Freelancer Finder','Freelancer Finder user');
-  if (role) role.textContent = initialUser.role === 'client' ? t('عميل','Client') : t('فريلانسر','Freelancer');
-  if (avatar) {
-    const initials = String(initialUser.name || 'FF').trim().split(/\s+/).map(part => part[0] || '').join('').slice(0,2).toUpperCase() || 'FF';
-    const avatarValue = typeof initialUser.avatar === 'string' ? initialUser.avatar : '';
-    if (avatarValue.startsWith('data:image/')) {
-      const image = document.createElement('img');
-      image.src = avatarValue; image.alt = '';
-      avatar.replaceChildren(image);
-    } else avatar.textContent = avatarValue || initials;
-  }
-  if (account) account.href = initialUser.role === 'client' ? 'client-dashboard.html' : 'freelancer-account.html';
-}
-if (initialUser && pageName === 'freelancer-profile.html' && initialUser.role === 'client') {
-  const viewedFreelancerId = new URLSearchParams(location.search).get('id');
-  if (viewedFreelancerId) location.replace(`freelancer-public-profile.html?id=${encodeURIComponent(viewedFreelancerId)}`);
-  else location.replace('client-dashboard.html');
-} else if (initialUser && clientOnlyPages.includes(pageName) && initialUser.role !== 'client') {
-  location.replace(initialUser.role === 'freelancer' ? 'freelancer-profile.html' : 'admin-dashboard.html');
-} else if (initialUser && freelancerOnlyPages.includes(pageName) && initialUser.role !== 'freelancer') {
-  location.replace(initialUser.role === 'client' ? 'client-dashboard.html' : 'admin-dashboard.html');
-}
-if (initialUser?.role === 'freelancer' && !initialUser.onboardingCompleted && (freelancerOnlyPages.includes(pageName) || sharedRolePages.includes(pageName)) && pageName !== 'freelancer-onboarding.html') {
-  location.replace('freelancer-onboarding.html');
-}
-if (initialUser && pageName === 'freelancer-public-profile.html' && !new URLSearchParams(location.search).get('id')) location.replace('client-dashboard.html');
+
 
 document.addEventListener('click', async (event) => {
   const themeButton=event.target.closest('[data-theme-toggle]'); if(themeButton){applyTheme(root.dataset.theme==='dark'?'light':'dark');return;}
-  const languageButton=event.target.closest('[data-set-lang]'); if(languageButton){applyLanguage(languageButton.dataset.setLang);if($('publicProjectsList'))renderPublicProjectsFromCache();if($('clientProjectProposals'))renderProjects();if($('communityFeed'))renderCommunityFeedFromCache();if($('clientOffers')||$('freelancerOffers'))renderLiveOffers();if($('clientChats')||$('freelancerChats'))renderConversationContacts();if($('availableProjectsList'))renderClientWorkspaceProjects();if($('publicFreelancerProfile'))renderProfile();if($('freelancerPortfolioProjects'))renderFreelancerPortfolio();return;}
+  const languageButton = event.target.closest('[data-set-lang]');
+  if (languageButton) { applyLanguage(languageButton.dataset.setLang); return; }
   if(event.target.closest('#showRegisterBtn')){$('loginForm')?.classList.add('hidden');$('registerForm')?.classList.remove('hidden');return;}
   if(event.target.closest('#showLoginBtn')){$('registerForm')?.classList.add('hidden');$('loginForm')?.classList.remove('hidden');return;}
   if(event.target.closest('.logout-link')) { event.preventDefault(); try { await api('/api/auth/logout',{method:'POST',body:'{}'}); } catch {} clearSession(); window.location.href='index.html'; }
   if(event.target.closest('[data-forgot-password]')) notify(t('لاستعادة الحساب، تواصل مع إدارة المنصة. خدمة استعادة كلمة المرور بالبريد تحتاج إعدادًا قبل النشر.','For account recovery, contact the platform administrator. Email-based password reset must be configured before launch.'),'info');
+});
+
+document.addEventListener('ff:languagechange', () => {
+  if ($('publicProjectsList')) renderPublicProjectsFromCache();
+  if ($('clientProjectProposals')) renderProjects();
+  if ($('communityFeed')) renderCommunityFeedFromCache();
+  if ($('clientOffers') || $('freelancerOffers')) renderLiveOffers();
+  if ($('clientChats') || $('freelancerChats')) renderConversationContacts();
+  if ($('availableProjectsList')) renderClientWorkspaceProjects();
+  if ($('publicFreelancerProfile')) renderProfile();
+  if ($('freelancerPortfolioProjects')) renderFreelancerPortfolio();
 });
 
 const loginForm=$('loginForm');
@@ -905,7 +966,7 @@ function setupClientFreelancerWorkspace(){
     if($("offersViewHeading"))$("offersViewHeading").textContent=t("تقديم عرض ومتابعته","Submit and track an offer");
   };
   updateClientProfileLabels();
-  document.addEventListener("click",event=>{if(event.target.closest("[data-set-lang]"))setTimeout(updateClientProfileLabels,0);});
+  document.addEventListener('ff:languagechange', updateClientProfileLabels);
   renderClientWorkspaceProjects();
   document.addEventListener("click",event=>{if(event.target.closest(".start-conversation")){const tab=nav?.querySelector('[data-view="chatsView"]');if(tab)tab.click();}});
 }
@@ -1353,7 +1414,7 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
   back.addEventListener('click',()=>show(index-1));next.addEventListener('click',()=>{if(valid(steps[index]))show(index+1);});host.addEventListener('input',update);host.addEventListener('change',update);
   host.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.type!=='checkbox'){e.preventDefault();if(index<steps.length-1)next.click();else actions?.querySelector('[type="submit"]')?.click();}});
   api('/api/freelancer/profile').then(({profile})=>{const saved=profile?.onboardingAnswers||{};steps.forEach(s=>{if(!s.extra)return;const e=s.field.querySelector('input,select,textarea'),v=saved[s.step.dataset.answerKey];if(e&&v!==undefined)e.value=Array.isArray(v)?v.join(', '):String(v??'');});update();}).catch(update);
-  document.addEventListener('click',e=>{if(e.target.closest('#onboardingLangToggle,[data-set-lang]'))setTimeout(()=>{steps.forEach(s=>{if(s.extra){const l=s.field.querySelector('label');if(l)l.textContent=t(s.q[0],s.q[1]);}});show(index);},0);});show(0);
+  document.addEventListener('ff:languagechange', () => { steps.forEach(s => { if (s.extra) { const label = s.field.querySelector('label'); if (label) label.textContent = t(s.q[0], s.q[1]); } }); show(index); });show(0);
  }
  const main=document.querySelector('.main-content');
  if(main&&document.getElementById('avatarUploadForm')&&!document.getElementById('ffExtraProfileWizard')){
@@ -1368,13 +1429,18 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
   prev.addEventListener('click',()=>{answers[key()]=control?.value||'';idx=Math.max(0,idx-1);render();});save.addEventListener('click',async()=>{save.disabled=true;const ok=await persist();save.disabled=false;if(!ok)return;if(idx<29){idx++;render();}else notify(t('تم حفظ إجاباتك الخاصة بنجاح.','Your private answers have been saved.'),'success');});
   host.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();save.click();}});
   api('/api/freelancer/profile').then(({profile})=>{if(profile?.privateProfileAnswers)Object.entries(profile.privateProfileAnswers).forEach(([k,v])=>{answers[k]=Array.isArray(v)?v.join(', '):String(v??'');});render();}).catch(render);
-  document.addEventListener('click',e=>{if(e.target.closest('[data-set-lang]'))setTimeout(render,0);});
+  document.addEventListener('ff:languagechange', render);
  }
 })();
 
 
 /* iOS-inspired workspace navigation: floating bottom tabs + compact side drawer. */
-document.addEventListener('DOMContentLoaded', () => {
+function setupWorkspaceNavigation() {
+  if (isProtectedPage && getToken() && !window.__ffAuthVerified) {
+    document.addEventListener('ff:auth-verified', setupWorkspaceNavigation, { once: true });
+    return;
+  }
+  if (window.__ffRouteRedirecting) return;
   const dashboard = document.querySelector('.dashboard');
   const sidebar = dashboard?.querySelector('.sidebar');
   const currentRole = getUser()?.role;
@@ -1415,7 +1481,7 @@ document.addEventListener('DOMContentLoaded', () => {
   pageChip.append(pageChipIcon,pageChipText);
   if (tools) tools.append(pageChip);
   const refreshPageChip = () => { if (pageHeading) pageChipText.textContent = pageHeading.textContent.trim(); };
-  document.addEventListener('click', event => { if (event.target.closest('[data-set-lang]')) setTimeout(refreshPageChip,0); });
+  document.addEventListener('ff:languagechange', refreshPageChip);
 
   const overlay = document.createElement('button');
   overlay.type = 'button';
@@ -1469,4 +1535,6 @@ document.addEventListener('DOMContentLoaded', () => {
     bottom.append(link);
   });
   document.body.append(bottom);
-});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupWorkspaceNavigation, { once: true });
+else setupWorkspaceNavigation();
