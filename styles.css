@@ -951,3 +951,5 @@ body.onboarding-page .onboarding-tool-btn{
 @media(prefers-reduced-motion:reduce){
   .ff-bottom-nav .nav-item,.ff-bottom-nav .nav-item>span:first-child,.ff-menu-toggle,.sidebar,.ff-drawer-overlay{transition:none!important}
 }
+
+/* FF workspace navigation release marker: glass bottom tabs + compact drawer. */
