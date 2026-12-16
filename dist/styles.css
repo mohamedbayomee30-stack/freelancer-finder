@@ -955,7 +955,7 @@ body.onboarding-page .onboarding-tool-btn{
 /* FF workspace navigation release marker: glass bottom tabs + compact drawer. */
 
 /* Higher-specificity community overrides keep the same brand and compact logout in the shared drawer. */
-body.community-page.ff-workspace-mode .sidebar .sidebar-brand{display:flex!important}
+body.community-page.ff-workspace-mode .sidebar .sidebar-brand:not(.hidden){display:flex!important}
 body.community-page.ff-workspace-mode .sidebar .ff-compact-logout{
   position:absolute;left:16px;bottom:18px;width:auto;max-width:none;margin:0;
   padding:8px 11px;text-align:center;align-self:auto;border:1px solid var(--border);
@@ -2226,3 +2226,7 @@ body.ff-workspace-mode .secondary-btn {
     transition: none !important;
   }
 }
+
+
+/* Prevent the pre-workspace legacy sidebar from flashing during page navigation. */
+.dashboard:not(.ff-nav-ready) .sidebar{visibility:hidden!important}
