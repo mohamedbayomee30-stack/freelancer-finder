@@ -135,30 +135,58 @@
     }
 
 
-    .onboarding-topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
-    body.onboarding-page .onboarding-page-tools{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--border);border-radius:16px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:var(--shadow);backdrop-filter:blur(14px)}
-    body.onboarding-page .onboarding-tool-btn{min-height:42px;padding:9px 15px;border:1px solid transparent;border-radius:11px;background:var(--bg-soft);color:var(--text);font-weight:800;transition:background .18s,border-color .18s,transform .18s}
-    body.onboarding-page .onboarding-tool-btn:hover{border-color:var(--primary);transform:translateY(-1px)}
-    body.onboarding-page .onboarding-tool-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 32%,transparent);outline-offset:2px}
-    :root[data-theme="dark"] body.onboarding-page .onboarding-page-tools{background:rgba(17,27,44,.88);border-color:var(--border)}
+    .onboarding-topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:nowrap}
+    .onboarding-topbar .onboarding-brand{display:flex;align-items:center;gap:12px;min-width:0;margin:0;font-size:clamp(15px,2vw,18px);font-weight:850;letter-spacing:-.02em}
+    body.onboarding-page .onboarding-brand .brand-mark{
+      width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;
+      border:1px solid rgba(255,255,255,.82);border-radius:17px;
+      background:linear-gradient(145deg,#67e8f9 0%,#3b82f6 48%,#1d4ed8 100%);
+      color:#fff;font-size:25px;font-weight:950;
+      box-shadow:inset 0 2px 2px rgba(255,255,255,.72),0 9px 20px rgba(37,99,235,.38),0 2px 3px rgba(15,23,42,.16);
+    }
+    .onboarding-page-tools{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex:0 0 auto;padding:0;border:0;background:transparent;box-shadow:none}
+    body.onboarding-page .onboarding-page-tools .onboarding-icon-btn{
+      width:42px;height:42px;min-width:42px;display:grid;place-items:center;padding:0;
+      border:1px solid color-mix(in srgb,var(--border) 78%,white);border-radius:14px;
+      background:linear-gradient(145deg,color-mix(in srgb,var(--card) 96%,white),color-mix(in srgb,var(--bg-soft) 88%,#dbeafe));
+      color:var(--text);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 6px 15px rgba(37,99,235,.12);
+      cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;
+    }
+    body.onboarding-page .onboarding-page-tools .onboarding-icon-btn:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 9px 20px rgba(37,99,235,.2)}
+    body.onboarding-page .onboarding-page-tools .onboarding-icon-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 32%,transparent);outline-offset:3px}
+    .onboarding-language-icon{width:21px;height:21px;display:block;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .onboarding-theme-icon{font-size:23px;line-height:1;font-family:Arial,sans-serif}
+    :root[data-theme="dark"] body.onboarding-page .onboarding-page-tools .onboarding-icon-btn{
+      border-color:var(--border);background:linear-gradient(145deg,#20314c,#14243a);color:#e5f1ff;
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.08),0 7px 17px rgba(0,0,0,.22);
+    }
     :root[data-theme="dark"] body.onboarding-page .choice-option:has(input:checked){background:color-mix(in srgb,var(--primary) 18%,var(--card))!important;color:var(--text)!important;border-color:var(--primary)!important}
-    @media(max-width:520px){body.onboarding-page .onboarding-topbar{align-items:center}.onboarding-page-tools{width:100%;justify-content:stretch}.onboarding-tool-btn{flex:1}}
-    .onboarding-topbar .onboarding-brand{margin:0}
-    .onboarding-page-tools{display:flex;align-items:center;gap:8px}
-    .onboarding-tool-btn{border:1.5px solid var(--border,#e2e8f0);border-radius:10px;padding:9px 12px;background:var(--card,#fff);color:var(--text,#172033);font-weight:700;cursor:pointer}
-    .onboarding-tool-btn:hover{border-color:var(--primary,#2563eb)}
-    .onboarding-tool-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 30%,transparent);outline-offset:2px}
-    @media(max-width:520px){.onboarding-topbar{align-items:flex-start}.onboarding-page-tools{width:100%}.onboarding-tool-btn{flex:1}}
+    @media(max-width:520px){
+      body.onboarding-page .onboarding-topbar{gap:10px;align-items:center}
+      body.onboarding-page .onboarding-brand{gap:9px;font-size:14px}
+      body.onboarding-page .onboarding-brand .brand-mark{width:42px;height:42px;flex-basis:42px;border-radius:14px;font-size:22px}
+      body.onboarding-page .onboarding-page-tools{width:auto;gap:6px}
+      body.onboarding-page .onboarding-page-tools .onboarding-icon-btn{width:39px;height:39px;min-width:39px;border-radius:13px}
+    }
 
   </style>
 </head>
 <body class="onboarding-page">
   <main class="onboarding-shell">
     <div class="onboarding-topbar">
-      <div class="onboarding-brand"><span class="brand-mark">F</span><span>Freelancer Finder</span></div>
-      <div class="onboarding-page-tools" aria-label="Page preferences">
-        <button type="button" id="onboardingLangToggle" class="onboarding-tool-btn" aria-label="Change language">English</button>
-        <button type="button" id="onboardingThemeToggle" class="onboarding-tool-btn" aria-label="Toggle dark mode">🌙 <span>الوضع الداكن</span></button>
+      <div class="onboarding-brand" aria-label="Freelancer Finder">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>Freelancer Finder</span>
+      </div>
+      <div class="onboarding-page-tools" role="group" aria-label="Page preferences">
+        <button type="button" id="onboardingLangToggle" class="icon-btn onboarding-icon-btn" aria-label="Switch language to English" title="Switch language to English">
+          <svg class="onboarding-language-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+        </button>
+        <button type="button" id="onboardingThemeToggle" class="icon-btn onboarding-icon-btn" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <span id="onboardingThemeIcon" class="onboarding-theme-icon" aria-hidden="true">☾</span>
+        </button>
       </div>
     </div>
     <section class="onboarding-hero">
@@ -372,31 +400,37 @@
         localStorage.setItem(langKey, next);
         document.dispatchEvent(new CustomEvent('ff:languagechange', { detail: { language: next } }));
         syncOnboardingPlaceholders(next);
-        const langBtn = document.getElementById('onboardingLangToggle');
-        if (langBtn) langBtn.textContent = next === 'ar' ? 'English' : 'العربية';
-        const langBtnLabel = document.getElementById('onboardingLangToggle');
-        if (langBtnLabel) langBtnLabel.setAttribute('aria-label', next === 'ar' ? 'تغيير اللغة' : 'Change language');
         const services = [...document.querySelectorAll('[name="onboardServices"]')];
         const firstService = services[0];
         if (firstService) firstService.setCustomValidity(services.some(box => box.checked) ? '' : (next === 'ar' ? 'اختار خدمة واحدة على الأقل.' : 'Select at least one service.'));
-        const themeBtn = document.getElementById('onboardingThemeToggle');
-        if (themeBtn) themeBtn.innerHTML = document.documentElement.dataset.theme === 'dark'
-          ? '☀️ <span>' + (next === 'ar' ? lightText : 'Light mode') + '</span>'
-          : '🌙 <span>' + (next === 'ar' ? darkText : 'Dark mode') + '</span>';
+        updateOnboardingControlLabels();
       }
-      const darkText = 'الوضع الداكن', lightText = 'الوضع الفاتح';
+      function updateOnboardingControlLabels() {
+        const language = document.documentElement.lang === 'en' ? 'en' : 'ar';
+        const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        const langButton = document.getElementById('onboardingLangToggle');
+        if (langButton) {
+          const label = language === 'ar' ? 'التبديل إلى اللغة الإنجليزية' : 'Switch language to Arabic';
+          langButton.setAttribute('aria-label', label);
+          langButton.title = label;
+        }
+        const themeButton = document.getElementById('onboardingThemeToggle');
+        const themeIcon = document.getElementById('onboardingThemeIcon');
+        if (themeIcon) themeIcon.textContent = theme === 'dark' ? '☀' : '☾';
+        if (themeButton) {
+          const label = language === 'ar'
+            ? (theme === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن')
+            : (theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+          themeButton.setAttribute('aria-label', label);
+          themeButton.title = label;
+        }
+      }
       function setTheme(theme) {
         const next = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = next;
         document.body.dataset.theme = next;
         localStorage.setItem(themeKey, next);
-        const btn = document.getElementById('onboardingThemeToggle');
-        if (btn) {
-          btn.innerHTML = next === 'dark'
-            ? '☀️ <span>' + (document.documentElement.lang === 'ar' ? lightText : 'Light mode') + '</span>'
-            : '🌙 <span>' + (document.documentElement.lang === 'ar' ? darkText : 'Dark mode') + '</span>';
-          btn.setAttribute('aria-label', document.documentElement.lang === 'ar' ? (next === 'dark' ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن') : (next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'));
-        }
+        updateOnboardingControlLabels();
       }
       document.getElementById('onboardingLangToggle')?.addEventListener('click', () => {
         setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar');
