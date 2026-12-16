@@ -1150,7 +1150,7 @@ function openFreelancerRequestForm(userId, name) {
   modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
   modal.querySelector('#freelancerRequestForm').addEventListener('submit',async event=>{
     event.preventDefault(); const form=event.currentTarget; const button=form.querySelector('[type="submit"]'); button.disabled=true;
-    try { await api('/api/offers',{method:'POST',body:JSON.stringify({freelancerUserId:userId,title:$('freelancerRequestTitleInput').value.trim(),details:$('freelancerRequestDetails').value.trim(),budget:Number($('freelancerRequestBudget').value)||0})}); modal.remove(); notify(t('تم إرسال طلبك للفريلانسر، وسيظهر في قائمة الطلبات باسـمك.','Your request was sent and will appear in the freelancer’s requests list under your name.'),'success'); await renderLiveOffers(); setTimeout(()=>window.location.href='client-offers.html',700); const offersTab=document.querySelector('[data-view=\"offersView\"]'); if(offersTab) offersTab.click(); }
+    try { await api('/api/offers',{method:'POST',body:JSON.stringify({freelancerUserId:userId,title:$('freelancerRequestTitleInput').value.trim(),details:$('freelancerRequestDetails').value.trim(),budget:Number($('freelancerRequestBudget').value)||0})}); modal.remove(); notify(t('تم إرسال طلبك للفريلانسر، وسيظهر في قائمة الطلبات باسـمك.','Your request was sent and will appear in the freelancer’s requests list under your name.'),'success'); await renderLiveOffers(); const offersTab=document.querySelector('[data-view=\"offersView\"]'); if(offersTab) offersTab.click(); else window.location.assign('client-offers.html'); }
     catch(error){notify(error.message);} finally {button.disabled=false;}
   });
 }
