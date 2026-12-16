@@ -507,7 +507,7 @@ if (initialUser && pageName === 'freelancer-public-profile.html' && !new URLSear
 
 document.addEventListener('click', async (event) => {
   const themeButton=event.target.closest('[data-theme-toggle]'); if(themeButton){applyTheme(root.dataset.theme==='dark'?'light':'dark');return;}
-  const languageButton=event.target.closest('[data-set-lang]'); if(languageButton){applyLanguage(languageButton.dataset.setLang);if($('publicProjectsList'))renderPublicProjectsFromCache();if($('clientProjectProposals'))renderProjects();if($('communityFeed'))renderCommunityFeedFromCache();return;}
+  const languageButton=event.target.closest('[data-set-lang]'); if(languageButton){applyLanguage(languageButton.dataset.setLang);if($('publicProjectsList'))renderPublicProjectsFromCache();if($('clientProjectProposals'))renderProjects();if($('communityFeed'))renderCommunityFeedFromCache();if($('clientOffers')||$('freelancerOffers'))renderLiveOffers();if($('clientChats')||$('freelancerChats'))renderConversationContacts();if($('availableProjectsList'))renderClientWorkspaceProjects();return;}
   if(event.target.closest('#showRegisterBtn')){$('loginForm')?.classList.add('hidden');$('registerForm')?.classList.remove('hidden');return;}
   if(event.target.closest('#showLoginBtn')){$('registerForm')?.classList.add('hidden');$('loginForm')?.classList.remove('hidden');return;}
   if(event.target.closest('.logout-link')) { event.preventDefault(); try { await api('/api/auth/logout',{method:'POST',body:'{}'}); } catch {} clearSession(); window.location.href='index.html'; }
