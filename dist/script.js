@@ -166,6 +166,7 @@ function enforceAuthenticatedPageAccess(user) {
   return true;
 }
 function signalAuthReady() {
+  document.documentElement.classList.remove('ff-auth-pending');
   window.__ffAuthVerified = true;
   document.dispatchEvent(new Event('ff:auth-verified'));
 }
