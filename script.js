@@ -32,12 +32,8 @@ function destinationForRole(role, onboardingCompleted = false) {
   return 'client-dashboard.html';
 }
 function clearSession() { for (const storage of [localStorage, sessionStorage]) { try { storage.removeItem(tokenKey); storage.removeItem(userKey); } catch {} } }
-if (window.location.pathname.endsWith('/freelancer-profile.html')) {
-  const activeUser = getUser();
-  if (activeUser?.role === 'freelancer' && !activeUser.onboardingCompleted) {
-    window.location.replace('freelancer-onboarding.html');
-  }
-}
+// Page access and onboarding redirects are handled only after /api/auth/me
+// confirms the current server-side account. Never route from stale cached user data.
 async function api(path, options = {}) {
   if (window.location.protocol === 'file:') {
     throw new Error(t('لا تفتح الموقع بالنقر على index.html مباشرة. شغّل start.bat أولاً ثم افتح http://localhost:4173.','Do not open index.html directly. Run start.bat first, then open http://localhost:4173.'));
@@ -596,12 +592,14 @@ if(registerForm) registerForm.addEventListener('submit',async event=>{
 
 const onboardingForm = $('freelancerOnboardingForm');
 if (onboardingForm) {
-  const user = getUser();
-  if (!user || user.role !== 'freelancer') {
-    window.location.replace('index.html');
-  } else {
-    const nameInput = $('onboardName');
-    if (nameInput) nameInput.value = user.name || '';
+  const nameInput = $('onboardName');
+  const cachedOnboardingUser = getUser();
+  if (nameInput) nameInput.value = cachedOnboardingUser?.name || '';
+  // Refresh the name from the verified server session, not an old browser cache.
+  document.addEventListener('ff:auth-verified', () => {
+    const verifiedUser = getUser();
+    if (nameInput && verifiedUser?.role === 'freelancer') nameInput.value = verifiedUser.name || '';
+  }, { once: true });
     const progress = $('onboardingProgress');
     const requiredFields = Array.from(onboardingForm.querySelectorAll('[required]'));
     const updateProgress = () => {
@@ -681,13 +679,12 @@ if (onboardingForm) {
         button.textContent = t('حفظ الإجابات والدخول إلى الموقع', 'Save answers and enter the platform');
       }
     });
-    updateProgress();
-  }
+  updateProgress();
 }
 
 const profileForm=$('freelancerProfileForm');
 if(profileForm){
-  const user=getUser(); if(user && user.role!=='freelancer') { notify(t('هذه الصفحة مخصصة لعرض ملفات الفريلانسرز للعملاء.','Clients can view freelancer profiles here.'),'info'); profileForm.closest('.form-panel')?.classList.add('hidden'); }
+  const user=getUser();
   if(user && $('profileName') && !$('profileName').value) $('profileName').value=user.name;
   profileForm.addEventListener('submit',async event=>{event.preventDefault(); const button=profileForm.querySelector('[type="submit"]');button.disabled=true;
     try{const data=await api('/api/freelancer/profile',{method:'POST',body:JSON.stringify({name:$('profileName').value,title:$('profileTitle').value,skills:$('profileSkills').value,experience:$('profileExperience').value,rate:$('profileRate').value,availability:$('profileAvailability').value,bio:$('profileBio').value,portfolio:$('profilePortfolio').value,category:$('profileCategory')?.value||'',tools:$('profileTools')?.value||'',education:$('profileEducation')?.value||'',workSamples:$('profileWorkSamples')?.value||'',workType:$('profileWorkType')?.value||'',languages:$('profileLanguages')?.value||'',responseTime:$('profileResponseTime')?.value||''})}); if(data.user)writeStoredValue(userKey,JSON.stringify(data.user));notify(t('تم حفظ ملفك بنجاح، وأصبح ظاهرًا للعملاء.','Your profile was saved and is now visible to clients.'),'success');setTimeout(()=>window.location.href='freelancer-profile.html',700);}
