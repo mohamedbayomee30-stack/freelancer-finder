@@ -1440,6 +1440,12 @@ document.addEventListener('DOMContentLoaded', () => {
     link.removeAttribute('style');
     const label = link.querySelectorAll('span')[1];
     if (label) link.setAttribute('aria-label', label.textContent.trim());
+    const navLabel = (label?.textContent || '').trim().toLowerCase();
+    const navHref = (link.getAttribute('href') || '').toLowerCase();
+    if (/الرئيسية|home|dashboard/.test(navLabel) || /(^|\/)index\.html(?:$|[?#])/.test(navHref)) {
+      link.dataset.homeTab = 'true';
+      link.title = t('الصفحة الرئيسية — أنت متصل','Home — connected');
+    }
     if (source.classList.contains('active')) link.setAttribute('aria-current','page');
     bottom.append(link);
   });
