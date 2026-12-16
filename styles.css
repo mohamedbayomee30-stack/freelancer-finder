@@ -1295,3 +1295,214 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child{
   body.ff-workspace-mode .ff-bottom-nav,
   body.ff-workspace-mode .ff-bottom-nav *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* ===== Freelancer Finder · Unified Premium Glass 3D system ===== */
+:root {
+  --ff-glass-surface: rgba(255,255,255,.70);
+  --ff-glass-highlight: rgba(255,255,255,.92);
+  --ff-glass-border: rgba(255,255,255,.82);
+  --ff-glass-shadow: 0 20px 48px rgba(23,49,87,.12), inset 0 1px 1px rgba(255,255,255,.92), inset 0 -1px 0 rgba(59,130,246,.08);
+}
+:root[data-theme="dark"] {
+  --ff-glass-surface: rgba(17,27,44,.78);
+  --ff-glass-highlight: rgba(148,190,245,.16);
+  --ff-glass-border: rgba(148,190,245,.22);
+  --ff-glass-shadow: 0 22px 52px rgba(0,0,0,.34), inset 0 1px 1px rgba(255,255,255,.10), inset 0 -1px 0 rgba(96,165,250,.08);
+}
+body.ff-workspace-mode {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(34,197,94,.075), transparent 32%),
+    radial-gradient(ellipse at 95% 8%, rgba(14,165,233,.10), transparent 35%),
+    var(--bg);
+}
+body.ff-workspace-mode .panel,
+body.ff-workspace-mode .stat-card,
+body.ff-workspace-mode .live-item,
+body.ff-workspace-mode .conversation-box,
+body.ff-workspace-mode .community-post,
+body.ff-workspace-mode .community-group-card,
+body.ff-workspace-mode .ff-added-welcome,
+body.ff-workspace-mode .ff-added-shortcut,
+body.ff-workspace-mode .community-compose-panel,
+body.ff-workspace-mode .community-feed-panel,
+body.ff-workspace-mode .community-quick-actions,
+body.ff-workspace-mode .community-groups-panel,
+body.ff-workspace-mode .freelancer-filters,
+body.ff-workspace-mode .profile-card,
+body.ff-workspace-mode .chat-panel {
+  position: relative;
+  border: 1px solid var(--ff-glass-border);
+  background: linear-gradient(145deg, var(--ff-glass-highlight), var(--ff-glass-surface) 58%, rgba(125,180,245,.075));
+  -webkit-backdrop-filter: blur(24px) saturate(1.55);
+  backdrop-filter: blur(24px) saturate(1.55);
+  box-shadow: var(--ff-glass-shadow);
+  transform-style: preserve-3d;
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .panel,
+:root[data-theme="dark"] body.ff-workspace-mode .stat-card,
+:root[data-theme="dark"] body.ff-workspace-mode .live-item,
+:root[data-theme="dark"] body.ff-workspace-mode .conversation-box,
+:root[data-theme="dark"] body.ff-workspace-mode .community-post,
+:root[data-theme="dark"] body.ff-workspace-mode .community-group-card,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-welcome,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut,
+:root[data-theme="dark"] body.ff-workspace-mode .community-compose-panel,
+:root[data-theme="dark"] body.ff-workspace-mode .community-feed-panel,
+:root[data-theme="dark"] body.ff-workspace-mode .community-quick-actions,
+:root[data-theme="dark"] body.ff-workspace-mode .community-groups-panel,
+:root[data-theme="dark"] body.ff-workspace-mode .freelancer-filters,
+:root[data-theme="dark"] body.ff-workspace-mode .profile-card,
+:root[data-theme="dark"] body.ff-workspace-mode .chat-panel {
+  background: linear-gradient(145deg, rgba(37,55,82,.86), rgba(17,27,44,.82) 58%, rgba(30,64,96,.34));
+  border-color: rgba(148,190,245,.20);
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  body.ff-workspace-mode .panel:hover,
+  body.ff-workspace-mode .stat-card:hover,
+  body.ff-workspace-mode .live-item:hover,
+  body.ff-workspace-mode .community-post:hover,
+  body.ff-workspace-mode .community-group-card:hover,
+  body.ff-workspace-mode .ff-added-shortcut:hover {
+    transform: translateY(-3px) perspective(900px) rotateX(.35deg);
+    box-shadow: 0 26px 58px rgba(23,49,87,.16), inset 0 1px 1px rgba(255,255,255,.94);
+    border-color: rgba(96,165,250,.52);
+  }
+}
+body.ff-workspace-mode .field input,
+body.ff-workspace-mode .field select,
+body.ff-workspace-mode .field textarea,
+body.ff-workspace-mode .job-form input,
+body.ff-workspace-mode .job-form select,
+body.ff-workspace-mode .job-form textarea,
+body.ff-workspace-mode .community-composer textarea,
+body.ff-workspace-mode .ff-private-input {
+  border: 1px solid rgba(120,160,205,.34);
+  background: linear-gradient(155deg, rgba(255,255,255,.82), rgba(226,239,255,.48));
+  box-shadow: inset 0 2px 6px rgba(31,67,112,.075), 0 5px 14px rgba(31,67,112,.055);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .field input,
+:root[data-theme="dark"] body.ff-workspace-mode .field select,
+:root[data-theme="dark"] body.ff-workspace-mode .field textarea,
+:root[data-theme="dark"] body.ff-workspace-mode .job-form input,
+:root[data-theme="dark"] body.ff-workspace-mode .job-form select,
+:root[data-theme="dark"] body.ff-workspace-mode .job-form textarea,
+:root[data-theme="dark"] body.ff-workspace-mode .community-composer textarea,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-private-input {
+  background: linear-gradient(155deg, rgba(45,65,92,.86), rgba(17,27,44,.78));
+  border-color: rgba(148,190,245,.22);
+  box-shadow: inset 0 2px 7px rgba(0,0,0,.22), 0 5px 15px rgba(0,0,0,.12);
+}
+body.ff-workspace-mode .field input:focus,
+body.ff-workspace-mode .field select:focus,
+body.ff-workspace-mode .field textarea:focus,
+body.ff-workspace-mode .job-form input:focus,
+body.ff-workspace-mode .job-form select:focus,
+body.ff-workspace-mode .job-form textarea:focus,
+body.ff-workspace-mode .community-composer textarea:focus,
+body.ff-workspace-mode .ff-private-input:focus {
+  border-color: rgba(34,197,94,.72);
+  box-shadow: 0 0 0 3px rgba(34,197,94,.12), inset 0 2px 6px rgba(31,67,112,.07), 0 8px 20px rgba(34,197,94,.08);
+}
+body.ff-workspace-mode .stat-icon,
+body.ff-workspace-mode .ff-added-shortcut-icon,
+body.ff-workspace-mode .community-compose-avatar,
+body.ff-workspace-mode .community-tool-button,
+body.ff-workspace-mode .community-group-icon,
+body.ff-workspace-mode .ff-page-title-icon,
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child {
+  border: 1px solid rgba(255,255,255,.86);
+  background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(190,222,255,.62) 58%, rgba(125,180,245,.34));
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.98), inset 0 -2px 4px rgba(55,105,165,.09), 0 9px 20px rgba(37,99,235,.14);
+  transform: translateZ(10px);
+}
+:root[data-theme="dark"] body.ff-workspace-mode .stat-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .community-compose-avatar,
+:root[data-theme="dark"] body.ff-workspace-mode .community-tool-button,
+:root[data-theme="dark"] body.ff-workspace-mode .community-group-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-page-title-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child {
+  border-color: rgba(190,220,255,.24);
+  background: linear-gradient(145deg, rgba(90,126,170,.72), rgba(38,62,91,.78) 58%, rgba(21,37,59,.92));
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.18), 0 9px 20px rgba(0,0,0,.22);
+}
+body.ff-workspace-mode .ff-added-welcome {
+  overflow: hidden;
+  border-radius: 25px;
+  padding: clamp(22px,3vw,34px);
+  background:
+    radial-gradient(ellipse at 92% 5%, rgba(34,197,94,.13), transparent 34%),
+    linear-gradient(145deg, rgba(255,255,255,.86), rgba(218,237,255,.58) 60%, rgba(186,230,253,.38));
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-welcome {
+  background: radial-gradient(ellipse at 92% 5%, rgba(34,197,94,.13), transparent 34%), linear-gradient(145deg, rgba(43,63,91,.88), rgba(17,27,44,.86) 65%);
+}
+body.ff-workspace-mode .ff-added-shortcut {
+  border-radius: 21px;
+  box-shadow: 0 16px 34px rgba(31,67,112,.10), inset 0 1px 1px rgba(255,255,255,.92), inset 0 -2px 0 rgba(37,99,235,.07);
+}
+body.ff-workspace-mode .community-post {
+  border-radius: 23px;
+  padding: 21px;
+}
+body.ff-workspace-mode .community-post-actions .community-action,
+body.ff-workspace-mode .community-rail-btn,
+body.ff-workspace-mode .community-group-join,
+body.ff-workspace-mode .community-tool-button {
+  border: 1px solid rgba(255,255,255,.76);
+  background: linear-gradient(145deg, rgba(255,255,255,.86), rgba(215,232,252,.58));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.95), 0 7px 16px rgba(37,99,235,.10);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .community-post-actions .community-action,
+:root[data-theme="dark"] body.ff-workspace-mode .community-rail-btn,
+:root[data-theme="dark"] body.ff-workspace-mode .community-group-join,
+:root[data-theme="dark"] body.ff-workspace-mode .community-tool-button {
+  border-color: rgba(148,190,245,.20);
+  background: linear-gradient(145deg, rgba(45,65,92,.88), rgba(23,38,60,.84));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.10), 0 8px 18px rgba(0,0,0,.18);
+}
+body.ff-workspace-mode .community-post-actions .community-action:hover,
+body.ff-workspace-mode .community-rail-btn:hover,
+body.ff-workspace-mode .community-group-join:hover,
+body.ff-workspace-mode .community-tool-button:hover { transform: translateY(-2px); }
+body.ff-workspace-mode .ff-bottom-nav {
+  border: 1px solid rgba(255,255,255,.84);
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(219,236,255,.68));
+  box-shadow: 0 20px 48px rgba(15,23,42,.20), inset 0 1px 2px rgba(255,255,255,.98), inset 0 -2px 0 rgba(37,99,235,.08);
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-bottom-nav {
+  border-color: rgba(148,190,245,.22);
+  background: linear-gradient(145deg, rgba(37,55,82,.92), rgba(13,22,37,.88));
+  box-shadow: 0 20px 48px rgba(0,0,0,.40), inset 0 1px 2px rgba(255,255,255,.12);
+}
+/* The active tab indicator is always emerald green, including Home. */
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active::after {
+  background: radial-gradient(circle at 35% 30%, #bbf7d0 0%, #22c55e 48%, #15803d 100%) !important;
+  box-shadow: 0 0 0 3px rgba(34,197,94,.14), 0 0 15px rgba(34,197,94,.82) !important;
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active::before {
+  background: linear-gradient(90deg, rgba(34,197,94,.08), #22d3ee 50%, rgba(34,197,94,.08)) !important;
+  box-shadow: 0 0 13px rgba(34,211,238,.82), 0 0 24px rgba(34,211,238,.36) !important;
+}
+@media (max-width:700px) {
+  body.ff-workspace-mode .ff-added-welcome { padding: 18px; border-radius: 20px; }
+  body.ff-workspace-mode .ff-added-shortcut { min-height: 100px; padding: 15px 13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.ff-workspace-mode .panel,
+  body.ff-workspace-mode .stat-card,
+  body.ff-workspace-mode .live-item,
+  body.ff-workspace-mode .community-post,
+  body.ff-workspace-mode .community-group-card,
+  body.ff-workspace-mode .ff-added-shortcut,
+  body.ff-workspace-mode .community-post-actions .community-action,
+  body.ff-workspace-mode .community-rail-btn,
+  body.ff-workspace-mode .community-group-join,
+  body.ff-workspace-mode .community-tool-button { transition:none !important; transform:none !important; }
+}
