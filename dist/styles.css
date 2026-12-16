@@ -1590,3 +1590,125 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item.active::before {
     radial-gradient(ellipse at 90% 92%, rgba(34,197,94,.20), transparent 34%),
     linear-gradient(145deg, rgba(30,64,175,.96), rgba(15,35,69,.96) 58%, rgba(6,78,59,.94));
 }
+
+
+/* ===== Smooth workspace navigation + consistent 3D icon language ===== */
+/* Session/role checks stay active in JS, but no blocking interstitial is shown. */
+body.ff-workspace-mode .icon-btn,
+body.ff-workspace-mode .side-nav .nav-item > span:first-child,
+body.ff-workspace-mode .ff-bottom-nav .nav-item > span:first-child,
+body.ff-workspace-mode .ff-added-shortcut-icon,
+body.ff-workspace-mode .stat-icon,
+body.ff-workspace-mode .community-tool-button,
+body.ff-workspace-mode .community-compose-avatar,
+body.ff-workspace-mode .community-group-icon,
+body.ff-workspace-mode .ff-page-title-icon,
+body.ff-workspace-mode .community-post-actions .community-action > span:first-child,
+body.ff-workspace-mode .community-rail-btn > span:first-child,
+body.ff-workspace-mode .community-create-group-shortcut > span:first-child,
+body.ff-workspace-mode button[aria-label] > span:first-child,
+body.ff-workspace-mode a[aria-label] > span:first-child {
+  position: relative;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(190,218,255,.72) 58%, rgba(96,165,250,.34));
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.98), inset 0 -2px 3px rgba(37,99,235,.14), 0 6px 13px rgba(30,64,175,.18);
+  text-shadow: 0 1px 0 rgba(255,255,255,.72);
+  transform: translateZ(0);
+}
+body.ff-workspace-mode .side-nav .nav-item > span:first-child,
+body.ff-workspace-mode .ff-bottom-nav .nav-item > span:first-child {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 5px;
+  border-radius: 12px;
+}
+body.ff-workspace-mode .community-tool-button,
+body.ff-workspace-mode .icon-btn,
+body.ff-workspace-mode .ff-added-shortcut-icon,
+body.ff-workspace-mode .stat-icon,
+body.ff-workspace-mode .community-group-icon,
+body.ff-workspace-mode .ff-page-title-icon {
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.98), inset 0 -2px 3px rgba(37,99,235,.16), 0 8px 16px rgba(30,64,175,.18);
+}
+:root[data-theme="dark"] body.ff-workspace-mode .icon-btn,
+:root[data-theme="dark"] body.ff-workspace-mode .side-nav .nav-item > span:first-child,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-bottom-nav .nav-item > span:first-child,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .stat-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .community-tool-button,
+:root[data-theme="dark"] body.ff-workspace-mode .community-compose-avatar,
+:root[data-theme="dark"] body.ff-workspace-mode .community-group-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-page-title-icon,
+:root[data-theme="dark"] body.ff-workspace-mode .community-post-actions .community-action > span:first-child,
+:root[data-theme="dark"] body.ff-workspace-mode .community-rail-btn > span:first-child,
+:root[data-theme="dark"] body.ff-workspace-mode .community-create-group-shortcut > span:first-child {
+  border-color: rgba(147,197,253,.32);
+  background: linear-gradient(145deg, rgba(96,165,250,.42), rgba(30,58,95,.88) 62%, rgba(15,23,42,.94));
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.16), inset 0 -2px 3px rgba(0,0,0,.24), 0 8px 18px rgba(0,0,0,.30);
+  text-shadow: 0 1px 2px rgba(0,0,0,.32);
+}
+/* Keep the two community quick actions readable on their light glass rail. */
+body.ff-workspace-mode .community-rail-btn-primary {
+  color: #fff !important;
+  border: 1px solid rgba(255,255,255,.48) !important;
+  background: linear-gradient(145deg, #60a5fa 0%, #2563eb 48%, #1746b8 100%) !important;
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.38), inset 0 -3px 5px rgba(15,23,42,.20), 0 10px 20px rgba(37,99,235,.28) !important;
+  text-shadow: 0 1px 2px rgba(15,23,42,.28);
+}
+body.ff-workspace-mode .community-rail-btn-primary:hover {
+  color: #fff !important;
+  background: linear-gradient(145deg, #3b82f6, #1d4ed8 58%, #1e40af) !important;
+  transform: translateY(-2px);
+}
+body.ff-workspace-mode .community-rail-btn-primary > span:first-child {
+  color: #1746b8;
+  background: linear-gradient(145deg, #fff, #dbeafe) !important;
+  border-color: rgba(255,255,255,.9) !important;
+  text-shadow: none;
+}
+body.ff-workspace-mode .community-rail-btn:not(.community-rail-btn-primary) {
+  color: var(--text) !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.96), rgba(220,235,255,.78)) !important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .community-rail-btn:not(.community-rail-btn-primary) {
+  color: var(--text) !important;
+  background: linear-gradient(145deg, rgba(45,65,92,.94), rgba(23,38,60,.92)) !important;
+}
+body.ff-workspace-mode .community-compose-submit .primary-btn,
+body.ff-workspace-mode .community-composer .primary-btn,
+body.ff-workspace-mode .community-comment-form .primary-btn,
+body.ff-workspace-mode .ff-added-actions .primary-btn,
+body.ff-workspace-mode .primary-btn {
+  border: 1px solid rgba(255,255,255,.42);
+  background-image: linear-gradient(145deg, rgba(255,255,255,.20), transparent 52%), linear-gradient(145deg, #3b82f6, #1d4ed8 58%, #1746b8);
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.36), inset 0 -3px 5px rgba(15,23,42,.18), 0 9px 18px rgba(37,99,235,.24);
+  transform: translateZ(0);
+}
+body.ff-workspace-mode .community-rail-btn,
+body.ff-workspace-mode .community-post-actions .community-action,
+body.ff-workspace-mode .community-group-join,
+body.ff-workspace-mode .community-tool-button,
+body.ff-workspace-mode .community-create-group-shortcut,
+body.ff-workspace-mode .icon-btn,
+body.ff-workspace-mode .secondary-btn {
+  box-shadow: inset 0 2px 2px rgba(255,255,255,.86), inset 0 -2px 3px rgba(37,99,235,.08), 0 7px 15px rgba(30,64,175,.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body.ff-workspace-mode .icon-btn,
+  body.ff-workspace-mode .community-tool-button,
+  body.ff-workspace-mode .community-rail-btn,
+  body.ff-workspace-mode .community-post-actions .community-action,
+  body.ff-workspace-mode .community-create-group-shortcut,
+  body.ff-workspace-mode .ff-added-shortcut-icon {
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  body.ff-workspace-mode .icon-btn:hover,
+  body.ff-workspace-mode .community-tool-button:hover,
+  body.ff-workspace-mode .community-create-group-shortcut:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 2px 2px rgba(255,255,255,.98), 0 12px 20px rgba(37,99,235,.22);
+  }
+}
