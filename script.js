@@ -1381,3 +1381,67 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click',e=>{if(e.target.closest('[data-set-lang]'))setTimeout(render,0);});
  }
 })();
+
+
+/* iOS-inspired workspace navigation: floating bottom tabs + compact side drawer. */
+document.addEventListener('DOMContentLoaded', () => {
+  const dashboard = document.querySelector('.dashboard');
+  const sidebar = dashboard?.querySelector('.sidebar');
+  const sourceNav = sidebar?.querySelector('.side-nav');
+  if (!dashboard || !sidebar || !sourceNav || document.querySelector('.ff-bottom-nav')) return;
+
+  document.body.classList.add('ff-workspace-mode');
+  sidebar.id = sidebar.id || 'ffWorkspaceDrawer';
+  sidebar.setAttribute('aria-label', t('القائمة الجانبية','Side menu'));
+
+  const topbar = document.querySelector('.main-content .topbar');
+  const tools = topbar?.querySelector('.page-tools');
+  const menu = document.createElement('button');
+  menu.type = 'button';
+  menu.className = 'ff-menu-toggle';
+  menu.setAttribute('aria-label', t('فتح القائمة','Open menu'));
+  menu.setAttribute('aria-controls', sidebar.id);
+  menu.setAttribute('aria-expanded', 'false');
+  menu.innerHTML = '<span></span><span></span><span></span>';
+  if (tools) tools.prepend(menu);
+  else if (topbar) topbar.prepend(menu);
+  else document.querySelector('.main-content')?.prepend(menu);
+
+  const overlay = document.createElement('button');
+  overlay.type = 'button';
+  overlay.className = 'ff-drawer-overlay';
+  overlay.setAttribute('aria-label', t('إغلاق القائمة','Close menu'));
+  document.body.append(overlay);
+
+  const closeMenu = () => {
+    document.body.classList.remove('ff-menu-open');
+    menu.setAttribute('aria-expanded','false');
+  };
+  menu.addEventListener('click', () => {
+    const open = document.body.classList.toggle('ff-menu-open');
+    menu.setAttribute('aria-expanded', String(open));
+  });
+  overlay.addEventListener('click', closeMenu);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+  sidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+
+  const logout = sidebar.querySelector('.logout-link');
+  if (logout) {
+    logout.classList.add('ff-compact-logout');
+    logout.setAttribute('aria-label', t('تسجيل الخروج','Log out'));
+    logout.innerHTML = '<span class="ff-logout-icon" aria-hidden="true">↪</span><span>' + t('تسجيل الخروج','Log out') + '</span>';
+  }
+
+  const bottom = document.createElement('nav');
+  bottom.className = 'ff-bottom-nav';
+  bottom.setAttribute('aria-label', t('التنقل الرئيسي','Main navigation'));
+  [...sourceNav.querySelectorAll('a.nav-item')].forEach(source => {
+    const link = source.cloneNode(true);
+    link.removeAttribute('style');
+    const label = link.querySelectorAll('span')[1];
+    if (label) link.setAttribute('aria-label', label.textContent.trim());
+    if (source.classList.contains('active')) link.setAttribute('aria-current','page');
+    bottom.append(link);
+  });
+  document.body.append(bottom);
+});
