@@ -1506,3 +1506,68 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item.active::before {
   body.ff-workspace-mode .community-group-join,
   body.ff-workspace-mode .community-tool-button { transition:none !important; transform:none !important; }
 }
+
+
+/* Extend the same 3D glass language to sign-in and freelancer onboarding. */
+.auth-shell,
+.auth-form-panel,
+.auth-promo,
+.demo-box,
+.onboarding-topbar,
+.onboarding-hero,
+.onboarding-section,
+.progress-card,
+.onboarding-page-tools {
+  border: 1px solid rgba(255,255,255,.78);
+  background: linear-gradient(145deg, rgba(255,255,255,.84), rgba(220,236,255,.58) 62%, rgba(186,230,253,.30));
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 18px 42px rgba(23,49,87,.12), inset 0 1px 1px rgba(255,255,255,.96), inset 0 -2px 0 rgba(59,130,246,.07);
+  transform-style: preserve-3d;
+}
+.auth-shell { overflow:hidden; }
+.auth-form-panel,.onboarding-hero,.onboarding-section,.progress-card { border-radius:22px; }
+.onboarding-topbar,.onboarding-page-tools { border-radius:18px; }
+.onboarding-section,.progress-card { padding:clamp(18px,2.4vw,26px); }
+.onboarding-page-tools { padding:7px; }
+.onboarding-field input,
+.onboarding-field select,
+.onboarding-field textarea,
+.onboarding-page .choice-option {
+  border:1px solid rgba(120,160,205,.34);
+  background:linear-gradient(155deg,rgba(255,255,255,.86),rgba(226,239,255,.52));
+  box-shadow:inset 0 2px 6px rgba(31,67,112,.075),0 6px 16px rgba(31,67,112,.06);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.onboarding-page .choice-option { border-radius:16px; }
+.onboarding-field input:focus,
+.onboarding-field select:focus,
+.onboarding-field textarea:focus { border-color:rgba(34,197,94,.72);box-shadow:0 0 0 3px rgba(34,197,94,.12),0 8px 20px rgba(34,197,94,.08); }
+:root[data-theme="dark"] .auth-shell,
+:root[data-theme="dark"] .auth-form-panel,
+:root[data-theme="dark"] .auth-promo,
+:root[data-theme="dark"] .demo-box,
+:root[data-theme="dark"] .onboarding-topbar,
+:root[data-theme="dark"] .onboarding-hero,
+:root[data-theme="dark"] .onboarding-section,
+:root[data-theme="dark"] .progress-card,
+:root[data-theme="dark"] .onboarding-page-tools {
+  border-color:rgba(148,190,245,.22);
+  background:linear-gradient(145deg,rgba(37,55,82,.88),rgba(17,27,44,.86) 65%,rgba(30,64,96,.30));
+  box-shadow:0 22px 48px rgba(0,0,0,.34),inset 0 1px 1px rgba(255,255,255,.10);
+}
+:root[data-theme="dark"] .onboarding-field input,
+:root[data-theme="dark"] .onboarding-field select,
+:root[data-theme="dark"] .onboarding-field textarea,
+:root[data-theme="dark"] .onboarding-page .choice-option {
+  color:var(--text);
+  border-color:rgba(148,190,245,.22);
+  background:linear-gradient(155deg,rgba(45,65,92,.86),rgba(17,27,44,.78));
+  box-shadow:inset 0 2px 7px rgba(0,0,0,.22),0 5px 15px rgba(0,0,0,.12);
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .onboarding-page .choice-option:hover { transform:translateY(-2px);box-shadow:0 12px 24px rgba(37,99,235,.12),inset 0 1px 1px rgba(255,255,255,.95); }
+  .onboarding-page .choice-option:has(input:checked) { border-color:rgba(34,197,94,.7);box-shadow:0 0 0 2px rgba(34,197,94,.10),0 10px 22px rgba(34,197,94,.10); }
+}
