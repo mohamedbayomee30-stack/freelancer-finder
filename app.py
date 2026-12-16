@@ -91,6 +91,22 @@ class JsonDatabase:
         self.db_file = data_dir / "freelancer_platform.json"
         self.data: dict[str, Any] | None = None
         self._lock = threading.RLock()
+        self.remote_state_url = os.getenv("SUPABASE_STATE_URL", "").strip()
+        self.remote_app_token = os.getenv("SUPABASE_APP_TOKEN", "")
+        self.remote_enabled = bool(self.remote_state_url or self.remote_app_token)
+        if self.remote_enabled and not (self.remote_state_url and self.remote_app_token):
+            raise RuntimeError("Both SUPABASE_STATE_URL and SUPABASE_APP_TOKEN must be configured.")
+
+    def _remote_headers(self) -> dict[str, str]:
+        return {"Content-Type": "application/json", "x-app-token": self.remote_app_token,
+                "apikey": os.getenv("SUPABASE_PUBLISHABLE_KEY", "")}
+
+    def _persist_remote(self, data: dict[str, Any]) -> None:
+        if not self.remote_enabled:
+            return
+        response = httpx.post(self.remote_state_url, headers=self._remote_headers(),
+                              json={"data": data}, timeout=httpx.Timeout(20.0))
+        response.raise_for_status()
 
     def _initial_data(self) -> dict[str, Any]:
         data: dict[str, Any] = {key: [] for key in COLLECTIONS}
@@ -143,6 +159,8 @@ class JsonDatabase:
                 file.flush()
                 os.fsync(file.fileno())
             os.replace(temp_name, self.db_file)
+            if self.remote_enabled:
+                self._persist_remote(data)
         except Exception:
             try:
                 os.unlink(temp_name)
@@ -153,6 +171,20 @@ class JsonDatabase:
     def init(self) -> None:
         with self._lock:
             self.data_dir.mkdir(parents=True, exist_ok=True)
+            if self.remote_enabled:
+                response = httpx.get(self.remote_state_url, headers=self._remote_headers(),
+                                     timeout=httpx.Timeout(20.0))
+                response.raise_for_status()
+                payload = response.json()
+                remote_data = payload.get("data") if isinstance(payload, dict) else None
+                if not isinstance(remote_data, dict) and isinstance(payload, dict):
+                    remote_data = payload.get("state")
+                if not isinstance(remote_data, dict) and isinstance(payload, list) and payload:
+                    remote_data = payload[0].get("state") if isinstance(payload[0], dict) else None
+                if isinstance(remote_data, dict):
+                    self.data = self._normalize(remote_data)
+                    self._save(self.data)
+                    return
             if self.db_file.exists():
                 try:
                     loaded = self._normalize(json.loads(self.db_file.read_text(encoding="utf-8")))
@@ -181,6 +213,19 @@ class JsonDatabase:
 
 def fail(status: int, message: str) -> None:
     raise HTTPException(status_code=status, detail=message)
+
+
+def normalize_answer_map(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        return {}
+    normalized: dict[str, Any] = {}
+    for key, answer in list(value.items())[:30]:
+        safe_key = str(key)[:80]
+        if isinstance(answer, list):
+            normalized[safe_key] = [str(item)[:300] for item in answer[:20] if str(item).strip()]
+        elif isinstance(answer, (str, int, float, bool)) or answer is None:
+            normalized[safe_key] = str(answer)[:2000] if answer is not None else ""
+    return normalized
 
 
 def field_list(value: Any) -> list[str]:
@@ -233,6 +278,8 @@ def serialize_group(group: dict[str, Any], viewer_id: str) -> dict[str, Any]:
 
 def public_freelancer(profile: dict[str, Any]) -> dict[str, Any]:
     result = dict(profile)
+    for private_key in ("privateProfileAnswers", "privateProfileAnswersUpdatedAt", "onboardingAnswers"):
+        result.pop(private_key, None)
     result.update({
         "title": profile.get("titleAr") or profile.get("titleEn") or profile.get("category") or "",
         "experience": profile.get("experienceAr") or profile.get("experienceEn") or "",
@@ -1295,6 +1342,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 "languages": field_list(body["languages"]), "responseTimeAr": str(body["responseTime"]).strip(),
                 "responseTimeEn": str(body["responseTime"]).strip(), "profileComplete": True, "profileUpdatedAt": now_iso(),
             })
+            if isinstance(body.get("onboardingAnswers"), dict):
+                profile["onboardingAnswers"] = normalize_answer_map(body["onboardingAnswers"])
             db_user = next(u for u in state["users"] if u["id"] == user["id"])
             db_user.update(name=name, avatar=profile["avatar"], onboardingCompleted=True)
             result["profile"] = dict(profile)
@@ -1302,6 +1351,29 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                               "avatar": profile["avatar"], "country": user.get("country"), "onboardingCompleted": True}
         db.mutate(save)
         return {"success": True, **result}
+
+    @app.post("/api/freelancer/profile/answers")
+    async def save_private_profile_answers(request: Request, authorization: str | None = Header(default=None), x_session_token: str | None = Header(default=None)):
+        user = role_user(authorization, x_session_token, ("freelancer",))
+        body = await body_dict(request)
+        answers = body.get("answers")
+        if not isinstance(answers, dict) or len(answers) > 30:
+            fail(400, "صيغة الإجابات غير صحيحة.")
+        normalized = normalize_answer_map(answers)
+        if not normalized:
+            fail(400, "لا توجد إجابات صالحة للحفظ.")
+        def save(state):
+            profile = next((f for f in state["freelancers"] if f.get("userId") == user["id"]), None)
+            if not profile:
+                fail(404, "أكمل ملفك المهني أولًا.")
+            existing = profile.get("privateProfileAnswers")
+            if not isinstance(existing, dict):
+                existing = {}
+            existing.update(normalized)
+            profile["privateProfileAnswers"] = existing
+            profile["privateProfileAnswersUpdatedAt"] = now_iso()
+        db.mutate(save)
+        return {"success": True, "saved": len(normalized)}
 
     @app.get("/api/freelancers")
     async def list_freelancers(query: str | None = None, skill: str | None = None, country: str | None = None):
