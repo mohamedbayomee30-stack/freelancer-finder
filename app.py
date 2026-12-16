@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 import httpx
 from dotenv import load_dotenv
 
@@ -1480,6 +1480,40 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         except ValueError:
             fail(404, "Not found")
         if target.is_file():
+            suffix = target.suffix.lower()
+            if suffix == ".html":
+                # Render the current glass workspace shell on the server, before
+                # the browser's first paint. This prevents the legacy layout from
+                # flashing while the module script verifies the session and mounts
+                # the responsive drawer and floating navigation.
+                html = target.read_text(encoding="utf-8")
+                page_name = Path(relative).name.lower()
+                if page_name not in {"index.html", "freelancer-onboarding.html"}:
+                    body_start = html.lower().find("<body")
+                    body_end = html.find(">", body_start) if body_start >= 0 else -1
+                    if body_start >= 0 and body_end > body_start:
+                        body_tag = html[body_start:body_end + 1]
+                        class_start = body_tag.find('class="')
+                        if class_start >= 0:
+                            value_start = class_start + len('class="')
+                            value_end = body_tag.find('"', value_start)
+                            if value_end >= 0:
+                                current_classes = body_tag[value_start:value_end].split()
+                                if "ff-workspace-mode" not in current_classes:
+                                    current_classes.append("ff-workspace-mode")
+                                replacement = body_tag[:value_start] + " ".join(current_classes) + body_tag[value_end:]
+                                html = html[:body_start] + replacement + html[body_end + 1:]
+                        else:
+                            replacement = body_tag[:-1] + ' class="ff-workspace-mode">'
+                            html = html[:body_start] + replacement + html[body_end + 1:]
+                # Versioned assets bypass stale Safari/iOS CSS and module caches.
+                html = html.replace('href="styles.css"', 'href="/styles.css?v=20261216-glass-shell-3"')
+                html = html.replace('href="/styles.css"', 'href="/styles.css?v=20261216-glass-shell-3"')
+                html = html.replace('src="/script.js"', 'src="/script.js?v=20261216-glass-shell-3"')
+                headers = {"Cache-Control": "no-store, max-age=0", "Pragma": "no-cache", "Expires": "0"}
+                return HTMLResponse(content=html, headers=headers)
+            if suffix in {".css", ".js"}:
+                return FileResponse(target, headers={"Cache-Control": "no-cache, max-age=0, must-revalidate"})
             return FileResponse(target)
         # This is a multi-page app, not an SPA. Unknown page paths must not
         # silently fall back to the sign-in screen.
