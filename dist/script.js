@@ -1377,7 +1377,9 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
 document.addEventListener('DOMContentLoaded', () => {
   const dashboard = document.querySelector('.dashboard');
   const sidebar = dashboard?.querySelector('.sidebar');
-  const sourceNav = sidebar?.querySelector('.side-nav');
+  const currentRole = getUser()?.role;
+  // Community contains both role-specific menus; never clone the hidden client's menu for a freelancer.
+  const sourceNav = sidebar ? [...sidebar.querySelectorAll('.side-nav')].find(nav => !nav.classList.contains('hidden') && (!nav.dataset.communityNav || nav.dataset.communityNav === currentRole)) || sidebar.querySelector('.side-nav:not(.hidden)') || sidebar.querySelector('.side-nav') : null;
   if (!dashboard || !sidebar || !sourceNav || document.querySelector('.ff-bottom-nav')) return;
 
   document.body.classList.add('ff-workspace-mode');
@@ -1441,7 +1443,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Keep the messages destination aligned with the signed-in account role.
-  const currentRole = getUser()?.role;
   sourceNav.querySelectorAll('a.nav-item').forEach(link => {
     const label = (link.querySelectorAll('span')[1]?.textContent || '').trim();
     if (/المحادثات|messages/i.test(label)) {
