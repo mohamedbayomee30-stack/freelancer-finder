@@ -102,11 +102,10 @@ const pageName = location.pathname.split('/').pop();
 const clientOnlyPages = ['client-dashboard.html','client-freelancers.html','client-projects.html','client-offers.html','client-chats.html','job-request.html','freelancer-public-profile.html'];
 const freelancerOnlyPages = ['freelancer-profile.html','freelancer-portfolio.html','freelancer-opportunities.html','freelancer-messages.html','freelancer-account.html','freelancer-onboarding.html'];
 const sharedRolePages = ['community.html'];
-const protectedPages = [...clientOnlyPages, ...freelancerOnlyPages, ...sharedRolePages];
-const isProtectedPage = protectedPages.includes(pageName);
-if (isProtectedPage && !getToken()) location.replace('index.html');
-const cachedUser = getUser();
 const adminOnlyPages = ['admin-dashboard.html'];
+const protectedPages = [...clientOnlyPages, ...freelancerOnlyPages, ...sharedRolePages, ...adminOnlyPages];
+const isProtectedPage = protectedPages.includes(pageName);
+const cachedUser = getUser();
 window.__ffAuthVerified = !isProtectedPage;
 function syncCommunityPageState(user) {
   if (pageName !== 'community.html' || !user) return;
@@ -120,7 +119,7 @@ function syncCommunityPageState(user) {
   if (name) name.textContent = user.name || t('مستخدم Freelancer Finder', 'Freelancer Finder user');
   if (role) role.textContent = user.role === 'client' ? t('عميل', 'Client') : t('فريلانسر', 'Freelancer');
   if (avatar) {
-    const initials = String(user.name || 'FF').trim().split(/\\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase() || 'FF';
+    const initials = String(user.name || 'FF').trim().split(/\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase() || 'FF';
     const avatarValue = typeof user.avatar === 'string' ? user.avatar : '';
     if (avatarValue.startsWith('data:image/')) {
       const image = document.createElement('img');
