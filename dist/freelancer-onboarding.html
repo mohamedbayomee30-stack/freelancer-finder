@@ -370,6 +370,7 @@
         document.documentElement.lang = next;
         document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
         localStorage.setItem(langKey, next);
+        document.dispatchEvent(new CustomEvent('ff:languagechange', { detail: { language: next } }));
         syncOnboardingPlaceholders(next);
         const langBtn = document.getElementById('onboardingLangToggle');
         if (langBtn) langBtn.textContent = next === 'ar' ? 'English' : 'العربية';
