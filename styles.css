@@ -1263,3 +1263,35 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item.active:not([data-home-tab="true"
   body.ff-workspace-mode .ff-added-shortcut-icon{width:52px;height:52px;flex-basis:52px;border-radius:17px}
 }
 @media(prefers-reduced-motion:reduce){body.ff-workspace-mode .ff-added-shortcut{transition:none}}
+
+
+/* Navigation stability patch: prevent tab/header reflow and layout jumps between pages. */
+body.ff-workspace-mode .topbar{min-width:0;align-items:center}
+body.ff-workspace-mode .topbar>.page-tools{
+  display:flex;flex-wrap:nowrap!important;align-items:center;min-width:0;
+  white-space:nowrap;overflow:visible;gap:8px
+}
+body.ff-workspace-mode .ff-page-title-chip{
+  flex:0 1 auto;min-width:0;max-width:min(300px,34vw);
+}
+body.ff-workspace-mode .ff-page-title-text{min-width:0}
+body.ff-workspace-mode .ff-bottom-nav .nav-item{
+  transform:none!important;transition:background-color .18s ease,border-color .18s ease,color .18s ease!important;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item:hover{transform:none!important}
+body.ff-workspace-mode .ff-bottom-nav .nav-item.active{
+  transform:none!important;animation:none!important
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child{
+  transition:box-shadow .18s ease,background-color .18s ease!important
+}
+@media(max-width:700px){
+  body.ff-workspace-mode .topbar>.page-tools{gap:5px;flex-wrap:nowrap!important}
+  body.ff-workspace-mode .ff-page-title-chip{max-width:min(170px,32vw)}
+  body.ff-workspace-mode .ff-bottom-nav{scroll-behavior:auto;overscroll-behavior-x:contain}
+}
+@media(prefers-reduced-motion:reduce){
+  body.ff-workspace-mode .ff-bottom-nav,
+  body.ff-workspace-mode .ff-bottom-nav *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
