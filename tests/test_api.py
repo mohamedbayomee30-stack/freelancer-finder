@@ -424,7 +424,9 @@ class ApiRegressionTests(unittest.TestCase):
             self.assertEqual(calls[-1]["headers"]["x-goog-api-key"], fake_key)
             self.assertNotIn("Authorization", calls[-1]["headers"])
             self.assertEqual(calls[-1]["payload"]["generationConfig"]["maxOutputTokens"], 900)
-            self.assertIn("answer in the language the user writes in", calls[-1]["payload"]["systemInstruction"]["parts"][0]["text"])
+            arabic_instruction = calls[-1]["payload"]["systemInstruction"]["parts"][0]["text"]
+            self.assertIn("لغة واجهة الموقع هي العربية", arabic_instruction)
+            self.assertIn("أجب بالعربية الواضحة فقط", arabic_instruction)
             self.assertEqual(calls[-1]["payload"]["contents"][-1], {
                 "role": "user", "parts": [{"text": "ساعدني أكتب Proposal للمشروع"}],
             })
@@ -445,6 +447,9 @@ class ApiRegressionTests(unittest.TestCase):
                 "role": "model", "parts": [{"text": "Start with a short summary and explain your approach."}],
             })
             self.assertEqual(calls[-1]["payload"]["contents"][-1]["parts"][0]["text"], "Can you make it shorter?")
+            english_instruction = calls[-1]["payload"]["systemInstruction"]["parts"][0]["text"]
+            self.assertIn("The interface language is English", english_instruction)
+            self.assertIn("Reply in clear English only", english_instruction)
 
             with patch.dict(os.environ, {"GEMINI_MODEL": ""}, clear=False):
                 default_model_response = self.client.post("/api/assistant/chat", json={
