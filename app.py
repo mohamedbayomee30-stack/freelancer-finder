@@ -291,8 +291,20 @@ def public_freelancer(profile: dict[str, Any], language: str = "ar") -> dict[str
     result = dict(profile)
     for private_key in ("privateProfileAnswers", "privateProfileAnswersUpdatedAt", "onboardingAnswers"):
         result.pop(private_key, None)
+    category_labels = {
+        "تطوير الويب والتطبيقات": "Web and app development",
+        "تصميم الجرافيك والهوية البصرية": "Graphic design and visual identity",
+        "التسويق الرقمي": "Digital marketing",
+        "كتابة المحتوى والترجمة": "Content writing and translation",
+        "الفيديو والموشن جرافيك": "Video and motion graphics",
+        "البيانات والذكاء الاصطناعي": "Data and artificial intelligence",
+        "الأعمال والإدارة": "Business and administration",
+        "أخرى": "Other",
+    }
+    category = profile.get("category") or ""
+    localized_category = category_labels.get(category, category) if locale == "en" else category
     result.update({
-        "title": localized("title", profile.get("category") or ""),
+        "title": localized("title", localized_category),
         "experience": localized("experience"),
         "rate": float(profile.get("hourlyRate", profile.get("rate", 0)) or 0),
         "bio": localized("bio"),
@@ -300,6 +312,7 @@ def public_freelancer(profile: dict[str, Any], language: str = "ar") -> dict[str
         "tools": ", ".join(profile["tools"]) if isinstance(profile.get("tools"), list) else str(profile.get("tools") or ""),
         "languages": ", ".join(profile["languages"]) if isinstance(profile.get("languages"), list) else str(profile.get("languages") or ""),
         "responseTime": localized("responseTime"),
+        "categoryDisplay": localized_category,
     })
     return result
 
