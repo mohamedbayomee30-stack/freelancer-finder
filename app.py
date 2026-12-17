@@ -596,7 +596,10 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                         "title": (profile.get("titleEn") or profile.get("titleAr") or profile.get("category")) if language == "en" else (profile.get("titleAr") or profile.get("titleEn") or profile.get("category")),
                         "skills": profile.get("skills", []), "experience": (profile.get("experienceEn") or profile.get("experienceAr")) if language == "en" else (profile.get("experienceAr") or profile.get("experienceEn")),
                         "rate": profile.get("hourlyRate"), "rating": profile.get("rating"),
-                        "review_count": profile.get("reviewCount"), "availability": profile.get("availability"),
+                        "review_count": profile.get("reviewCount"),
+                        "availability": (profile.get("availabilityEn") or profile.get("availabilityAr") or profile.get("availability")) if language == "en" else (profile.get("availabilityAr") or profile.get("availabilityEn") or profile.get("availability")),
+                        "work_type": (profile.get("workTypeEn") or profile.get("workTypeAr") or profile.get("workType")) if language == "en" else (profile.get("workTypeAr") or profile.get("workTypeEn") or profile.get("workType")),
+                        "services": (profile.get("servicesEn") or profile.get("servicesAr") or profile.get("services")) if language == "en" else (profile.get("servicesAr") or profile.get("servicesEn") or profile.get("services")),
                     }
                 context["my_client_requests"] = [{
                     "title": o.get("title"), "budget": o.get("budget"), "status": o.get("status"),
