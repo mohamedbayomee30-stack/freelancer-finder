@@ -3377,3 +3377,101 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child,body.ff-workspa
 @media(max-width:760px){html,body{max-width:100%;overflow-x:hidden}body.ff-workspace-mode .main-content{width:100%;max-width:100%;min-width:0;padding:14px 12px calc(112px + env(safe-area-inset-bottom))}body.ff-workspace-mode .dashboard,body.ff-workspace-mode .main-content,body.ff-workspace-mode .panel,body.ff-workspace-mode section,body.ff-workspace-mode article{min-width:0;max-width:100%}body.ff-workspace-mode .topbar{min-width:0;max-width:100%;gap:8px}body.ff-workspace-mode .ff-page-title-chip{max-width:min(48vw,190px);min-width:0}body.ff-workspace-mode .ff-page-title-text{min-width:0;overflow-wrap:anywhere}body.ff-workspace-mode .topbar>.page-tools{max-width:100%;min-width:0;gap:5px}body.ff-workspace-mode .panel,body.ff-workspace-mode .ff-added-welcome,body.ff-workspace-mode .ff-added-shortcut,body.ff-workspace-mode .stat-card{overflow-wrap:anywhere}body.ff-workspace-mode h1,body.ff-workspace-mode h2,body.ff-workspace-mode h3,body.ff-workspace-mode p,body.ff-workspace-mode label,body.ff-workspace-mode .muted,body.ff-workspace-mode .small-label{max-width:100%;overflow-wrap:anywhere;word-break:normal}body.ff-workspace-mode .ff-added-welcome{min-height:0;padding:18px 15px 120px}body.ff-workspace-mode .ff-added-welcome h2{line-height:1.45;overflow-wrap:anywhere}body.ff-workspace-mode .ff-added-welcome p.muted{line-height:1.75}body.ff-workspace-mode .ff-added-shortcut{min-width:0;grid-template-columns:44px minmax(0,1fr) 14px;gap:9px;padding:12px;min-height:76px}body.ff-workspace-mode .ff-added-shortcut>span:nth-child(2){min-width:0;overflow-wrap:anywhere}body.ff-workspace-mode .ff-added-shortcut small{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.5}body.ff-workspace-mode .ff-added-shortcut-icon{width:42px;height:42px;min-width:42px;flex-basis:42px}body.ff-workspace-mode .stats-grid,body.ff-workspace-mode .content-grid,body.ff-workspace-mode .job-form,body.ff-workspace-mode .freelancer-filter-grid{grid-template-columns:minmax(0,1fr)}body.ff-workspace-mode img,body.ff-workspace-mode video,body.ff-workspace-mode canvas{max-width:100%;height:auto}body.ff-workspace-mode table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}
 @media(max-width:380px){body.ff-workspace-mode .main-content{padding-inline:9px}body.ff-workspace-mode .ff-bottom-nav{width:calc(100vw - 14px);gap:1px;padding-inline:4px}body.ff-workspace-mode .ff-bottom-nav .nav-item{font-size:.54rem;padding-inline:1px}body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child{width:27px;height:27px;min-width:27px;font-size:15px}body.ff-workspace-mode .ff-bottom-nav .nav-item.active>span:first-child{width:31px;height:31px;min-width:31px}}
 @media(prefers-reduced-motion:reduce){body.ff-workspace-mode .ff-bottom-nav:before,body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child:after,body.ff-workspace-mode .ff-added-shortcut-icon:after,body.ff-workspace-mode .stat-icon:after,body.ff-workspace-mode .ff-page-title-icon:after,body.ff-workspace-mode .community-tool-button:after,body.ff-workspace-mode .community-group-icon:after{animation:none!important}}
+
+
+/* Perimeter-travel neon: a small light sweeps the actual rounded edge, never spins like a wheel. */
+@keyframes ffEdgeTravel { to { offset-distance: 100%; } }
+body.ff-workspace-mode .ff-bottom-nav::before { display:none!important; animation:none!important; }
+body.ff-workspace-mode .ff-bottom-nav::after {
+  content:"";position:absolute;z-index:3;top:0;left:0;width:38px;height:5px;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.98) 0%,#a8f4ff 24%,#42caff 48%,rgba(118,91,255,.08) 78%,transparent 100%);
+  box-shadow:0 0 7px 2px rgba(82,218,255,.8),0 0 16px 4px rgba(78,135,255,.48),0 0 25px 5px rgba(166,93,255,.25);
+  offset-path:inset(-2px round 23px);offset-rotate:0deg;
+  animation:ffEdgeTravel 5.5s linear infinite;
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child::after,
+body.ff-workspace-mode .ff-added-shortcut-icon::after,
+body.ff-workspace-mode .stat-icon::after,
+body.ff-workspace-mode .ff-page-title-icon::after,
+body.ff-workspace-mode .community-tool-button::after,
+body.ff-workspace-mode .community-group-icon::after {
+  content:"";position:absolute;z-index:2;inset:auto auto 0 0;
+  width:16px;height:4px;border-radius:50%;padding:0;
+  background:radial-gradient(ellipse at center,#fff 0%,#b5f5ff 28%,#42caff 56%,rgba(148,91,255,.06) 82%,transparent 100%);
+  box-shadow:0 0 6px 2px rgba(75,210,255,.85),0 0 13px 3px rgba(100,105,255,.48);
+  pointer-events:none;-webkit-mask:none;mask:none;
+  offset-path:inset(-3px round 15px);offset-rotate:0deg;
+  animation:ffEdgeTravel 3.4s linear infinite;
+}
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child,
+body.ff-workspace-mode .ff-added-shortcut-icon,
+body.ff-workspace-mode .stat-icon,
+body.ff-workspace-mode .ff-page-title-icon,
+body.ff-workspace-mode .community-tool-button,
+body.ff-workspace-mode .community-group-icon { position:relative;isolation:isolate;overflow:visible; }
+
+/* Explicit contrast tokens for content that previously retained fixed light-theme colors. */
+:root[data-theme="dark"] body.ff-workspace-mode {
+  color:var(--text);
+}
+:root[data-theme="dark"] body.ff-workspace-mode .muted,
+:root[data-theme="dark"] body.ff-workspace-mode .small-label,
+:root[data-theme="dark"] body.ff-workspace-mode .panel .muted,
+:root[data-theme="dark"] body.ff-workspace-mode .stat-card p,
+:root[data-theme="dark"] body.ff-workspace-mode .live-item .muted,
+:root[data-theme="dark"] body.ff-workspace-mode .community-post .muted,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut small,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-page-title-chip,
+:root[data-theme="dark"] body.ff-workspace-mode .panel label,
+:root[data-theme="dark"] body.ff-workspace-mode .field label {
+  color:#c4d5eb!important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .panel h1,
+:root[data-theme="dark"] body.ff-workspace-mode .panel h2,
+:root[data-theme="dark"] body.ff-workspace-mode .panel h3,
+:root[data-theme="dark"] body.ff-workspace-mode .panel strong,
+:root[data-theme="dark"] body.ff-workspace-mode .stat-card strong,
+:root[data-theme="dark"] body.ff-workspace-mode .community-post strong,
+:root[data-theme="dark"] body.ff-workspace-mode .live-item strong,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut strong,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-page-title-text {
+  color:#f0f6ff!important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode input,
+:root[data-theme="dark"] body.ff-workspace-mode select,
+:root[data-theme="dark"] body.ff-workspace-mode textarea,
+:root[data-theme="dark"] body.ff-workspace-mode .field input,
+:root[data-theme="dark"] body.ff-workspace-mode .field select,
+:root[data-theme="dark"] body.ff-workspace-mode .field textarea {
+  color:#f0f6ff!important;background-color:#14243a!important;border-color:rgba(148,190,245,.32)!important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode input::placeholder,
+:root[data-theme="dark"] body.ff-workspace-mode textarea::placeholder {
+  color:#a9bdd6!important;opacity:1;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-page-title-chip {
+  color:#eff7ff!important;background:linear-gradient(135deg,rgba(23,48,80,.96),rgba(24,36,68,.92))!important;
+  border-color:rgba(130,193,255,.32)!important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-bottom-nav {
+  color:#eaf4ff;background:linear-gradient(135deg,rgba(7,24,50,.84),rgba(9,17,42,.82) 58%,rgba(39,27,83,.82))!important;
+  border-color:rgba(114,205,255,.42)!important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-bottom-nav .nav-item { color:#c5d8f2!important; }
+:root[data-theme="dark"] body.ff-workspace-mode .ff-bottom-nav .nav-item.active { color:#fff!important; }
+:root[data-theme="light"] body.ff-workspace-mode .ff-bottom-nav {
+  color:#173456;background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(225,238,255,.84) 58%,rgba(239,230,255,.78))!important;
+  border-color:rgba(104,164,225,.48)!important;
+}
+:root[data-theme="light"] body.ff-workspace-mode .ff-bottom-nav .nav-item { color:#526b8d!important; }
+:root[data-theme="light"] body.ff-workspace-mode .ff-bottom-nav .nav-item.active { color:#15569a!important; }
+@media(prefers-reduced-motion:reduce){
+  body.ff-workspace-mode .ff-bottom-nav::after,
+  body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child::after,
+  body.ff-workspace-mode .ff-added-shortcut-icon::after,
+  body.ff-workspace-mode .stat-icon::after,
+  body.ff-workspace-mode .ff-page-title-icon::after,
+  body.ff-workspace-mode .community-tool-button::after,
+  body.ff-workspace-mode .community-group-icon::after { animation:none!important; }
+}
