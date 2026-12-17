@@ -89,7 +89,7 @@ window.addEventListener('storage', event => {
   if (event.key === 'language' && (event.newValue === 'ar' || event.newValue === 'en') && event.newValue !== currentLanguage) applyLanguage(event.newValue);
   if (event.key === 'theme' && (event.newValue === 'dark' || event.newValue === 'light')) applyTheme(event.newValue);
 });
-applyTheme(localStorage.getItem('theme') || 'light');
+applyTheme(localStorage.getItem('theme') || 'dark');
 applyLanguage(currentLanguage);
 if (window.location.protocol === 'file:') {
   window.addEventListener('DOMContentLoaded', () => notify(t('لتفعيل التسجيل وكلمة المرور، شغّل start.bat داخل مجلد Project ولا تفتح index.html مباشرة.','To enable registration and passwords, run start.bat inside the Project folder instead of opening index.html directly.'), 'info'));
@@ -1437,6 +1437,41 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
 })();
 
 
+/* Animate 3D icons, including icons inserted later by live content. */
+function enhanceWorkspace3DIcons(rootNode = document) {
+  const selector = [
+    '.ff-added-shortcut-icon', '.stat-icon', '.ff-page-title-icon', '.icon-btn',
+    '.side-nav .nav-item > span:first-child', '.ff-bottom-nav .nav-item > span:first-child',
+    '.community-tool-button', '.community-compose-avatar', '.community-group-icon',
+    '.community-rail-btn > span:first-child',
+    '.community-post-actions .community-action > span:first-child',
+    '.community-create-group-shortcut > span:first-child', '.chat-toggle', '.chat-send'
+  ].join(',');
+  const nodes = [];
+  if (rootNode?.nodeType === 1 && rootNode.matches?.(selector)) nodes.push(rootNode);
+  rootNode?.querySelectorAll?.(selector).forEach(node => nodes.push(node));
+  nodes.forEach(icon => {
+    if (icon.dataset.ff3dIconReady === 'true') return;
+    const glyph = document.createElement('span');
+    glyph.className = 'ff-3d-glyph';
+    while (icon.firstChild) glyph.appendChild(icon.firstChild);
+    icon.appendChild(glyph);
+    icon.classList.add('ff-3d-icon');
+    icon.dataset.ff3dIconReady = 'true';
+  });
+}
+function observeWorkspace3DIcons() {
+  if (!document.body || window.__ffWorkspaceIconObserver) return;
+  enhanceWorkspace3DIcons(document);
+  const observer = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(node => {
+      if (node.nodeType === 1) enhanceWorkspace3DIcons(node);
+    }));
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  window.__ffWorkspaceIconObserver = observer;
+}
+
 /* One canonical glass workspace shell. Navigation is built from the verified account role. */
 function setupWorkspaceNavigation() {
   if (isProtectedPage && getToken() && !window.__ffAuthVerified) {
@@ -1536,6 +1571,13 @@ function setupWorkspaceNavigation() {
   else if (topbar) topbar.prepend(menu);
   else document.querySelector('.main-content')?.prepend(menu);
 
+  const mobileBrand = document.createElement('a');
+  mobileBrand.className = 'ff-mobile-brand';
+  mobileBrand.href = items[0].href;
+  mobileBrand.setAttribute('aria-label', 'Freelancer Finder');
+  mobileBrand.innerHTML = '<span class="ff-mobile-brand-mark" aria-hidden="true">F</span><strong>Freelancer Finder</strong>';
+  if (topbar) topbar.append(mobileBrand);
+
   const headingWrap = topbar?.firstElementChild;
   const pageHeading = headingWrap?.querySelector('h1');
   if (headingWrap) headingWrap.classList.add('ff-page-heading');
@@ -1590,7 +1632,14 @@ function setupWorkspaceNavigation() {
     }
     bottom.append(link);
   });
+  const desktopBrand = document.createElement('a');
+  desktopBrand.className = 'ff-nav-brand';
+  desktopBrand.href = items[0].href;
+  desktopBrand.setAttribute('aria-label', 'Freelancer Finder home');
+  desktopBrand.innerHTML = '<span class="ff-nav-brand-mark" aria-hidden="true">F</span><span>Freelancer Finder</span>';
+  bottom.append(desktopBrand);
   document.body.append(bottom);
+  observeWorkspace3DIcons();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupWorkspaceNavigation, { once: true });
