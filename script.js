@@ -687,11 +687,11 @@ if (onboardingForm) {
       if (!profile) return;
       const map = {
         onboardName: 'name', onboardSpecialty: 'category', onboardServices: 'services',
-        onboardExperience: 'experienceAr', onboardSkills: 'skills', onboardTools: 'tools',
+        onboardExperience: currentLanguage === 'en' ? 'experienceEn' : 'experienceAr', onboardSkills: 'skills', onboardTools: 'tools',
         onboardPortfolio: 'portfolio',
-        onboardSamples: 'workSamples', onboardBio: 'bioAr', onboardWorkType: 'workType',
+        onboardSamples: 'workSamples', onboardBio: currentLanguage === 'en' ? 'bioEn' : 'bioAr', onboardWorkType: 'workType',
         onboardRate: 'hourlyRate', onboardAvailability: 'availability', onboardHours: 'weeklyHours',
-        onboardLanguages: 'languages', onboardResponse: 'responseTimeAr', onboardCommunication: 'communicationPreference'
+        onboardLanguages: 'languages', onboardResponse: currentLanguage === 'en' ? 'responseTimeEn' : 'responseTimeAr', onboardCommunication: 'communicationPreference'
       };
       Object.entries(map).forEach(([id, key]) => {
         const el = $(id);
@@ -712,6 +712,7 @@ if (onboardingForm) {
       button.textContent = t('جاري حفظ الملف...', 'Saving profile...');
       const services = Array.from(onboardingForm.querySelectorAll('[name="onboardServices"]:checked')).map((el) => el.value);
       const payload = {
+        language: currentLanguage,
         name: $('onboardName').value.trim(),
         category: $('onboardSpecialty').value,
         services,
@@ -752,7 +753,7 @@ if(profileForm){
   const user=getUser();
   if(user && $('profileName') && !$('profileName').value) $('profileName').value=user.name;
   profileForm.addEventListener('submit',async event=>{event.preventDefault(); const button=profileForm.querySelector('[type="submit"]');button.disabled=true;
-    try{const data=await api('/api/freelancer/profile',{method:'POST',body:JSON.stringify({name:$('profileName').value,title:$('profileTitle').value,skills:$('profileSkills').value,experience:$('profileExperience').value,rate:$('profileRate').value,availability:$('profileAvailability').value,bio:$('profileBio').value,portfolio:$('profilePortfolio').value,category:$('profileCategory')?.value||'',tools:$('profileTools')?.value||'',education:$('profileEducation')?.value||'',workSamples:$('profileWorkSamples')?.value||'',workType:$('profileWorkType')?.value||'',languages:$('profileLanguages')?.value||'',responseTime:$('profileResponseTime')?.value||''})}); if(data.user)writeStoredValue(userKey,JSON.stringify(data.user));notify(t('تم حفظ ملفك بنجاح، وأصبح ظاهرًا للعملاء.','Your profile was saved and is now visible to clients.'),'success');setTimeout(()=>window.location.href='freelancer-profile.html',700);}
+    try{const data=await api('/api/freelancer/profile',{method:'POST',body:JSON.stringify({language:currentLanguage,name:$('profileName').value,title:$('profileTitle').value,skills:$('profileSkills').value,experience:$('profileExperience').value,rate:$('profileRate').value,availability:$('profileAvailability').value,bio:$('profileBio').value,portfolio:$('profilePortfolio').value,category:$('profileCategory')?.value||'',tools:$('profileTools')?.value||'',education:$('profileEducation')?.value||'',workSamples:$('profileWorkSamples')?.value||'',workType:$('profileWorkType')?.value||'',languages:$('profileLanguages')?.value||'',responseTime:$('profileResponseTime')?.value||''})}); if(data.user)writeStoredValue(userKey,JSON.stringify(data.user));notify(t('تم حفظ ملفك بنجاح، وأصبح ظاهرًا للعملاء.','Your profile was saved and is now visible to clients.'),'success');setTimeout(()=>window.location.href='freelancer-profile.html',700);}
     catch(error){notify(error.message);}finally{button.disabled=false;}
   });
 }
