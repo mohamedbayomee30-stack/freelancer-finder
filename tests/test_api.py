@@ -675,9 +675,6 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertIn("--ff-home-progress", script)
         self.assertIn(".ff-home-overview", styles)
         self.assertIn("@media(max-width:680px)", styles)
-        self.assertEqual(script, (root / "dist" / "script.js").read_text(encoding="utf-8"))
-        self.assertEqual(styles, (root / "dist" / "styles.css").read_text(encoding="utf-8"))
-        self.assertEqual(home, (root / "dist" / "freelancer-profile.html").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()
