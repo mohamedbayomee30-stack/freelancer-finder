@@ -276,21 +276,117 @@ def serialize_group(group: dict[str, Any], viewer_id: str) -> dict[str, Any]:
     }
 
 
-def public_freelancer(profile: dict[str, Any]) -> dict[str, Any]:
+def normalize_language(value: Any) -> str:
+    return "en" if str(value or "").strip().lower().split("-")[0] == "en" else "ar"
+
+
+def public_freelancer(profile: dict[str, Any], language: str = "ar") -> dict[str, Any]:
+    """Return a public profile with localized display fields; never rewrite stored user content."""
+    locale = normalize_language(language)
+    suffix, fallback = ("En", "Ar") if locale == "en" else ("Ar", "En")
+
+    def localized(base: str, default: Any = "") -> Any:
+        return profile.get(base + suffix) or profile.get(base + fallback) or default
+
     result = dict(profile)
     for private_key in ("privateProfileAnswers", "privateProfileAnswersUpdatedAt", "onboardingAnswers"):
         result.pop(private_key, None)
     result.update({
-        "title": profile.get("titleAr") or profile.get("titleEn") or profile.get("category") or "",
-        "experience": profile.get("experienceAr") or profile.get("experienceEn") or "",
+        "title": localized("title", profile.get("category") or ""),
+        "experience": localized("experience"),
         "rate": float(profile.get("hourlyRate", profile.get("rate", 0)) or 0),
-        "bio": profile.get("bioAr") or profile.get("bioEn") or "",
+        "bio": localized("bio"),
         "skills": ", ".join(profile["skills"]) if isinstance(profile.get("skills"), list) else str(profile.get("skills") or ""),
         "tools": ", ".join(profile["tools"]) if isinstance(profile.get("tools"), list) else str(profile.get("tools") or ""),
         "languages": ", ".join(profile["languages"]) if isinstance(profile.get("languages"), list) else str(profile.get("languages") or ""),
-        "responseTime": profile.get("responseTimeAr") or profile.get("responseTimeEn") or "",
+        "responseTime": localized("responseTime"),
     })
     return result
+
+
+ARABIC_API_ERRORS_EN = {
+    "سجل الدخول أولاً.": "Please sign in first.",
+    "ليس لديك صلاحية لتنفيذ هذه العملية.": "You do not have permission to perform this action.",
+    "اكتب اسم المشروع ومجاله ووصفه بشكل صحيح.": "Enter a valid project title, category, and description.",
+    "رابط المشروع يجب أن يبدأ بـ http:// أو https://.": "The project link must start with http:// or https://.",
+    "المشروع غير موجود.": "Project not found.",
+    "لا يمكنك حذف مشروع لا يخصك.": "You can only delete your own projects.",
+    "الفريلانسر غير موجود أو لم يكمل ملفه بعد.": "Freelancer not found or their profile is not complete.",
+    "اكتب عنوان العرض وتفاصيله بشكل صحيح.": "Enter a valid request title and description.",
+    "الميزانية غير صحيحة.": "The budget is invalid.",
+    "اكتب السعر ومدة التنفيذ ورسالة العرض بشكل صحيح.": "Enter a valid price, delivery time, and proposal message.",
+    "الطلب غير موجود.": "Request not found.",
+    "هذا الطلب ليس موجّهًا إليك.": "This request was not sent to your account.",
+    "تم تقديم عرض على هذا الطلب بالفعل أو تغيرت حالته.": "An offer has already been submitted or this request has changed status.",
+    "حالة العرض غير صحيحة.": "The offer status is invalid.",
+    "العرض غير موجود.": "Offer not found.",
+    "الفريلانسر يرسل عرضه من نموذج تقديم العرض، والعميل هو من يقرر قبوله أو رفضه.": "Freelancers submit offers through the offer form; the client decides whether to accept or decline.",
+    "لا يمكنك تغيير حالة هذا الطلب في المرحلة الحالية.": "You cannot change this request's status at this stage.",
+    "ليس لديك صلاحية.": "You do not have permission.",
+    "حدد الطرف الآخر في المحادثة.": "Select the other participant in the conversation.",
+    "المستخدم غير موجود أو لا يمكن مراسلته.": "The user does not exist or cannot be contacted.",
+    "ابدأ التواصل من ملف فريلانسر أو مشروع متاح.": "Start a conversation from a freelancer profile or an available project.",
+    "اكتب رسالة من 1 إلى 3000 حرف وحدد المستلم.": "Enter a message of 1 to 3000 characters and select a recipient.",
+    "المستلم غير موجود.": "Recipient not found.",
+    "يمكنك بدء المحادثة من ملف فريلانسر أو مشروع متاح فقط.": "You can start a conversation only from a freelancer profile or an available project.",
+    "حجم الصورة كبير جدًا أو صيغة الملف غير صالحة.": "The image is too large or its file format is invalid.",
+    "اختار صورة JPG أو PNG أو WebP صالحة.": "Choose a valid JPG, PNG, or WebP image.",
+    "حجم الصورة بعد الضغط يجب ألا يتجاوز 512 كيلوبايت.": "The compressed image must not exceed 512 KB.",
+    "ملف الصورة لا يطابق صيغة الصورة المختارة.": "The image file does not match the selected format.",
+    "هذه الصفحة مخصصة للفريلانسر.": "This page is for freelancers.",
+    "من فضلك أكمل كل الحقول المطلوبة قبل الحفظ.": "Complete all required fields before saving.",
+    "اكتب سعرًا صحيحًا أكبر من أو يساوي صفر.": "Enter a valid rate greater than or equal to zero.",
+    "اختار خدمة واحدة على الأقل.": "Select at least one service.",
+    "رابط معرض الأعمال يجب أن يبدأ بـ https:// أو http://.": "The portfolio link must start with https:// or http://.",
+    "صيغة الإجابات غير صحيحة.": "The answers format is invalid.",
+    "لا توجد إجابات صالحة للحفظ.": "There are no valid answers to save.",
+    "أكمل ملفك المهني أولًا.": "Complete your professional profile first.",
+}
+ENGLISH_API_ERRORS_AR = {
+    "Unauthorized or invalid session": "جلسة الدخول غير صالحة. سجّل الدخول مرة أخرى.",
+    "Name, email, password, and role are required": "الاسم والبريد الإلكتروني وكلمة المرور ونوع الحساب مطلوبة.",
+    "Administrator accounts cannot be created through public registration.": "لا يمكن إنشاء حساب مدير من خلال التسجيل العام.",
+    "Enter a valid name/email and a password between 8 and 128 characters.": "أدخل اسمًا وبريدًا إلكترونيًا صحيحين، وكلمة مرور من 8 إلى 128 حرفًا.",
+    "User with this email already exists": "يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل.",
+    "Email and password are required": "البريد الإلكتروني وكلمة المرور مطلوبان.",
+    "Invalid email or password": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    "Invalid community feed filter.": "فلتر المنشورات غير صحيح.",
+    "Write a post containing 1 to 2000 characters.": "اكتب منشورًا من حرف واحد إلى 2000 حرف.",
+    "Use a supported image smaller than the upload limit.": "استخدم صورة مدعومة لا تتجاوز حد الرفع.",
+    "Post not found.": "المنشور غير موجود.",
+    "You can delete only your own posts.": "يمكنك حذف منشوراتك فقط.",
+    "Write a comment containing 1 to 800 characters.": "اكتب تعليقًا من حرف واحد إلى 800 حرف.",
+    "Comment not found.": "التعليق غير موجود.",
+    "You cannot delete this comment.": "لا يمكنك حذف هذا التعليق.",
+    "Group name must contain 3 to 60 characters.": "يجب أن يتراوح اسم المجموعة بين 3 و60 حرفًا.",
+    "Group description must contain 10 to 500 characters.": "يجب أن يتراوح وصف المجموعة بين 10 و500 حرف.",
+    "Group topic must be 60 characters or fewer.": "يجب ألا يزيد موضوع المجموعة عن 60 حرفًا.",
+    "Group not found.": "المجموعة غير موجودة.",
+    "Project not found": "المشروع غير موجود.",
+    "All project fields are required": "جميع حقول المشروع مطلوبة.",
+    "Only the project owner can view its proposals.": "صاحب المشروع فقط يمكنه مشاهدة العروض المقدمة عليه.",
+    "Bid amount, delivery days, and cover letter are required": "السعر ومدة التنفيذ ورسالة العرض مطلوبة.",
+    "This project is not accepting proposals.": "هذا المشروع لا يستقبل عروضًا حاليًا.",
+    "Invalid proposal details.": "بيانات العرض غير صحيحة.",
+    "You have already submitted a proposal.": "لقد أرسلت عرضًا على هذا المشروع بالفعل.",
+    "Proposal not found": "العرض غير موجود.",
+    "Associated project not found": "المشروع المرتبط غير موجود.",
+    "Only the project owner can accept proposals.": "صاحب المشروع فقط يمكنه قبول العروض.",
+    "Project is no longer open.": "المشروع لم يعد مفتوحًا.",
+    "Only the project owner can complete this project.": "صاحب المشروع فقط يمكنه إكمال هذا المشروع.",
+    "Project already completed": "المشروع مكتمل بالفعل.",
+    "Project is not in progress.": "المشروع ليس قيد التنفيذ.",
+    "You cannot view this conversation.": "لا يمكنك عرض هذه المحادثة.",
+    "Message content cannot be empty": "لا يمكن أن تكون الرسالة فارغة.",
+    "You cannot message participants of this project.": "لا يمكنك مراسلة المشاركين في هذا المشروع.",
+    "Freelancer not found": "الفريلانسر غير موجود.",
+    "Project, target user, rating, and comment are required": "المشروع والمستخدم المستهدف والتقييم والتعليق مطلوبة.",
+    "Reviews are only allowed for the freelancer on your completed project.": "يمكنك تقييم الفريلانسر الذي نفذ مشروعك المكتمل فقط.",
+    "Rating must be between 1 and 5 and comment must be under 3000 characters.": "يجب أن يكون التقييم بين 1 و5، وألا يتجاوز التعليق 3000 حرف.",
+    "You have already reviewed this project.": "لقد قيّمت هذا المشروع بالفعل.",
+    "Commission must be between 0 and 50 percent.": "يجب أن تتراوح العمولة بين 0 و50 بالمائة.",
+    "Not found": "غير موجود.",
+}
 
 
 def create_app(data_dir: Path | None = None) -> FastAPI:
@@ -316,8 +412,15 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     app.state.gemini_http_client_factory = lambda: httpx.AsyncClient(timeout=httpx.Timeout(45.0))
 
     @app.exception_handler(HTTPException)
-    async def http_error(_: Request, exc: HTTPException):
-        return JSONResponse(status_code=exc.status_code, content={"error": exc.detail}, headers=exc.headers)
+    async def http_error(request: Request, exc: HTTPException):
+        detail = exc.detail
+        locale = normalize_language(request.headers.get("accept-language", "ar"))
+        if isinstance(detail, str):
+            if locale == "en":
+                detail = ARABIC_API_ERRORS_EN.get(detail, detail)
+            else:
+                detail = ENGLISH_API_ERRORS_AR.get(detail, detail)
+        return JSONResponse(status_code=exc.status_code, content={"error": detail}, headers=exc.headers)
 
     @app.exception_handler(Exception)
     async def internal_error(_: Request, exc: Exception):
@@ -410,7 +513,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         body = await body_dict(request)
         question = body.get("message")
         history = body.get("history", [])
-        language = body.get("language", "ar")
+        language = normalize_language(body.get("language") or request.headers.get("accept-language", "ar"))
         if not isinstance(question, str) or not question.strip() or len(question) > 4000:
             fail(400, "AI_INVALID_MESSAGE")
         if not isinstance(history, list) or len(history) > 20:
@@ -473,8 +576,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 if profile:
                     context["my_profile"] = {
                         "completed": bool(profile.get("profileComplete")),
-                        "title": profile.get("titleAr") or profile.get("titleEn") or profile.get("category"),
-                        "skills": profile.get("skills", []), "experience": profile.get("experienceAr") or profile.get("experienceEn"),
+                        "title": (profile.get("titleEn") or profile.get("titleAr") or profile.get("category")) if language == "en" else (profile.get("titleAr") or profile.get("titleEn") or profile.get("category")),
+                        "skills": profile.get("skills", []), "experience": (profile.get("experienceEn") or profile.get("experienceAr")) if language == "en" else (profile.get("experienceAr") or profile.get("experienceEn")),
                         "rate": profile.get("hourlyRate"), "rating": profile.get("rating"),
                         "review_count": profile.get("reviewCount"), "availability": profile.get("availability"),
                     }
@@ -491,8 +594,12 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
 
         role = user["role"] if user else "guest"
         language_instruction = (
-            f"The interface locale is {language}, but answer in the language the user writes in "
-            "(Arabic or English). Respect an explicit request to switch languages."
+            ("The interface language is English. Reply in clear English only. Do not mix Arabic into the interface response, "
+             "except for names, quoted user content, or technical terms that have no natural translation."
+             if language == "en" else
+             "لغة واجهة الموقع هي العربية. أجب بالعربية الواضحة فقط، ولا تخلط الإنجليزية في نص الواجهة "
+             "إلا في الأسماء أو النصوص التي يقتبسها المستخدم أو المصطلحات التقنية التي لا مقابل طبيعيًا لها.")
+            + " Follow an explicit user request to translate a specific phrase or temporarily answer in another language."
         )
         system_prompt = (
             "You are the real conversational AI assistant for Freelancer Finder, a two-sided freelance marketplace. "
@@ -1376,9 +1483,15 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         return {"success": True, "saved": len(normalized)}
 
     @app.get("/api/freelancers")
-    async def list_freelancers(query: str | None = None, skill: str | None = None, country: str | None = None):
+    async def list_freelancers(
+        query: str | None = None,
+        skill: str | None = None,
+        country: str | None = None,
+        language: str = Query(default="ar"),
+    ):
         data = db.snapshot()
-        profiles = [public_freelancer(f) for f in data["freelancers"] if f.get("profileComplete") is True]
+        locale = normalize_language(language)
+        profiles = [public_freelancer(f, locale) for f in data["freelancers"] if f.get("profileComplete") is True]
         for profile in profiles:
             profile_reviews = [r for r in data["reviews"] if r.get("targetUserId") == profile.get("userId")]
             profile["reviewCount"] = len(profile_reviews)
@@ -1393,14 +1506,15 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         return {"freelancers": profiles}
 
     @app.get("/api/freelancers/{freelancer_id}")
-    async def get_freelancer(freelancer_id: str):
+    async def get_freelancer(freelancer_id: str, language: str = Query(default="ar")):
         data = db.snapshot()
+        locale = normalize_language(language)
         raw = next((f for f in data["freelancers"] if (f.get("id") == freelancer_id or f.get("userId") == freelancer_id) and f.get("profileComplete") is True), None)
         if not raw:
             fail(404, "Freelancer not found")
         reviews = [r for r in data["reviews"] if r.get("targetUserId") == raw["userId"]]
         reviews.sort(key=lambda item: item.get("createdAt", ""), reverse=True)
-        profile = public_freelancer(raw)
+        profile = public_freelancer(raw, locale)
         profile["reviewCount"] = len(reviews)
         profile["rating"] = round(sum(int(r.get("rating", 0)) for r in reviews) / len(reviews), 1) if reviews else 0
         return {"freelancer": profile, "reviews": reviews}
