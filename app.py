@@ -1425,7 +1425,12 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             fail(403, "هذه الصفحة مخصصة للفريلانسر.")
         raw_profile = next((f for f in db.snapshot()["freelancers"] if f.get("userId") == user["id"]), None)
         locale = normalize_language(accept_language)
-        profile = public_freelancer(raw_profile, locale) if raw_profile else None
+        profile = None
+        if raw_profile:
+            # The authenticated owner keeps access to private onboarding answers.
+            # Public profile routes still use public_freelancer() and strip those fields.
+            profile = dict(raw_profile)
+            profile.update(public_freelancer(raw_profile, locale))
         return {"profile": profile, "onboardingCompleted": bool(profile and profile.get("profileComplete"))}
 
     @app.post("/api/freelancer/profile")
