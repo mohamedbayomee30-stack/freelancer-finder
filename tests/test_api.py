@@ -1,3 +1,4 @@
+import copy
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 import httpx
 
 from app import create_app
+from seed_demo import DEMO_CLIENT_EMAIL, DEMO_CLIENT_PASSWORD, seed_demo
 
 
 class ApiRegressionTests(unittest.TestCase):
@@ -78,8 +80,10 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertEqual(freelancers_page.status_code, 200)
         self.assertEqual(public_profile_page.status_code, 200)
         self.assertEqual(freelancer_home_page.status_code, 200)
-        for control_id in ("freelancerSearch", "freelancerMinRating", "freelancerMinPrice", "freelancerMaxPrice", "freelancerSort", "liveFreelancerList"):
+        for control_id in ("clientDashboardSearch", "clientDashboardFreelancers", "clientDashboardProjects", "clientDashboardActivity"):
             self.assertIn(f'id="{control_id}"', client_dashboard_page.text)
+        for control_id in ("freelancerSearch", "freelancerMinRating", "freelancerMinPrice", "freelancerMaxPrice", "freelancerSort", "liveFreelancerList"):
+            self.assertIn(f'id="{control_id}"', freelancers_page.text)
         self.assertEqual(script.status_code, 200)
         self.assertEqual(styles.status_code, 200)
         self.assertIn(styles_match.group(1), home.text)
@@ -97,9 +101,16 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertIn('data-ar="إحصائيات حسابي"', freelancer_home_page.text)
         self.assertLess(freelancer_home_page.text.find("</main></div>"), freelancer_home_page.text.find('id="ffFreelancerStatsToggle"'))
         self.assertIn('.ff-home-stats-fab', styles.text)
+        compact_styles = re.sub(r'\s+', '', styles.text)
+        self.assertIn('.ff-home-stats-fab,.ff-home-stats-panel{display:none!important}', compact_styles)
+        self.assertIn('client-dashboard-side{display:contents}', compact_styles)
+        self.assertIn('styles.css?v=client-mobile-demo-20261217-02', client_dashboard_page.text)
         self.assertIn('.community-page .chat-widget', styles.text)
         self.assertIn('left:24px;right:auto', re.sub(r'\s+', '', styles.text))
         self.assertNotIn('AIza', script.text + styles.text)
+        root = Path(__file__).resolve().parents[1]
+        self.assertEqual((root / "script.js").read_bytes(), (root / "dist" / "script.js").read_bytes())
+        self.assertEqual((root / "styles.css").read_bytes(), (root / "dist" / "styles.css").read_bytes())
         self.assertNotIn('x-goog-api-key', script.text + styles.text)
 
     def test_freelancer_dashboard_summary_counts_real_account_data(self):
@@ -639,6 +650,54 @@ class ApiRegressionTests(unittest.TestCase):
             self.assertEqual(provider_error.status_code, 502)
             self.assertEqual(provider_error.json()["error"], "AI_PROVIDER_ERROR")
             self.assertNotIn("provider internals", provider_error.text)
+
+    def test_local_demo_seed_creates_a_showcase_account_and_is_safe(self):
+        demo_dir = Path(self.temp_dir.name) / "demo-data"
+        with self.assertRaises(RuntimeError):
+            seed_demo(demo_dir, confirmed=False)
+
+        credentials = seed_demo(demo_dir, confirmed=True)
+        self.assertEqual(credentials["client"]["email"], DEMO_CLIENT_EMAIL)
+        self.assertEqual(credentials["client"]["password"], DEMO_CLIENT_PASSWORD)
+
+        with TestClient(create_app(demo_dir)) as demo_client:
+            login = demo_client.post("/api/auth/login", json={
+                "email": DEMO_CLIENT_EMAIL, "password": DEMO_CLIENT_PASSWORD,
+            })
+            self.assertEqual(login.status_code, 200, login.text)
+            headers = self.auth(login.json()["token"])
+            projects = demo_client.get("/api/projects", headers=headers)
+            offers = demo_client.get("/api/offers", headers=headers)
+            conversations = demo_client.get("/api/conversations", headers=headers)
+            freelancers = demo_client.get("/api/freelancers?language=en")
+            self.assertEqual(len(projects.json()["projects"]), 3)
+            self.assertTrue(any(p.get("status") == "in-progress" for p in projects.json()["projects"]))
+            self.assertEqual(len(offers.json()["offers"]), 2)
+            self.assertGreaterEqual(len(conversations.json()["contacts"]), 2)
+            self.assertEqual(len(freelancers.json()["freelancers"]), 3)
+
+        with self.assertRaises(RuntimeError):
+            seed_demo(demo_dir, confirmed=True)
+        with patch.dict(os.environ, {"NODE_ENV": "production"}, clear=False):
+            with self.assertRaises(RuntimeError):
+                seed_demo(Path(self.temp_dir.name) / "blocked-demo-data", confirmed=True)
+
+    def test_database_mutations_roll_back_when_persistence_fails(self):
+        database = self.client.app.state.database
+        before = copy.deepcopy(database.snapshot())
+        original_remote_enabled = database.remote_enabled
+        original_persist_remote = database._persist_remote
+        database.remote_enabled = True
+        def fail_remote(_data):
+            raise RuntimeError("remote store unavailable")
+        database._persist_remote = fail_remote
+        try:
+            with self.assertRaisesRegex(RuntimeError, "remote store unavailable"):
+                database.mutate(lambda state: state["users"].append({"id": "uncommitted-user"}))
+            self.assertEqual(database.snapshot(), before)
+        finally:
+            database.remote_enabled = original_remote_enabled
+            database._persist_remote = original_persist_remote
 
     def test_legacy_password_upgrade_and_corrupt_database_protection(self):
         self.client_context.__exit__(None, None, None)

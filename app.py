@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import copy
 import hashlib
 import hmac
 import json
@@ -151,6 +152,11 @@ class JsonDatabase:
         return data
 
     def _save(self, data: dict[str, Any]) -> None:
+        # When a remote state store is configured it is the source of truth.
+        # Do not write a newer local snapshot if the remote commit fails.
+        if self.remote_enabled:
+            self._persist_remote(data)
+            return
         self.data_dir.mkdir(parents=True, exist_ok=True)
         fd, temp_name = tempfile.mkstemp(prefix="freelancer_platform.", suffix=".tmp", dir=self.data_dir)
         try:
@@ -159,8 +165,6 @@ class JsonDatabase:
                 file.flush()
                 os.fsync(file.fileno())
             os.replace(temp_name, self.db_file)
-            if self.remote_enabled:
-                self._persist_remote(data)
         except Exception:
             try:
                 os.unlink(temp_name)
@@ -205,9 +209,12 @@ class JsonDatabase:
 
     def mutate(self, callback: Callable[[dict[str, Any]], Any]) -> Any:
         with self._lock:
-            data = self.snapshot()
-            result = callback(data)
-            self._save(data)
+            # Mutate a private copy and publish it only after persistence succeeds.
+            # A failed remote/local write must never leave uncommitted data in memory.
+            candidate = copy.deepcopy(self.snapshot())
+            result = callback(candidate)
+            self._save(candidate)
+            self.data = candidate
             return result
 
 
@@ -1762,9 +1769,13 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                             replacement = body_tag[:-1] + ' class="ff-workspace-mode">'
                             html = html[:body_start] + replacement + html[body_end + 1:]
                 # Versioned assets bypass stale Safari/iOS CSS and module caches.
-                html = html.replace('href="styles.css"', 'href="/styles.css?v=20261216-glass-shell-3"')
-                html = html.replace('href="/styles.css"', 'href="/styles.css?v=20261216-glass-shell-3"')
-                html = html.replace('src="/script.js"', 'src="/script.js?v=20261216-glass-shell-3"')
+                asset_version = "client-mobile-demo-20261217-02"
+                html = re.sub(
+                    r'((?:href|src)=["\'])/?(styles\.css|script\.js)(?:\?v=[^"\']*)?(["\'])',
+                    lambda match: f'{match.group(1)}/{match.group(2)}?v={asset_version}{match.group(3)}',
+                    html,
+                    flags=re.IGNORECASE,
+                )
                 headers = {"Cache-Control": "no-store, max-age=0", "Pragma": "no-cache", "Expires": "0"}
                 return HTMLResponse(content=html, headers=headers)
             if suffix in {".css", ".js"}:
