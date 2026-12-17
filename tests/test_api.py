@@ -91,6 +91,56 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertNotIn('AIza', script.text + styles.text)
         self.assertNotIn('x-goog-api-key', script.text + styles.text)
 
+    def test_freelancer_dashboard_summary_counts_real_account_data(self):
+        client = self.register("client", "dashboard-summary-client@example.com")
+        freelancer = self.register("freelancer", "dashboard-summary-freelancer@example.com")
+        self.complete_profile(freelancer["token"])
+        freelancer_id = freelancer["user"]["id"]
+        client_id = client["user"]["id"]
+
+        def seed_dashboard_data(state):
+            state["freelancerPortfolioProjects"].extend([
+                {"id": "port-one", "freelancerUserId": freelancer_id},
+                {"id": "port-two", "freelancerUserId": freelancer_id},
+            ])
+            state["projects"].extend([
+                {"id": "open-one", "clientId": client_id, "status": "open"},
+                {"id": "closed-one", "clientId": client_id, "status": "completed"},
+            ])
+            state["offers"].extend([
+                {"id": "new-offer", "clientId": client_id, "freelancerUserId": freelancer_id, "status": "new"},
+                {"id": "old-offer", "clientId": client_id, "freelancerUserId": freelancer_id, "status": "offered"},
+            ])
+            state["messages"].extend([
+                {"id": "message-one", "fromId": client_id, "toId": freelancer_id},
+                {"id": "message-two", "fromId": freelancer_id, "toId": client_id},
+            ])
+        self.client.app.state.database.mutate(seed_dashboard_data)
+
+        response = self.client.get(
+            "/api/freelancer/dashboard-summary",
+            headers=self.auth(freelancer["token"]),
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json(), {
+            "portfolioCount": 2,
+            "opportunitiesCount": 2,
+            "conversationsCount": 1,
+            "profileCompletion": 95,
+        })
+
+        self.assertEqual(
+            self.client.get("/api/freelancer/dashboard-summary").status_code,
+            401,
+        )
+        self.assertEqual(
+            self.client.get(
+                "/api/freelancer/dashboard-summary",
+                headers=self.auth(client["token"]),
+            ).status_code,
+            403,
+        )
+
     def test_freelancer_profile_and_api_errors_follow_selected_language(self):
         freelancer = self.register("freelancer", "locale-profile@example.com")
         self.complete_profile(freelancer["token"])
