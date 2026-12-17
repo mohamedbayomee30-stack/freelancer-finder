@@ -831,12 +831,12 @@ textarea.ff-private-input{min-height:140px;resize:vertical;line-height:1.8}.ff-p
 body.ff-workspace-mode{min-height:100vh;overflow-x:hidden}
 body.ff-workspace-mode .dashboard{display:block;min-height:100vh;margin:0;direction:rtl}
 body.ff-workspace-mode .sidebar{
-  position:fixed;z-index:120;inset:0 auto 0 0;width:min(300px,86vw);height:100dvh;
+  position:fixed;z-index:120;inset:0 0 0 auto;width:min(300px,86vw);height:100dvh;
   display:flex;flex-direction:column;gap:22px;padding:24px 18px 88px;
   border:1px solid color-mix(in srgb,var(--border) 70%,white);
-  border-radius:0 24px 24px 0;background:color-mix(in srgb,var(--card) 86%,transparent);
+  border-radius:24px 0 0 24px;background:color-mix(in srgb,var(--card) 86%,transparent);
   -webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5);
-  box-shadow:24px 0 70px rgba(15,23,42,.18);transform:translateX(-110%);
+  box-shadow:-24px 0 70px rgba(15,23,42,.18);transform:translateX(110%);
   transition:transform .28s cubic-bezier(.2,.8,.2,1);direction:rtl
 }
 body.ff-workspace-mode.ff-menu-open .sidebar{transform:translateX(0)}
@@ -856,7 +856,7 @@ body.ff-workspace-mode .side-nav .nav-item>span:first-child{
 }
 body.ff-workspace-mode .side-nav .nav-item.active{background:linear-gradient(110deg,#eaf3ff,#f8fbff);color:#1d4ed8;font-weight:800}
 body.ff-workspace-mode .ff-compact-logout{
-  position:absolute;left:16px;bottom:18px;display:inline-flex;align-items:center;gap:7px;
+  position:absolute;right:16px;bottom:18px;display:inline-flex;align-items:center;gap:7px;
   width:auto;max-width:none;margin:0;padding:8px 11px;border:1px solid var(--border);
   border-radius:12px;background:color-mix(in srgb,var(--card) 75%,transparent);
   color:var(--muted);font-size:.78rem;font-weight:700;box-shadow:0 5px 14px rgba(15,23,42,.08)
@@ -967,7 +967,7 @@ body.onboarding-page .onboarding-tool-btn{
 /* Higher-specificity community overrides keep the same brand and compact logout in the shared drawer. */
 body.community-page.ff-workspace-mode .sidebar .sidebar-brand:not(.hidden){display:flex!important}
 body.community-page.ff-workspace-mode .sidebar .ff-compact-logout{
-  position:absolute;left:16px;bottom:18px;width:auto;max-width:none;margin:0;
+  position:absolute;right:16px;bottom:18px;width:auto;max-width:none;margin:0;
   padding:8px 11px;text-align:center;align-self:auto;border:1px solid var(--border);
   border-radius:12px;background:color-mix(in srgb,var(--card) 75%,transparent);
   color:var(--muted);font-size:.78rem
@@ -4159,4 +4159,53 @@ body.ff-workspace-mode .freelancer-home-shortcuts{display:grid;grid-template-col
   .client-stat-value{font-size:1.2rem}
   .client-stat-label{font-size:.66rem}
   .client-talent-actions .primary-btn{max-width:62%;padding:7px 8px}
+}
+
+/* Client conversation navigation: no decorative status dot above Messages. */
+body.ff-workspace-mode .ff-bottom-nav .nav-item[href="client-chats.html"].active::after{
+  display:none!important
+}
+
+/* Mobile client hero: align the greeting, search control, and quick links. */
+@media(max-width:760px){
+  .client-hero{
+    display:block;min-height:0;padding:18px 16px;border-radius:22px;
+    background:radial-gradient(ellipse at 10% 0%,rgba(59,130,246,.16),transparent 48%),
+      linear-gradient(135deg,color-mix(in srgb,var(--card) 97%,#172554),color-mix(in srgb,var(--card) 88%,#1d4ed8))
+  }
+  .client-hero:after{display:none}
+  .client-hero-copy{display:grid;gap:9px;width:100%;max-width:none;min-width:0}
+  .client-hero-copy h2{margin:0;font-size:1.55rem;line-height:1.35;letter-spacing:-.025em}
+  .client-hero-copy>p:not(.small-label){max-width:none;margin:0;font-size:.87rem;line-height:1.65}
+  .client-hero-search{
+    display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;
+    gap:8px;width:100%;max-width:none;margin:5px 0 0;padding:6px 8px;border-radius:15px
+  }
+  .client-hero-search>span{grid-column:1;grid-row:1;align-self:center;text-align:center;font-size:22px}
+  .client-hero-search input{grid-column:2;grid-row:1;width:100%;min-width:0;min-height:42px;font-size:.87rem}
+  .client-hero-search .primary-btn{
+    grid-column:3;grid-row:1;width:auto;min-width:88px;min-height:42px;
+    padding:9px 11px;font-size:.78rem;white-space:nowrap
+  }
+  .client-hero-links{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;margin-top:4px
+  }
+  .client-hero-links a{
+    display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;
+    padding:8px 9px;border:1px solid var(--border);border-radius:13px;
+    background:color-mix(in srgb,var(--card) 88%,#3b82f6 5%);
+    font-size:.76rem;line-height:1.4;text-align:center;overflow-wrap:anywhere
+  }
+}
+@media(max-width:390px){
+  .client-hero{padding:16px 13px}
+  .client-hero-copy{gap:8px}
+  .client-hero-copy h2{font-size:1.42rem}
+  .client-hero-copy>p:not(.small-label){font-size:.82rem}
+  .client-hero-search{grid-template-columns:22px minmax(0,1fr) auto;gap:6px;padding:5px 6px}
+  .client-hero-search input{font-size:.8rem}
+  .client-hero-search .primary-btn{min-width:80px;padding:8px 9px;font-size:.72rem}
+  .client-hero-links{gap:7px}
+  .client-hero-links a{min-height:42px;padding:7px 6px;font-size:.71rem}
 }
