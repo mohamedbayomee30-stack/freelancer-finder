@@ -312,6 +312,10 @@ def public_freelancer(profile: dict[str, Any], language: str = "ar") -> dict[str
         "tools": ", ".join(profile["tools"]) if isinstance(profile.get("tools"), list) else str(profile.get("tools") or ""),
         "languages": ", ".join(profile["languages"]) if isinstance(profile.get("languages"), list) else str(profile.get("languages") or ""),
         "responseTime": localized("responseTime"),
+        "availability": localized("availability", profile.get("availability") or ""),
+        "workType": localized("workType", profile.get("workType") or ""),
+        "communicationPreference": localized("communicationPreference", profile.get("communicationPreference") or ""),
+        "services": profile.get("services" + suffix) or profile.get("services" + fallback) or profile.get("services") or [],
         "categoryDisplay": localized_category,
     })
     return result
@@ -1449,7 +1453,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             profile.update({
                 "name": name, "avatar": profile.get("avatar") or "".join(p[0] for p in name.split())[:2].upper(),
                 "skills": field_list(body["skills"]), "hourlyRate": rate,
-                "availability": str(body["availability"]).strip(), "portfolio": portfolio,
+                "portfolio": portfolio,
                 "category": str(body["category"]).strip(),
                 "services": profile.get("services", []) if services is None else field_list(services),
                 "englishLevel": str(body.get("englishLevel") or "").strip(),
@@ -1466,6 +1470,11 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             profile["experience" + suffix] = str(body["experience"]).strip()
             profile["bio" + suffix] = str(body["bio"]).strip()
             profile["responseTime" + suffix] = str(body["responseTime"]).strip()
+            profile["availability" + suffix] = str(body["availability"]).strip()
+            profile["workType" + suffix] = str(body["workType"]).strip()
+            profile["communicationPreference" + suffix] = str(body.get("communicationPreference") or "").strip()
+            if services is not None:
+                profile["services" + suffix] = field_list(services)
             if isinstance(body.get("onboardingAnswers"), dict):
                 profile["onboardingAnswers"] = normalize_answer_map(body["onboardingAnswers"])
             db_user = next(u for u in state["users"] if u["id"] == user["id"])
