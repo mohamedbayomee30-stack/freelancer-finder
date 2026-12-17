@@ -91,8 +91,29 @@ function applyLocalizedText(element, value) {
   // Preserve icons/SVGs and add the localized caption without replacing child elements.
   element.appendChild(document.createTextNode(value));
 }
+const localizedPageTitles = {
+  'index.html': ['Freelancer Finder | تسجيل الدخول', 'Freelancer Finder | Sign in'],
+  'admin-dashboard.html': ['لوحة الإدارة | Freelancer Finder', 'Admin dashboard | Freelancer Finder'],
+  'client-chats.html': ['المحادثات | Freelancer Finder', 'Messages | Freelancer Finder'],
+  'client-dashboard.html': ['الرئيسية | Freelancer Finder', 'Home | Freelancer Finder'],
+  'client-freelancers.html': ['استكشف المستقلين | Freelancer Finder', 'Find freelancers | Freelancer Finder'],
+  'client-offers.html': ['الطلبات والعروض | Freelancer Finder', 'Requests and offers | Freelancer Finder'],
+  'client-projects.html': ['مشاريعي | Freelancer Finder', 'My projects | Freelancer Finder'],
+  'community.html': ['المجتمع | Freelancer Finder', 'Community | Freelancer Finder'],
+  'freelancer-account.html': ['ملفي المهني | Freelancer Finder', 'My professional profile | Freelancer Finder'],
+  'freelancer-messages.html': ['المحادثات | Freelancer Finder', 'Messages | Freelancer Finder'],
+  'freelancer-onboarding.html': ['إعداد ملفك المهني | Freelancer Finder', 'Set up your professional profile | Freelancer Finder'],
+  'freelancer-opportunities.html': ['فرص العمل | Freelancer Finder', 'Work opportunities | Freelancer Finder'],
+  'freelancer-portfolio.html': ['معرض أعمالي | Freelancer Finder', 'My portfolio | Freelancer Finder'],
+  'freelancer-profile.html': ['الرئيسية | Freelancer Finder', 'Home | Freelancer Finder'],
+  'freelancer-public-profile.html': ['ملف الفريلانسر | Freelancer Finder', 'Freelancer profile | Freelancer Finder'],
+  'job-request.html': ['طلب جديد | Freelancer Finder', 'New project request | Freelancer Finder']
+};
 function applyLanguage(language, { emit = true } = {}) {
   currentLanguage = language === 'en' ? 'en' : 'ar';
+  const currentPage = location.pathname.split('/').pop() || 'index.html';
+  const pageTitle = localizedPageTitles[currentPage];
+  if (pageTitle) document.title = pageTitle[currentLanguage === 'ar' ? 0 : 1];
   root.lang = currentLanguage;
   root.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
   try { localStorage.setItem('language', currentLanguage); } catch {}
@@ -632,6 +653,7 @@ document.addEventListener('click', async (event) => {
 
 document.addEventListener('ff:languagechange', () => {
   if ($('publicProjectsList')) renderPublicProjectsFromCache();
+  if ($('liveFreelancerList')) renderFreelancers();
   if ($('clientProjectProposals')) renderProjects();
   if ($('communityFeed')) renderCommunityFeedFromCache();
   if ($('clientOffers') || $('freelancerOffers')) renderLiveOffers();
