@@ -1,5 +1,6 @@
 const root = document.documentElement;
-let currentLanguage = localStorage.getItem('language') || 'ar';
+const storedLanguage = (() => { try { return localStorage.getItem('language'); } catch { return null; } })();
+let currentLanguage = storedLanguage === 'en' ? 'en' : 'ar';
 const tokenKey = 'ff_token';
 const userKey = 'ff_user';
 const $ = (id) => document.getElementById(id);
@@ -38,7 +39,7 @@ async function api(path, options = {}) {
   if (window.location.protocol === 'file:') {
     throw new Error(t('لا تفتح الموقع بالنقر على index.html مباشرة. شغّل start.bat أولاً ثم افتح http://localhost:4173.','Do not open index.html directly. Run start.bat first, then open http://localhost:4173.'));
   }
-  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  const headers = { 'Content-Type': 'application/json', 'Accept-Language': currentLanguage, ...(options.headers || {}) };
   if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
   let response;
   try { response = await fetch(path, { ...options, headers }); }
@@ -60,30 +61,124 @@ function notify(message, type='error') {
   window.clearTimeout(notify.timer); notify.timer=window.setTimeout(()=>box.classList.remove('visible'),4500);
 }
 function applyTheme(theme) {
-  const selectedTheme = theme === 'dark' ? 'dark' : 'light'; root.dataset.theme = selectedTheme; document.body.dataset.theme = selectedTheme; localStorage.setItem('theme', selectedTheme);
-  document.querySelectorAll('[data-theme-toggle]').forEach(button => { button.textContent = selectedTheme === 'dark' ? '☀️' : '🌙'; button.setAttribute('aria-label', selectedTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); });
+  const selectedTheme = theme === 'dark' ? 'dark' : 'light';
+  root.dataset.theme = selectedTheme;
+  document.body.dataset.theme = selectedTheme;
+  try { localStorage.setItem('theme', selectedTheme); } catch {}
+  document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+    button.textContent = selectedTheme === 'dark' ? '☀️' : '🌙';
+    const label = selectedTheme === 'dark'
+      ? t('تفعيل الوضع الفاتح', 'Switch to light mode')
+      : t('تفعيل الوضع الداكن', 'Switch to dark mode');
+    button.setAttribute('aria-label', label);
+    button.setAttribute('title', label);
+  });
 }
-function applyLanguage(language) {
+function applyLocalizedText(element, value) {
+  if (!element || element.dataset.keepMarkup === 'true') return;
+  // When translated children exist, they own their text. Do not overwrite their markup.
+  if (element.querySelector('[data-ar][data-en]')) return;
+  const directTextNodes = [...element.childNodes].filter(node => node.nodeType === Node.TEXT_NODE);
+  if (element.children.length === 0) {
+    element.textContent = value;
+    return;
+  }
+  if (directTextNodes.length) {
+    directTextNodes[0].nodeValue = value;
+    directTextNodes.slice(1).forEach(node => node.remove());
+    return;
+  }
+  // Preserve icons/SVGs and add the localized caption without replacing child elements.
+  element.appendChild(document.createTextNode(value));
+}
+const localizedPageTitles = {
+  'index.html': ['Freelancer Finder | تسجيل الدخول', 'Freelancer Finder | Sign in'],
+  'admin-dashboard.html': ['لوحة الإدارة | Freelancer Finder', 'Admin dashboard | Freelancer Finder'],
+  'client-chats.html': ['المحادثات | Freelancer Finder', 'Messages | Freelancer Finder'],
+  'client-dashboard.html': ['الرئيسية | Freelancer Finder', 'Home | Freelancer Finder'],
+  'client-freelancers.html': ['استكشف المستقلين | Freelancer Finder', 'Find freelancers | Freelancer Finder'],
+  'client-offers.html': ['الطلبات والعروض | Freelancer Finder', 'Requests and offers | Freelancer Finder'],
+  'client-projects.html': ['مشاريعي | Freelancer Finder', 'My projects | Freelancer Finder'],
+  'community.html': ['المجتمع | Freelancer Finder', 'Community | Freelancer Finder'],
+  'freelancer-account.html': ['ملفي المهني | Freelancer Finder', 'My professional profile | Freelancer Finder'],
+  'freelancer-messages.html': ['المحادثات | Freelancer Finder', 'Messages | Freelancer Finder'],
+  'freelancer-onboarding.html': ['إعداد ملفك المهني | Freelancer Finder', 'Set up your professional profile | Freelancer Finder'],
+  'freelancer-opportunities.html': ['فرص العمل | Freelancer Finder', 'Work opportunities | Freelancer Finder'],
+  'freelancer-portfolio.html': ['معرض أعمالي | Freelancer Finder', 'My portfolio | Freelancer Finder'],
+  'freelancer-profile.html': ['الرئيسية | Freelancer Finder', 'Home | Freelancer Finder'],
+  'freelancer-public-profile.html': ['ملف الفريلانسر | Freelancer Finder', 'Freelancer profile | Freelancer Finder'],
+  'job-request.html': ['طلب جديد | Freelancer Finder', 'New project request | Freelancer Finder']
+};
+function applyLanguage(language, { emit = true } = {}) {
   currentLanguage = language === 'en' ? 'en' : 'ar';
+  const currentPage = location.pathname.split('/').pop() || 'index.html';
+  const pageTitle = localizedPageTitles[currentPage];
+  if (pageTitle) document.title = pageTitle[currentLanguage === 'ar' ? 0 : 1];
   root.lang = currentLanguage;
   root.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
-  localStorage.setItem('language', currentLanguage);
-  document.querySelectorAll('[data-ar][data-en]').forEach(el => {
-    if (!el.dataset.keepMarkup) el.textContent = el.dataset[currentLanguage];
+  try { localStorage.setItem('language', currentLanguage); } catch {}
+
+  document.querySelectorAll('[data-ar][data-en]').forEach(element => {
+    const value = element.dataset[currentLanguage];
+    if (typeof value === 'string') applyLocalizedText(element, value);
   });
-  document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]').forEach(el => {
-    el.placeholder = currentLanguage === 'ar' ? el.dataset.placeholderAr : el.dataset.placeholderEn;
+  document.querySelectorAll('[data-placeholder-ar][data-placeholder-en]').forEach(element => {
+    element.placeholder = currentLanguage === 'ar' ? element.dataset.placeholderAr : element.dataset.placeholderEn;
   });
-  document.querySelectorAll('[data-set-lang]').forEach(button => button.classList.toggle('active', button.dataset.setLang === currentLanguage));
+  document.querySelectorAll('[data-aria-ar][data-aria-en]').forEach(element => {
+    element.setAttribute('aria-label', currentLanguage === 'ar' ? element.dataset.ariaAr : element.dataset.ariaEn);
+  });
+  document.querySelectorAll('[data-title-ar][data-title-en]').forEach(element => {
+    element.setAttribute('title', currentLanguage === 'ar' ? element.dataset.titleAr : element.dataset.titleEn);
+  });
+  document.querySelectorAll('[data-alt-ar][data-alt-en]').forEach(element => {
+    element.setAttribute('alt', currentLanguage === 'ar' ? element.dataset.altAr : element.dataset.altEn);
+  });
+  document.querySelectorAll('[data-set-lang]').forEach(button => {
+    const active = button.dataset.setLang === currentLanguage;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.setAttribute('aria-label', button.dataset.setLang === 'ar' ? 'العربية' : 'English');
+  });
+
+  const drawer = document.querySelector('.ff-glass-drawer');
+  const menu = document.querySelector('.ff-menu-toggle');
+  const overlay = document.querySelector('.ff-drawer-overlay');
+  const bottom = document.querySelector('.ff-bottom-nav');
+  if (drawer) {
+    drawer.setAttribute('aria-label', t('القائمة الرئيسية', 'Main menu'));
+    drawer.querySelectorAll('.nav-item').forEach(link => {
+      const label = link.querySelectorAll('span')[1];
+      if (label) link.setAttribute('aria-label', label.textContent.trim());
+    });
+    drawer.querySelector('.logout-link')?.setAttribute('aria-label', t('تسجيل الخروج', 'Log out'));
+  }
+  menu?.setAttribute('aria-label', t('فتح القائمة', 'Open menu'));
+  overlay?.setAttribute('aria-label', t('إغلاق القائمة', 'Close menu'));
+  bottom?.setAttribute('aria-label', t('التنقل الرئيسي', 'Main navigation'));
+  bottom?.querySelectorAll('.nav-item').forEach(link => {
+    const label = link.querySelectorAll('span')[1];
+    if (!label) return;
+    const translatedLabel = label.textContent.trim();
+    link.setAttribute('aria-label', translatedLabel);
+    if (link.dataset.homeTab === 'true') {
+      const homeTitle = t('الصفحة الرئيسية — أنت متصل', 'Home — connected');
+      link.setAttribute('title', homeTitle);
+    }
+  });
+
   const chatTitle = $('chatTitle');
   if (chatTitle) chatTitle.textContent = t('مساعد Freelancer Finder', 'Freelancer Finder Assistant');
   updateChatLanguage();
   if ($('chatQuickActions')) renderQuickActions();
-  document.dispatchEvent(new CustomEvent('ff:languagechange', { detail: { language: currentLanguage } }));
+  if (emit) document.dispatchEvent(new CustomEvent('ff:languagechange', { detail: { language: currentLanguage } }));
 }
 document.addEventListener('ff:languagechange', event => {
   const language = event.detail?.language;
-  if (language === 'ar' || language === 'en') currentLanguage = language;
+  if ((language === 'ar' || language === 'en') && language !== currentLanguage) {
+    // Also synchronize pages with a dedicated control (for example, freelancer onboarding).
+    applyLanguage(language, { emit: false });
+  }
 });
 window.addEventListener('storage', event => {
   if (event.key === 'language' && (event.newValue === 'ar' || event.newValue === 'en') && event.newValue !== currentLanguage) applyLanguage(event.newValue);
@@ -568,6 +663,7 @@ document.addEventListener('click', async (event) => {
 
 document.addEventListener('ff:languagechange', () => {
   if ($('publicProjectsList')) renderPublicProjectsFromCache();
+  if ($('liveFreelancerList')) renderFreelancers();
   if ($('clientProjectProposals')) renderProjects();
   if ($('communityFeed')) renderCommunityFeedFromCache();
   if ($('clientOffers') || $('freelancerOffers')) renderLiveOffers();
@@ -575,6 +671,7 @@ document.addEventListener('ff:languagechange', () => {
   if ($('availableProjectsList')) renderClientWorkspaceProjects();
   if ($('publicFreelancerProfile')) renderProfile();
   if ($('freelancerPortfolioProjects')) renderFreelancerPortfolio();
+  if ($('communityGroupsList')) renderCommunityGroupsFromCache();
 });
 
 const loginForm=$('loginForm');
@@ -622,18 +719,23 @@ if (onboardingForm) {
       if (!profile) return;
       const map = {
         onboardName: 'name', onboardSpecialty: 'category', onboardServices: 'services',
-        onboardExperience: 'experienceAr', onboardSkills: 'skills', onboardTools: 'tools',
+        onboardExperience: currentLanguage === 'en' ? 'experienceEn' : 'experienceAr', onboardSkills: 'skills', onboardTools: 'tools',
         onboardPortfolio: 'portfolio',
-        onboardSamples: 'workSamples', onboardBio: 'bioAr', onboardWorkType: 'workType',
-        onboardRate: 'hourlyRate', onboardAvailability: 'availability', onboardHours: 'weeklyHours',
-        onboardLanguages: 'languages', onboardResponse: 'responseTimeAr', onboardCommunication: 'communicationPreference'
+        onboardSamples: 'workSamples', onboardBio: currentLanguage === 'en' ? 'bioEn' : 'bioAr',
+        onboardWorkType: currentLanguage === 'en' ? 'workTypeEn' : 'workTypeAr',
+        onboardRate: 'hourlyRate', onboardAvailability: currentLanguage === 'en' ? 'availabilityEn' : 'availabilityAr', onboardHours: 'weeklyHours',
+        onboardLanguages: 'languages', onboardResponse: currentLanguage === 'en' ? 'responseTimeEn' : 'responseTimeAr',
+        onboardCommunication: currentLanguage === 'en' ? 'communicationPreferenceEn' : 'communicationPreferenceAr'
       };
       Object.entries(map).forEach(([id, key]) => {
         const el = $(id);
         if (!el || profile[key] === undefined || profile[key] === null) return;
         if (el.type === 'checkbox') {
           const values = Array.isArray(profile[key]) ? profile[key] : [];
-          onboardingForm.querySelectorAll(`[name="${el.name}"]`).forEach((box) => { box.checked = values.includes(box.value); });
+          onboardingForm.querySelectorAll(`[name="${el.name}"]`).forEach((box) => {
+            const visibleLabel = box.closest('.choice-option')?.textContent?.trim() || '';
+            box.checked = values.includes(box.value) || values.includes(visibleLabel);
+          });
         } else if (Array.isArray(profile[key])) el.value = profile[key].join(', ');
         else el.value = profile[key];
       });
@@ -645,26 +747,32 @@ if (onboardingForm) {
       const button = onboardingForm.querySelector('[type="submit"]');
       button.disabled = true;
       button.textContent = t('جاري حفظ الملف...', 'Saving profile...');
-      const services = Array.from(onboardingForm.querySelectorAll('[name="onboardServices"]:checked')).map((el) => el.value);
+      const selectedLabel = (id) => {
+        const field = $(id);
+        return field?.selectedOptions?.[0]?.textContent?.trim() || field?.value || '';
+      };
+      const services = Array.from(onboardingForm.querySelectorAll('[name="onboardServices"]:checked'))
+        .map(el => el.closest('.choice-option')?.textContent?.trim() || el.value);
       const payload = {
+        language: currentLanguage,
         name: $('onboardName').value.trim(),
         category: $('onboardSpecialty').value,
         services,
-        title: $('onboardSpecialty').selectedOptions[0]?.textContent || $('onboardSpecialty').value,
-        experience: $('onboardExperience').value,
+        title: selectedLabel('onboardSpecialty'),
+        experience: selectedLabel('onboardExperience'),
         skills: $('onboardSkills').value.trim(),
         tools: $('onboardTools').value.trim(),
         education: '',
         portfolio: $('onboardPortfolio').value.trim(),
         workSamples: $('onboardSamples').value.trim(),
         bio: $('onboardBio').value.trim(),
-        workType: $('onboardWorkType').value,
+        workType: selectedLabel('onboardWorkType'),
         rate: $('onboardRate').value,
-        availability: $('onboardAvailability').value,
+        availability: selectedLabel('onboardAvailability'),
         weeklyHours: '',
         languages: $('onboardLanguages').value.trim(),
-        responseTime: $('onboardResponse').value,
-        communicationPreference: $('onboardCommunication').value,
+        responseTime: selectedLabel('onboardResponse'),
+        communicationPreference: selectedLabel('onboardCommunication'),
         onboardingAnswers: window.__ffCollectOnboardingAnswers ? window.__ffCollectOnboardingAnswers() : {}
       };
       try {
@@ -687,7 +795,7 @@ if(profileForm){
   const user=getUser();
   if(user && $('profileName') && !$('profileName').value) $('profileName').value=user.name;
   profileForm.addEventListener('submit',async event=>{event.preventDefault(); const button=profileForm.querySelector('[type="submit"]');button.disabled=true;
-    try{const data=await api('/api/freelancer/profile',{method:'POST',body:JSON.stringify({name:$('profileName').value,title:$('profileTitle').value,skills:$('profileSkills').value,experience:$('profileExperience').value,rate:$('profileRate').value,availability:$('profileAvailability').value,bio:$('profileBio').value,portfolio:$('profilePortfolio').value,category:$('profileCategory')?.value||'',tools:$('profileTools')?.value||'',education:$('profileEducation')?.value||'',workSamples:$('profileWorkSamples')?.value||'',workType:$('profileWorkType')?.value||'',languages:$('profileLanguages')?.value||'',responseTime:$('profileResponseTime')?.value||''})}); if(data.user)writeStoredValue(userKey,JSON.stringify(data.user));notify(t('تم حفظ ملفك بنجاح، وأصبح ظاهرًا للعملاء.','Your profile was saved and is now visible to clients.'),'success');setTimeout(()=>window.location.href='freelancer-profile.html',700);}
+    try{const data=await api('/api/freelancer/profile',{method:'POST',body:JSON.stringify({language:currentLanguage,name:$('profileName').value,title:$('profileTitle').value,skills:$('profileSkills').value,experience:$('profileExperience').value,rate:$('profileRate').value,availability:$('profileAvailability').value,bio:$('profileBio').value,portfolio:$('profilePortfolio').value,category:$('profileCategory')?.value||'',tools:$('profileTools')?.value||'',education:$('profileEducation')?.value||'',workSamples:$('profileWorkSamples')?.value||'',workType:$('profileWorkType')?.value||'',languages:$('profileLanguages')?.value||'',responseTime:$('profileResponseTime')?.value||''})}); if(data.user)writeStoredValue(userKey,JSON.stringify(data.user));notify(t('تم حفظ ملفك بنجاح، وأصبح ظاهرًا للعملاء.','Your profile was saved and is now visible to clients.'),'success');setTimeout(()=>window.location.href='freelancer-profile.html',700);}
     catch(error){notify(error.message);}finally{button.disabled=false;}
   });
 }
@@ -696,7 +804,7 @@ async function renderFreelancers() {
  const container=$('liveFreelancerList'); if(!container)return;
  container.innerHTML=`<div class="empty-state"><span class="empty-state-icon">👥</span><h3>${t('بنبحث عن المواهب المناسبة','Finding the right talent')}</h3><p>${t('جاري تحميل ملفات الفريلانسرز...','Loading freelancer profiles...')}</p></div>`;
  try {
-   const {freelancers=[]}=await api('/api/freelancers');
+   const {freelancers=[]}=await api(`/api/freelancers?language=${encodeURIComponent(currentLanguage)}`);
    const search=String($('freelancerSearch')?.value||'').trim().toLocaleLowerCase();
    const minRating=Number($('freelancerMinRating')?.value||0);
    const minPriceText=String($('freelancerMinPrice')?.value||'').trim();
@@ -810,7 +918,7 @@ async function renderProfile(){
   let profile=null;
   let profileReviews=[];
   if(id){
-   const result=await api(`/api/freelancers/${encodeURIComponent(id)}`);
+   const result=await api(`/api/freelancers/${encodeURIComponent(id)}?language=${encodeURIComponent(currentLanguage)}`);
    profile=result.freelancer||null;
    profileReviews=Array.isArray(result.reviews)?result.reviews:[];
   }else if(user?.role==='freelancer'){
@@ -833,7 +941,7 @@ async function renderProfile(){
   const profileRating=ratingCount>0
    ? `<div class="profile-rating-summary"><span class="rating-stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(ratingValue))))}${'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(ratingValue))))}</span><strong>${ratingValue.toFixed(1)}/5</strong><small>(${ratingCount} ${t('تقييم','reviews')})</small></div>`
    : `<div class="profile-rating-summary freelancer-not-rated"><span class="rating-stars">☆☆☆☆☆</span><small>${t('لم يحصل على تقييمات بعد','Not rated yet')}</small></div>`;
-  host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span>${profileRating}</div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\/\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(profile.portfolio)}</a></p>`:''}${[[t('التخصص','Specialty'),'category'],[t('الخدمات','Services'),'services'],[t('الأدوات','Tools'),'tools'],[t('التعليم والشهادات','Education and certificates'),'education'],[t('نماذج الأعمال','Work samples'),'workSamples'],[t('نوع العمل المفضل','Preferred work type'),'workType'],[t('اللغات','Languages'),'languages'],[t('مستوى الإنجليزية','English level'),'englishLevel'],[t('الساعات الأسبوعية','Weekly hours'),'weeklyHours'],[t('طريقة التواصل','Communication preference'),'communicationPreference'],[t('وقت الرد','Response time'),'responseTime']].filter(([,key])=>profile[key]&&(Array.isArray(profile[key])?profile[key].length:true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">${t('تعديل بيانات الملف','Edit profile details')}</a></div>`:''}`;
+  host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span>${profileRating}</div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\/\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(profile.portfolio)}</a></p>`:''}${[[t('التخصص','Specialty'),'categoryDisplay'],[t('الخدمات','Services'),'services'],[t('الأدوات','Tools'),'tools'],[t('التعليم والشهادات','Education and certificates'),'education'],[t('نماذج الأعمال','Work samples'),'workSamples'],[t('نوع العمل المفضل','Preferred work type'),'workType'],[t('اللغات','Languages'),'languages'],[t('مستوى الإنجليزية','English level'),'englishLevel'],[t('الساعات الأسبوعية','Weekly hours'),'weeklyHours'],[t('طريقة التواصل','Communication preference'),'communicationPreference'],[t('وقت الرد','Response time'),'responseTime']].filter(([,key])=>profile[key]&&(Array.isArray(profile[key])?profile[key].length:true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">${t('تعديل بيانات الملف','Edit profile details')}</a></div>`:''}`;
   const reviewsHost=$('freelancerReviews');
   if(reviewsHost){
    const sortedReviews=profileReviews.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
@@ -1222,7 +1330,7 @@ function openFreelancerRequestForm(userId, name) {
 function conversationHost(){return $('conversationBox')&&$('conversationMessages')&&$('conversationForm')?{box:$('conversationBox'),messages:$('conversationMessages'),form:$('conversationForm'),input:$('conversationInput')}:null;}
 async function openConversation(otherId, otherName, quiet=false) {
   const host=conversationHost(); if(!host)return; activeConversationUser={id:otherId,name:otherName}; host.box.classList.remove('hidden'); if(!quiet) host.messages.innerHTML='<p class="muted">جاري تحميل الرسائل...</p>';
-  try { const {messages=[]}=await api(`/api/messages?with=${encodeURIComponent(otherId)}`); host.messages.innerHTML=messages.length?messages.map(m=>`<div class="conversation-message ${m.fromId===getUser()?.id?'mine':''}"><strong>${escapeHtml(m.fromName)}</strong><div>${escapeHtml(m.message)}</div><small>${new Date(m.createdAt).toLocaleString()}</small></div>`).join(''):'<p class="muted">لا توجد رسائل بعد. ابدأ المحادثة الآن.</p>'; host.messages.scrollTop=host.messages.scrollHeight; if(!quiet) host.input.focus(); }
+  try { const {messages=[]}=await api(`/api/messages?with=${encodeURIComponent(otherId)}`); host.messages.innerHTML=messages.length?messages.map(m=>`<div class="conversation-message ${m.fromId===getUser()?.id?'mine':''}"><strong>${escapeHtml(m.fromName)}</strong><div>${escapeHtml(m.message)}</div><small>${new Date(m.createdAt).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US')}</small></div>`).join(''):`<p class="muted">${t('لا توجد رسائل بعد. ابدأ المحادثة الآن.','No messages yet. Start the conversation now.')}</p>`; host.messages.scrollTop=host.messages.scrollHeight; if(!quiet) host.input.focus(); }
   catch(error){host.messages.innerHTML=`<p>${escapeHtml(error.message)}</p>`;}
 }
 let publicProjectsCache = [];
