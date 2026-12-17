@@ -3222,3 +3222,35 @@ body.ff-workspace-mode textarea {
     animation: none !important;
   }
 }
+
+
+/* Explicit light-mode branding and control-glass colors. */
+:root[data-theme="light"] body.ff-workspace-mode .ff-nav-brand {
+  color: #1b3150;
+}
+:root[data-theme="light"] body.ff-workspace-mode .ff-mobile-brand,
+:root[data-theme="light"] body.ff-workspace-mode .ff-mobile-brand strong {
+  color: #1b3150;
+}
+:root[data-theme="light"] body.ff-workspace-mode .topbar > .page-tools {
+  border-color: rgba(112,151,198,.24);
+  background: rgba(247,251,255,.82);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.96), 0 6px 18px rgba(31,66,112,.08);
+}
+:root[data-theme="dark"] body.ff-workspace-mode .topbar > .page-tools {
+  border-color: rgba(148,190,245,.22);
+  background: rgba(17,31,51,.68);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.10), 0 8px 20px rgba(0,0,0,.20);
+}
+:root[data-theme="light"] body.ff-workspace-mode .ff-glass-edge {
+  background: conic-gradient(
+    from var(--ff-edge-angle, 0deg),
+    transparent 0deg 274deg,
+    rgba(37,99,235,.12) 292deg,
+    rgba(255,255,255,.98) 310deg,
+    rgba(103,232,249,.76) 320deg,
+    rgba(37,99,235,.12) 333deg,
+    transparent 349deg 360deg
+  );
+  opacity: .9;
+}
