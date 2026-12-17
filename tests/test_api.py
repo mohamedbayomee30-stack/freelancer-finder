@@ -114,6 +114,7 @@ class ApiRegressionTests(unittest.TestCase):
                 "communicationPreferenceEn": "Platform messages",
                 "servicesAr": ["تصميم ونماذج أولية"],
                 "servicesEn": ["Design and prototyping"],
+                "privateProfileAnswers": {"privateQuestion": "private answer"},
             })
         self.client.app.state.database.mutate(set_bilingual_profile)
 
@@ -133,6 +134,7 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertEqual(profile_en["availability"], "Available now")
         self.assertEqual(profile_en["workType"], "Short-term projects")
         self.assertEqual(profile_en["communicationPreference"], "Platform messages")
+        self.assertEqual(profile_en["privateProfileAnswers"], {"privateQuestion": "private answer"})
 
         missing_profile_en = self.client.post(
             "/api/freelancer/profile",
