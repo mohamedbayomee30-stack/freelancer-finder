@@ -1439,7 +1439,7 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
 
 /* Replace key workspace emoji with layered SVG artwork so each icon has independently animated parts. */
 const ffIconArtwork = {
-  "🗂": '<svg class="ff-art ff-art--folder" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-folder-back" d="M7 18Q7 14 12 14h15l6 7h14q5 0 5 5v21q0 5-5 5H12q-5 0-5-5z"/><path class="ff-art-folder-sheet ff-art-folder-sheet--one" d="M14 24h34l-4 25H12z"/><path class="ff-art-folder-sheet ff-art-folder-sheet--two" d="M18 20h31l-3 23H15z"/><path class="ff-art-folder-front" d="M7 29q0-4 5-4h39q5 0 4 5l-4 22q-1 4-5 4H12q-5 0-5-5z"/><path class="ff-art-glint" d="M14 33h30"/></svg>',
+  "📁": '<svg class="ff-art ff-art--folder" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-folder-back" d="M7 18Q7 14 12 14h15l6 7h14q5 0 5 5v21q0 5-5 5H12q-5 0-5-5z"/><path class="ff-art-folder-sheet ff-art-folder-sheet--one" d="M14 24h34l-4 25H12z"/><path class="ff-art-folder-sheet ff-art-folder-sheet--two" d="M18 20h31l-3 23H15z"/><path class="ff-art-folder-front" d="M7 29q0-4 5-4h39q5 0 4 5l-4 22q-1 4-5 4H12q-5 0-5-5z"/><path class="ff-art-glint" d="M14 33h30"/></svg>',
   "💼": '<svg class="ff-art ff-art--briefcase" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-case-handle" d="M23 20v-5q0-4 4-4h10q4 0 4 4v5"/><rect class="ff-art-case-body" x="8" y="20" width="48" height="34" rx="7"/><path class="ff-art-case-line" d="M8 33h48M25 32v5h14v-5"/><rect class="ff-art-case-lock" x="28" y="39" width="8" height="7" rx="2"/><path class="ff-art-glint" d="M14 26h13"/></svg>',
   "💬": '<svg class="ff-art ff-art--chat" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-chat-bubble" d="M10 13q0-7 8-7h28q8 0 8 8v22q0 8-8 8H29L17 54v-10q-7-2-7-9z"/><circle class="ff-art-chat-dot ff-art-chat-dot--one" cx="23" cy="28" r="3.3"/><circle class="ff-art-chat-dot ff-art-chat-dot--two" cx="32" cy="28" r="3.3"/><circle class="ff-art-chat-dot ff-art-chat-dot--three" cx="41" cy="28" r="3.3"/><path class="ff-art-glint" d="M17 16h12"/></svg>',
   "🧑‍💼": '<svg class="ff-art ff-art--profile" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-profile-card" d="M16 9h32q5 0 5 5v39H11V14q0-5 5-5z"/><circle class="ff-art-profile-head" cx="32" cy="25" r="8"/><path class="ff-art-profile-body" d="M18 48q1-12 14-12t14 12"/><path class="ff-art-profile-line ff-art-profile-line--one" d="M23 53h18"/><path class="ff-art-profile-line ff-art-profile-line--two" d="M26 57h12"/></svg>',
@@ -1478,12 +1478,27 @@ function enhanceWorkspace3DIcons(rootNode = document) {
   });
 }
 /* Add one edge-only light sweep to large glass surfaces, never to icon glyphs. */
+function enhanceWorkspaceWelcomeArt(rootNode = document) {
+  const panels = [];
+  if (rootNode?.nodeType === 1 && rootNode.matches?.('.ff-added-welcome')) panels.push(rootNode);
+  rootNode?.querySelectorAll?.('.ff-added-welcome').forEach(panel => panels.push(panel));
+  panels.forEach(panel => {
+    if (panel.querySelector('.ff-welcome-art')) return;
+    const art = document.createElement('div');
+    art.className = 'ff-welcome-art';
+    art.setAttribute('aria-hidden', 'true');
+    art.innerHTML = '<div class="ff-welcome-art-glass"><svg viewBox="0 0 180 110" focusable="false"><path class="ff-welcome-chart-grid" d="M12 24H168M12 53H168M12 82H168"/><path class="ff-welcome-chart-line" d="M12 79C34 78 36 42 61 49S90 78 112 55 145 28 168 38"/><path class="ff-welcome-chart-glow" d="M12 79C34 78 36 42 61 49S90 78 112 55 145 28 168 38"/></svg><span class="ff-welcome-art-dot"></span></div>';
+    panel.append(art);
+  });
+}
+
 function enhanceWorkspaceGlassSurfaces(rootNode = document) {
   const selector = [
     '.ff-added-welcome', '.ff-added-shortcut', '.panel', '.stat-card',
     '.live-item', '.freelancer-item', '.community-post', '.community-rail-btn',
     '.conversation-box', '.chat-panel', '.ff-bottom-nav', '.ff-glass-drawer',
-    '.ff-wizard', '.ff-private-profile-panel', '.profile-card', '.freelancer-filters'
+    '.ff-wizard', '.ff-private-profile-panel', '.profile-card', '.freelancer-filters',
+    '.ff-desktop-nav', '.topbar'
   ].join(',');
   const surfaces = [];
   if (rootNode?.nodeType === 1 && rootNode.matches?.(selector)) surfaces.push(rootNode);
@@ -1502,6 +1517,7 @@ function enhanceWorkspaceGlassSurfaces(rootNode = document) {
 function observeWorkspace3DIcons() {
   if (!document.body || window.__ffWorkspaceIconObserver) return;
   const enhance = node => {
+    enhanceWorkspaceWelcomeArt(node);
     enhanceWorkspace3DIcons(node);
     enhanceWorkspaceGlassSurfaces(node);
   };
@@ -1618,27 +1634,32 @@ function setupWorkspaceNavigation() {
   mobileBrand.className = 'ff-mobile-brand';
   mobileBrand.href = items[0].href;
   mobileBrand.setAttribute('aria-label', 'Freelancer Finder');
-  mobileBrand.innerHTML = '<span class="ff-mobile-brand-mark" aria-hidden="true">F</span><strong>Freelancer Finder</strong>';
+  const cachedUser = getUser() || {};
+  const displayName = String(cachedUser.name || cachedUser.full_name || cachedUser.username || '').trim();
+  const avatarUrl = String(cachedUser.avatar_url || cachedUser.avatar || cachedUser.photo_url || '').trim();
+  const avatarNode = document.createElement(avatarUrl && /^https?:\/\//i.test(avatarUrl) ? 'img' : 'span');
+  avatarNode.className = 'ff-mobile-user-avatar';
+  avatarNode.setAttribute('aria-hidden', 'true');
+  if (avatarNode.tagName === 'IMG') {
+    avatarNode.src = avatarUrl;
+    avatarNode.alt = '';
+    avatarNode.loading = 'lazy';
+    avatarNode.referrerPolicy = 'no-referrer';
+  } else {
+    avatarNode.classList.add('ff-mobile-user-initial');
+    avatarNode.textContent = displayName ? displayName.slice(0,1) : '●';
+  }
+  const mobileMark = document.createElement('span');
+  mobileMark.className = 'ff-mobile-brand-mark';
+  mobileMark.setAttribute('aria-hidden', 'true');
+  mobileMark.textContent = 'F';
+  const mobileName = document.createElement('strong');
+  mobileName.innerHTML = '<span>Freelancer</span><span>Finder</span>';
+  mobileBrand.append(avatarNode, mobileMark, mobileName);
   if (topbar) topbar.append(mobileBrand);
 
   const headingWrap = topbar?.firstElementChild;
-  const pageHeading = headingWrap?.querySelector('h1');
   if (headingWrap) headingWrap.classList.add('ff-page-heading');
-  const pageChip = document.createElement('span');
-  pageChip.className = 'ff-page-title-chip';
-  const pageChipIcon = document.createElement('span');
-  pageChipIcon.className = 'ff-page-title-icon';
-  pageChipIcon.setAttribute('aria-hidden', 'true');
-  pageChipIcon.textContent = activeItem?.icon || '✦';
-  const pageChipText = document.createElement('span');
-  pageChipText.className = 'ff-page-title-text';
-  pageChipText.textContent = pageHeading?.textContent?.trim() || document.title.split('|')[0].trim();
-  pageChip.append(pageChipIcon, pageChipText);
-  if (tools) tools.append(pageChip);
-  const refreshPageChip = () => {
-    if (pageHeading) pageChipText.textContent = pageHeading.textContent.trim();
-  };
-  document.addEventListener('ff:languagechange', refreshPageChip);
 
   const overlay = document.createElement('button');
   overlay.type = 'button';
@@ -1660,27 +1681,61 @@ function setupWorkspaceNavigation() {
   });
   drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
 
-  const bottom = document.createElement('nav');
-  bottom.className = 'ff-bottom-nav';
-  bottom.setAttribute('aria-label', t('التنقل الرئيسي', 'Main navigation'));
-  nav.querySelectorAll('a.nav-item').forEach(source => {
+  const cloneWorkspaceLink = source => {
     const link = source.cloneNode(true);
     link.removeAttribute('style');
+    link.removeAttribute('id');
     const label = link.querySelectorAll('span')[1];
-    if (label) link.setAttribute('aria-label', label.textContent.trim());
+    if (label) {
+      link.setAttribute('aria-label', label.textContent.trim());
+      link.title = label.textContent.trim();
+    }
     const navLabel = (label?.textContent || '').trim().toLowerCase();
     if (/الرئيسية|home/.test(navLabel)) {
       link.dataset.homeTab = 'true';
-      link.title = t('الصفحة الرئيسية — أنت متصل', 'Home — connected');
+      link.title = t('الصفحة الرئيسية', 'Home');
     }
-    bottom.append(link);
-  });
+    return link;
+  };
+
+  /* Desktop navigation is a dedicated horizontal glass bar, not a stretched phone dock. */
+  const desktopBar = document.createElement('nav');
+  desktopBar.className = 'ff-desktop-nav';
+  desktopBar.setAttribute('aria-label', t('التنقل الرئيسي', 'Main navigation'));
   const desktopBrand = document.createElement('a');
-  desktopBrand.className = 'ff-nav-brand';
+  desktopBrand.className = 'ff-desktop-brand';
   desktopBrand.href = items[0].href;
   desktopBrand.setAttribute('aria-label', 'Freelancer Finder home');
-  desktopBrand.innerHTML = '<span class="ff-nav-brand-mark" aria-hidden="true">F</span><span>Freelancer Finder</span>';
-  bottom.append(desktopBrand);
+  desktopBrand.innerHTML = '<span class="ff-desktop-brand-mark" aria-hidden="true">F</span><span class="ff-desktop-brand-copy"><strong>Freelancer Finder</strong><small>Find. Connect. Create.</small></span>';
+
+  const desktopLinks = document.createElement('div');
+  desktopLinks.className = 'ff-desktop-links';
+  nav.querySelectorAll('a.nav-item').forEach(source => desktopLinks.append(cloneWorkspaceLink(source)));
+
+  const desktopControls = document.createElement('div');
+  desktopControls.className = 'ff-desktop-controls';
+  const desktopCommunityAction = tools?.querySelector('[data-community-toggle-group-form]')?.cloneNode(true);
+  const desktopLanguage = tools?.querySelector('.lang-switch')?.cloneNode(true);
+  const desktopTheme = tools?.querySelector('[data-theme-toggle]')?.cloneNode(true);
+  if (desktopCommunityAction) desktopControls.append(desktopCommunityAction);
+  if (desktopLanguage) desktopControls.append(desktopLanguage);
+  if (desktopTheme) desktopControls.append(desktopTheme);
+  desktopBar.append(desktopBrand, desktopLinks, desktopControls);
+  document.body.append(desktopBar);
+
+  /* The mobile dock shows five primary destinations; secondary links stay in the menu. */
+  const mobileHrefs = {
+    freelancer: ['freelancer-profile.html','freelancer-portfolio.html','freelancer-opportunities.html','freelancer-messages.html','freelancer-account.html'],
+    client: ['client-dashboard.html','client-freelancers.html','client-projects.html','client-chats.html','job-request.html'],
+    admin: ['admin-dashboard.html','client-dashboard.html','job-request.html','freelancer-profile.html']
+  }[currentRole] || items.map(item => item.href);
+  const bottom = document.createElement('nav');
+  bottom.className = 'ff-bottom-nav';
+  bottom.setAttribute('aria-label', t('التنقل السريع', 'Quick navigation'));
+  nav.querySelectorAll('a.nav-item').forEach(source => {
+    if (!mobileHrefs.includes(source.getAttribute('href'))) return;
+    bottom.append(cloneWorkspaceLink(source));
+  });
   document.body.append(bottom);
   observeWorkspace3DIcons();
 }
