@@ -664,3 +664,19 @@ class ApiRegressionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_freelancer_home_premium_dashboard_markup_and_assets(self):
+        home = (ROOT / "freelancer-profile.html").read_text(encoding="utf-8")
+        script = (ROOT / "script.js").read_text(encoding="utf-8")
+        styles = (ROOT / "styles.css").read_text(encoding="utf-8")
+        for marker in ("ff-home-hero", "ffHomeUserName", "ffHomeVisiblePortfolio",
+                       "ffHomeVisibleOpportunities", "ffHomeVisibleConversations",
+                       "ffHomeVisibleProgressRing", "ffHomeVisiblePercent"):
+            self.assertIn(marker, home)
+        self.assertIn("ffHomeVisiblePortfolio", script)
+        self.assertIn("--ff-home-progress", script)
+        self.assertIn(".ff-home-overview", styles)
+        self.assertIn("@media(max-width:680px)", styles)
+        self.assertEqual(script, (ROOT / "dist" / "script.js").read_text(encoding="utf-8"))
+        self.assertEqual(styles, (ROOT / "dist" / "styles.css").read_text(encoding="utf-8"))
+        self.assertEqual(home, (ROOT / "dist" / "freelancer-profile.html").read_text(encoding="utf-8"))
