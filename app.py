@@ -1408,6 +1408,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         if user["role"] != "freelancer":
             fail(403, "هذه الصفحة مخصصة للفريلانسر.")
         body = await body_dict(request)
+        language = normalize_language(body.get("language") or request.headers.get("accept-language", "ar"))
         required = ("name", "title", "skills", "experience", "rate", "availability", "bio", "category", "tools", "workSamples", "workType", "languages", "responseTime")
         missing = [key for key in required if body.get(key) is None or not str(body[key]).strip()]
         if missing:
@@ -1434,11 +1435,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             name = str(body["name"]).strip()
             profile.update({
                 "name": name, "avatar": profile.get("avatar") or "".join(p[0] for p in name.split())[:2].upper(),
-                "titleAr": str(body["title"]).strip(), "titleEn": str(body["title"]).strip(),
-                "skills": field_list(body["skills"]), "experienceAr": str(body["experience"]).strip(),
-                "experienceEn": str(body["experience"]).strip(), "hourlyRate": rate,
-                "availability": str(body["availability"]).strip(), "bioAr": str(body["bio"]).strip(),
-                "bioEn": str(body["bio"]).strip(), "portfolio": portfolio,
+                "skills": field_list(body["skills"]), "hourlyRate": rate,
+                "availability": str(body["availability"]).strip(), "portfolio": portfolio,
                 "category": str(body["category"]).strip(),
                 "services": profile.get("services", []) if services is None else field_list(services),
                 "englishLevel": str(body.get("englishLevel") or "").strip(),
@@ -1446,9 +1444,15 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 "communicationPreference": str(body.get("communicationPreference") or profile.get("communicationPreference") or "").strip(),
                 "tools": field_list(body["tools"]), "education": str(body.get("education") or "").strip(),
                 "workSamples": str(body["workSamples"]).strip(), "workType": str(body["workType"]).strip(),
-                "languages": field_list(body["languages"]), "responseTimeAr": str(body["responseTime"]).strip(),
-                "responseTimeEn": str(body["responseTime"]).strip(), "profileComplete": True, "profileUpdatedAt": now_iso(),
+                "languages": field_list(body["languages"]), "profileComplete": True, "profileUpdatedAt": now_iso(),
             })
+            # Store the submitted language only in its own localized fields.
+            # Keep the other language intact instead of overwriting it with the same text.
+            suffix = "En" if language == "en" else "Ar"
+            profile["title" + suffix] = str(body["title"]).strip()
+            profile["experience" + suffix] = str(body["experience"]).strip()
+            profile["bio" + suffix] = str(body["bio"]).strip()
+            profile["responseTime" + suffix] = str(body["responseTime"]).strip()
             if isinstance(body.get("onboardingAnswers"), dict):
                 profile["onboardingAnswers"] = normalize_answer_map(body["onboardingAnswers"])
             db_user = next(u for u in state["users"] if u["id"] == user["id"])
