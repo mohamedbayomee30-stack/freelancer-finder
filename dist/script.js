@@ -1402,8 +1402,14 @@ document.addEventListener('submit',async event=>{
   finally{if(button.isConnected)button.disabled=false;}
 });
 
-async function renderLiveOffers(){
+async function renderLiveOffers({force = false} = {}){
   const host=$('clientOffers')||$('freelancerOffers'); if(!host)return;
+  // The 15-second background refresh must never replace an offer form while
+  // the freelancer is typing; doing so discards all three unsent fields.
+  const activeElement = document.activeElement;
+  const editingQuote = [...host.querySelectorAll('.freelancer-quote-form')]
+    .some(form => activeElement && form.contains(activeElement));
+  if (editingQuote && !force) return;
   try {
     const {offers=[]}=await api('/api/offers');
     if(!offers.length){host.innerHTML=`<div class="empty-state compact"><p>${t('لا توجد طلبات أو عروض حتى الآن.','There are no requests or offers yet.')}</p></div>`;return;}
@@ -1453,7 +1459,51 @@ document.addEventListener('click',async event=>{
   const statusButton=event.target.closest('.offer-status'); if(statusButton){try{await api(`/api/offers/${encodeURIComponent(statusButton.dataset.offerId)}`,{method:'PATCH',body:JSON.stringify({status:statusButton.dataset.status})});notify(t('تم تحديث حالة العرض.','Offer status updated.'),'success');await renderLiveOffers();await renderConversationContacts();}catch(error){notify(error.message);}return;}
 });
 document.addEventListener('submit',async event=>{const liveConversationForm=event.target.closest('#conversationForm');if(!liveConversationForm)return;event.preventDefault();if(!activeConversationUser)return;const input=liveConversationForm.querySelector('#conversationInput');const message=input.value.trim();if(!message)return;const button=liveConversationForm.querySelector('[type=submit]');button.disabled=true;try{await api('/api/messages',{method:'POST',body:JSON.stringify({toId:activeConversationUser.id,message})});input.value='';await openConversation(activeConversationUser.id,activeConversationUser.name);}catch(error){notify(error.message);}finally{button.disabled=false;}});
+async function loadFreelancerHomeSummary(){
+  const portfolioSummary=$('portfolioCountSummary');
+  if(!portfolioSummary||getUser()?.role!=='freelancer')return;
+  try{
+    const summary=await api('/api/freelancer/dashboard-summary');
+    const formatCount=value=>Number(value||0).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US');
+    const setMetric=(textId,badgeId,arabicLabel,englishLabel,value)=>{
+      const count=formatCount(value);
+      const label=$(textId),badge=$(badgeId);
+      if(label)label.textContent=currentLanguage==='ar'?arabicLabel+count:englishLabel+count;
+      if(badge)badge.textContent=count;
+    };
+    setMetric('portfolioCountSummary','portfolioCountBadge','عدد الأعمال المنشورة: ','Published items: ',summary.portfolioCount);
+    setMetric('opportunitiesCountSummary','opportunitiesCountBadge','الفرص المتاحة: ','Available opportunities: ',summary.opportunitiesCount);
+    setMetric('conversationsCountSummary','conversationsCountBadge','عدد المحادثات: ','Conversations: ',summary.conversationsCount);
+
+    const completion=Math.max(0,Math.min(100,Number(summary.profileCompletion)||0));
+    const completionText=$('profileCompletionSummary');
+    const completionBadge=$('profileCompletionBadge');
+    const progress=$('profileCompletionProgress');
+    const bar=$('profileCompletionBar');
+    const percentage=completion.toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US');
+    if(completionText)completionText.textContent=currentLanguage==='ar'
+      ? `اكتمال الملف المهني: ${percentage}%`
+      : `Profile completion: ${percentage}%`;
+    if(completionBadge)completionBadge.textContent=`${percentage}%`;
+    if(progress){
+      progress.setAttribute('aria-valuenow',String(completion));
+      progress.setAttribute('aria-label',t('اكتمال الملف المهني','Profile completion'));
+    }
+    if(bar)bar.style.width=`${completion}%`;
+  }catch(error){
+    console.warn('Could not load freelancer dashboard summary.',error);
+    const message=t('تعذر تحميل الإحصائيات حاليًا','Dashboard metrics are temporarily unavailable');
+    ['portfolioCountSummary','opportunitiesCountSummary','conversationsCountSummary','profileCompletionSummary'].forEach(id=>{
+      const node=$(id);if(node)node.textContent=message;
+    });
+  }
+}
+document.addEventListener('ff:languagechange',()=>{
+  if($('portfolioCountSummary'))loadFreelancerHomeSummary();
+});
+
 if(getToken()){
+  if(pageName==='freelancer-profile.html')loadFreelancerHomeSummary();
   renderLiveOffers();
   renderConversationContacts();
   if($('publicProjectsList'))loadPublicProjects();
@@ -1491,7 +1541,7 @@ document.addEventListener('submit', async event => {
   event.preventDefault(); const button = quoteForm.querySelector('[type="submit"]'); button.disabled = true;
   try {
     await api(`/api/offers/${encodeURIComponent(quoteForm.dataset.offerId)}/submit-offer`, { method: 'POST', body: JSON.stringify({ amount: Number(quoteForm.elements.amount.value), deliveryDays: Number(quoteForm.elements.deliveryDays.value), message: quoteForm.elements.message.value.trim() }) });
-    notify(t('تم إرسال عرضك للعميل بنجاح.','Your offer was sent to the client.'),'success'); await renderLiveOffers();
+    notify(t('تم إرسال عرضك للعميل بنجاح.','Your offer was sent to the client.'),'success'); await renderLiveOffers({force:true});
   } catch (error) { notify(error.message); } finally { button.disabled = false; }
 });
 
