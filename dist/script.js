@@ -1509,6 +1509,17 @@ async function loadFreelancerHomeSummary(){
     setMetric('ffHomePortfolioCount',summary.portfolioCount);
     setMetric('ffHomeOpportunityCount',summary.opportunitiesCount);
     setMetric('ffHomeConversationCount',summary.conversationsCount);
+    setMetric('ffHomeVisiblePortfolio',summary.portfolioCount);
+    setMetric('ffHomeVisibleOpportunities',summary.opportunitiesCount);
+    setMetric('ffHomeVisibleConversations',summary.conversationsCount);
+    const homeUser=getUser()||{}, homeName=$('ffHomeUserName'), avatar=$('ffHomeAvatar');
+    if(homeName)homeName.textContent=homeUser.name||t('صانع الإنجاز','Achiever');
+    if(avatar){
+      const avatarValue=typeof homeUser.avatar==='string'?homeUser.avatar:'';
+      if(/^data:image\/(?:jpeg|png|webp);base64,/.test(avatarValue)){
+        const image=document.createElement('img');image.src=avatarValue;image.alt='';avatar.replaceChildren(image);
+      }else avatar.textContent=avatarValue||String(homeUser.name||'FF').trim().split(/\s+/).map(part=>part[0]||'').join('').slice(0,2).toUpperCase()||'FF';
+    }
 
     const completion=Math.max(0,Math.min(100,Number(summary.profileCompletion)||0));
     const answered=Math.max(0,Math.min(60,Number(summary.profileQuestionsAnswered)||0));
@@ -1530,6 +1541,10 @@ async function loadFreelancerHomeSummary(){
       progress.setAttribute('aria-label',t('نسبة إجابات الملف المهني','Profile answers completion'));
     }
     if(bar)bar.style.width=`${completion}%`;
+    const vp=$('ffHomeVisiblePercent'), va=$('ffHomeVisibleAnswered'), vr=$('ffHomeVisibleProgressRing');
+    if(vp)vp.textContent=percent+'%';
+    if(va)va.textContent=answeredText+' / '+totalText;
+    if(vr){vr.style.setProperty('--ff-home-progress',completion+'%');vr.setAttribute('aria-label',t('اكتمال الملف '+completion+'%','Profile completion '+completion+'%'));}
     toggle.setAttribute('aria-label',t('ملخص إحصائيات حسابي','My account statistics'));
     toggle.setAttribute('title',t('ملخص إحصائيات حسابي','My account statistics'));
     $('ffFreelancerStatsPanel')?.setAttribute('aria-label',t('ملخص حسابك','Your account summary'));
