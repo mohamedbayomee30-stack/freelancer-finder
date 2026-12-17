@@ -3605,3 +3605,13 @@ body.ff-workspace-mode .community-group-icon::after{
   left:0!important;top:-2px!important;right:auto!important;bottom:auto!important;
   inset:auto!important;
 }
+
+/* Explicit inset reset comes before edge coordinates so the travelling spot stays anchored. */
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child::after,
+body.ff-workspace-mode .ff-added-shortcut-icon::after,
+body.ff-workspace-mode .stat-icon::after,
+body.ff-workspace-mode .ff-page-title-icon::after,
+body.ff-workspace-mode .community-tool-button::after,
+body.ff-workspace-mode .community-group-icon::after{
+  inset:auto!important;left:0!important;top:-2px!important;right:auto!important;bottom:auto!important;
+}
