@@ -406,39 +406,41 @@ ENGLISH_API_ERRORS_AR = {
 }
 
 
-def freelancer_profile_completion(profile: dict[str, Any] | None) -> int:
-    """Calculate a consistent 0-100 completion score for the freelancer dashboard."""
+PROFILE_QUESTION_TOTAL = 60
+
+
+def profile_questions_answered(profile: dict[str, Any] | None) -> int:
+    """Count saved answers across the 30 onboarding and 30 private profile questions."""
     if not isinstance(profile, dict):
         return 0
 
-    def filled(*values: Any) -> bool:
-        for value in values:
-            if isinstance(value, list):
-                if any(str(item).strip() for item in value):
-                    return True
-            elif value is not None and str(value).strip():
-                return True
-        return False
+    def has_answer(value: Any) -> bool:
+        if isinstance(value, list):
+            return any(str(item).strip() for item in value)
+        return value is not None and bool(str(value).strip())
 
-    avatar = str(profile.get("avatar") or "").strip()
-    has_photo = avatar.startswith("data:image/") or bool(re.match(r"^https?://", avatar, re.I))
-    sections = (
-        (filled(profile.get("name")), 5),
-        (has_photo, 5),
-        (filled(profile.get("titleAr"), profile.get("titleEn"), profile.get("title")), 10),
-        (filled(profile.get("category")), 10),
-        (filled(profile.get("bioAr"), profile.get("bioEn"), profile.get("bio")), 10),
-        (filled(profile.get("skills")), 10),
-        (filled(profile.get("experienceAr"), profile.get("experienceEn"), profile.get("experience")), 10),
-        (filled(profile.get("tools")), 5),
-        (filled(profile.get("workSamples"), profile.get("portfolio")), 10),
-        (profile.get("hourlyRate", profile.get("rate")) is not None, 5),
-        (filled(profile.get("availabilityAr"), profile.get("availabilityEn"), profile.get("availability")), 5),
-        (filled(profile.get("workTypeAr"), profile.get("workTypeEn"), profile.get("workType")), 5),
-        (filled(profile.get("languages")), 5),
-        (filled(profile.get("responseTimeAr"), profile.get("responseTimeEn"), profile.get("responseTime")), 5),
+    onboarding = profile.get("onboardingAnswers")
+    private = profile.get("privateProfileAnswers")
+    onboarding = onboarding if isinstance(onboarding, dict) else {}
+    private = private if isinstance(private, dict) else {}
+
+    onboarding_count = sum(
+        1 for index in range(1, 31)
+        if has_answer(onboarding.get(f"onboarding_{index:02d}"))
     )
-    return sum(weight for complete, weight in sections if complete)
+    private_count = sum(
+        1 for index in range(1, 31)
+        if has_answer(private.get(f"q{index:02d}"))
+    )
+    return min(PROFILE_QUESTION_TOTAL, onboarding_count + private_count)
+
+
+def freelancer_profile_completion(profile: dict[str, Any] | None) -> int:
+    """Completion percentage is based on all 60 profile questions, not basic profile fields."""
+    answered = profile_questions_answered(profile)
+    return round(answered / PROFILE_QUESTION_TOTAL * 100)
+
+
 
 
 def create_app(data_dir: Path | None = None) -> FastAPI:
@@ -1474,6 +1476,8 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
             "portfolioCount": portfolio_count,
             "opportunitiesCount": public_opportunities + direct_requests,
             "conversationsCount": len(conversation_participants),
+            "profileQuestionsAnswered": profile_questions_answered(profile),
+            "profileQuestionsTotal": PROFILE_QUESTION_TOTAL,
             "profileCompletion": freelancer_profile_completion(profile),
         }
 
