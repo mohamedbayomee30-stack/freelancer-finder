@@ -1512,6 +1512,7 @@ async function loadFreelancerHomeSummary(){
     setMetric('ffHomeVisiblePortfolio',summary.portfolioCount);
     setMetric('ffHomeVisibleOpportunities',summary.opportunitiesCount);
     setMetric('ffHomeVisibleConversations',summary.conversationsCount);
+    renderFreelancerWorkspaceExtras(summary);
     const homeUser=getUser()||{}, homeName=$('ffHomeUserName'), avatar=$('ffHomeAvatar');
     if(homeName)homeName.textContent=homeUser.name||t('صانع الإنجاز','Achiever');
     if(avatar){
@@ -1556,6 +1557,25 @@ async function loadFreelancerHomeSummary(){
       const node=$(id);if(node)node.textContent=message;
     });
   }
+}
+function renderFreelancerWorkspaceExtras(summary){
+  const formatCount=value=>Number(value||0).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US');
+  const portfolioHost=$('ffHomePortfolioPreview'), opportunitiesHost=$('ffHomeLatestOpportunities');
+  const activityHost=$('ffHomeRecentActivity'), achievementsHost=$('ffHomeAchievements');
+  const portfolio=Array.isArray(summary.portfolioPreview)?summary.portfolioPreview:[];
+  if(portfolioHost)portfolioHost.innerHTML=portfolio.length?portfolio.map(item=>`<a class="ff-home-mini-project" href="freelancer-portfolio.html"><span class="ff-home-mini-project-icon">▧</span><span><strong>${escapeHtml(item.title||t('مشروع من أعمالي','Portfolio project'))}</strong><small>${escapeHtml(item.category||t('مشروع منشور','Published project'))}</small></span><span class="ff-home-mini-arrow">↗</span></a>`).join(''):`<div class="ff-home-empty-state"><span>🗂️</span><p>${t('معرض أعمالك لسه فاضي. أضف أول مشروع حقيقي ليظهر هنا.','Your portfolio is empty. Add your first real project to feature it here.')}</p><a href="freelancer-portfolio.html">${t('أضف مشروعًا','Add a project')}</a></div>`;
+  const opportunities=Array.isArray(summary.latestOpportunities)?summary.latestOpportunities:[];
+  if(opportunitiesHost)opportunitiesHost.innerHTML=opportunities.length?opportunities.map(item=>`<a class="ff-home-opportunity" href="freelancer-opportunities.html"><span class="ff-home-opportunity-mark">✦</span><span class="ff-home-opportunity-copy"><strong>${escapeHtml(item.title||t('فرصة عمل جديدة','New opportunity'))}</strong><small>${escapeHtml(item.category||t('مجال غير محدد','Unspecified category'))} · ${t('ميزانية','Budget')} $ ${formatCount(item.budget||0)}</small></span><span class="ff-home-mini-arrow">↗</span></a>`).join(''):`<div class="ff-home-empty-state"><span>💼</span><p>${t('لا توجد فرص عامة مفتوحة حاليًا. ارجع لاحقًا لمتابعة الجديد.','There are no open public opportunities right now. Check back for new listings.')}</p><a href="freelancer-opportunities.html">${t('تصفح الفرص','Browse opportunities')}</a></div>`;
+  const activity=Array.isArray(summary.recentActivity)?summary.recentActivity:[];
+  if(activityHost)activityHost.innerHTML=activity.length?activity.map(item=>{const message=item.type==='message';const offer=item.type==='offer';const icon=message?'💬':offer?'📨':'🗂️';const label=message?t('نشاط محادثة','Conversation activity'):offer?t('طلب عميل','Client request'):t('إضافة إلى معرض الأعمال','Portfolio update');const detail=item.title||(message?t('تم تحديث محادثة','A conversation was updated'):offer?t('طلب جديد','New request'):t('مشروع جديد','New project'));const date=item.createdAt?new Date(item.createdAt):null;const dateText=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(currentLanguage==='ar'?'ar-EG':'en-US',{day:'numeric',month:'short'}):'';return `<div class="ff-home-activity-item"><span class="ff-home-activity-icon">${icon}</span><span class="ff-home-activity-copy"><small>${label}</small><strong>${escapeHtml(detail)}</strong></span><time>${escapeHtml(dateText)}</time></div>`;}).join(''):`<div class="ff-home-empty-state"><span>✨</span><p>${t('لسه مفيش نشاط حديث. تحديثاتك هتظهر هنا مع استخدام المنصة.','No recent activity yet. Your updates will appear here as you use the platform.')}</p></div>`;
+  const completed=Math.max(0,Number(summary.completedProjects)||0),portfolioCount=Math.max(0,Number(summary.portfolioCount)||0),completion=Math.max(0,Number(summary.profileCompletion)||0);
+  const achievements=[{icon:'🧭',title:t('ملف مكتمل','Complete profile'),unlocked:completion>=100,detail:t('أكمل إجابات الملف الستين','Complete all 60 profile questions')},{icon:'🗂️',title:t('أول عمل منشور','First portfolio item'),unlocked:portfolioCount>=1,detail:t('أضف أول مشروع لمعرض أعمالك','Publish your first portfolio project')},{icon:'🏆',title:t('صاحب إنجازات','Project achiever'),unlocked:completed>=5,detail:t('أكمل 5 مشاريع على المنصة','Complete 5 platform projects')}];
+  if(achievementsHost)achievementsHost.innerHTML=achievements.map(item=>`<article class="ff-home-achievement ${item.unlocked?'is-unlocked':'is-locked'}"><span>${item.icon}</span><div><strong>${item.title}</strong><small>${item.unlocked?t('تم فتح الإنجاز','Achievement unlocked'):item.detail}</small></div><b>${item.unlocked?'✓':'○'}</b></article>`).join('');
+  const rating=Number(summary.rating)||0,reviews=Math.max(0,Number(summary.reviewCount)||0);
+  if($('ffHomeRatingValue'))$('ffHomeRatingValue').textContent=reviews?rating.toFixed(1)+'/5':t('غير مُقيّم','Not rated');
+  if($('ffHomeReviewCount'))$('ffHomeReviewCount').textContent=formatCount(reviews);
+  if($('ffHomeCompletedProjects'))$('ffHomeCompletedProjects').textContent=formatCount(completed);
+  if($('ffHomeRatingBar'))$('ffHomeRatingBar').style.width=reviews?`${Math.max(0,Math.min(100,rating/5*100))}%`:'0%';
 }
 document.addEventListener('ff:languagechange',()=>{
   if($('ffFreelancerStatsToggle'))loadFreelancerHomeSummary();
