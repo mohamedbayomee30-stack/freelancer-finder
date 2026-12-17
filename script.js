@@ -1464,47 +1464,86 @@ document.addEventListener('click',async event=>{
   const statusButton=event.target.closest('.offer-status'); if(statusButton){try{await api(`/api/offers/${encodeURIComponent(statusButton.dataset.offerId)}`,{method:'PATCH',body:JSON.stringify({status:statusButton.dataset.status})});notify(t('تم تحديث حالة العرض.','Offer status updated.'),'success');await renderLiveOffers();await renderConversationContacts();}catch(error){notify(error.message);}return;}
 });
 document.addEventListener('submit',async event=>{const liveConversationForm=event.target.closest('#conversationForm');if(!liveConversationForm)return;event.preventDefault();if(!activeConversationUser)return;const input=liveConversationForm.querySelector('#conversationInput');const message=input.value.trim();if(!message)return;const button=liveConversationForm.querySelector('[type=submit]');button.disabled=true;try{await api('/api/messages',{method:'POST',body:JSON.stringify({toId:activeConversationUser.id,message})});input.value='';await openConversation(activeConversationUser.id,activeConversationUser.name);}catch(error){notify(error.message);}finally{button.disabled=false;}});
+function setupFreelancerStatsPanel(){
+  const toggle=$('ffFreelancerStatsToggle');
+  const panel=$('ffFreelancerStatsPanel');
+  if(!toggle||!panel||toggle.dataset.bound==='true')return;
+  toggle.dataset.bound='true';
+  const closeButton=$('ffFreelancerStatsClose');
+  const close=()=>{
+    panel.hidden=true;
+    toggle.setAttribute('aria-expanded','false');
+  };
+  toggle.addEventListener('click',()=>{
+    const open=panel.hidden;
+    panel.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    if(open)closeButton?.focus();
+  });
+  closeButton?.addEventListener('click',()=>{
+    close();
+    toggle.focus();
+  });
+  document.addEventListener('click',event=>{
+    if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))close();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!panel.hidden){
+      close();
+      toggle.focus();
+    }
+  });
+}
+setupFreelancerStatsPanel();
+
 async function loadFreelancerHomeSummary(){
-  const portfolioSummary=$('portfolioCountSummary');
-  if(!portfolioSummary||getUser()?.role!=='freelancer')return;
+  const toggle=$('ffFreelancerStatsToggle');
+  if(!toggle||getUser()?.role!=='freelancer')return;
   try{
     const summary=await api('/api/freelancer/dashboard-summary');
     const formatCount=value=>Number(value||0).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US');
-    const setMetric=(textId,badgeId,arabicLabel,englishLabel,value)=>{
-      const count=formatCount(value);
-      const label=$(textId),badge=$(badgeId);
-      if(label)label.textContent=currentLanguage==='ar'?arabicLabel+count:englishLabel+count;
-      if(badge)badge.textContent=count;
+    const setMetric=(id,value)=>{
+      const node=$(id);
+      if(node)node.textContent=formatCount(value);
     };
-    setMetric('portfolioCountSummary','portfolioCountBadge','عدد الأعمال المنشورة: ','Published items: ',summary.portfolioCount);
-    setMetric('opportunitiesCountSummary','opportunitiesCountBadge','الفرص المتاحة: ','Available opportunities: ',summary.opportunitiesCount);
-    setMetric('conversationsCountSummary','conversationsCountBadge','عدد المحادثات: ','Conversations: ',summary.conversationsCount);
+    setMetric('ffHomePortfolioCount',summary.portfolioCount);
+    setMetric('ffHomeOpportunityCount',summary.opportunitiesCount);
+    setMetric('ffHomeConversationCount',summary.conversationsCount);
 
     const completion=Math.max(0,Math.min(100,Number(summary.profileCompletion)||0));
-    const completionText=$('profileCompletionSummary');
-    const completionBadge=$('profileCompletionBadge');
-    const progress=$('profileCompletionProgress');
-    const bar=$('profileCompletionBar');
-    const percentage=completion.toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US');
-    if(completionText)completionText.textContent=currentLanguage==='ar'
-      ? `اكتمال الملف المهني: ${percentage}%`
-      : `Profile completion: ${percentage}%`;
-    if(completionBadge)completionBadge.textContent=`${percentage}%`;
+    const answered=Math.max(0,Math.min(60,Number(summary.profileQuestionsAnswered)||0));
+    const total=60;
+    const percent=completion.toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US');
+    const answeredText=formatCount(answered);
+    const totalText=formatCount(total);
+    const percentNode=$('ffHomeProfilePercent');
+    const answeredNode=$('ffHomeProfileAnswered');
+    const progress=$('ffHomeProfileProgress');
+    const bar=$('ffHomeProfileBar');
+    if(percentNode)percentNode.textContent=percent+'%';
+    if(answeredNode)answeredNode.textContent=currentLanguage==='ar'
+      ? `الإجابات المحفوظة: ${answeredText} من ${totalText} سؤالًا`
+      : `Saved answers: ${answeredText} of ${totalText} questions`;
     if(progress){
       progress.setAttribute('aria-valuenow',String(completion));
-      progress.setAttribute('aria-label',t('اكتمال الملف المهني','Profile completion'));
+      progress.setAttribute('aria-valuetext',`${answered} of ${total} questions answered`);
+      progress.setAttribute('aria-label',t('نسبة إجابات الملف المهني','Profile answers completion'));
     }
     if(bar)bar.style.width=`${completion}%`;
+    toggle.setAttribute('aria-label',t('ملخص إحصائيات حسابي','My account statistics'));
+    toggle.setAttribute('title',t('ملخص إحصائيات حسابي','My account statistics'));
+    $('ffFreelancerStatsPanel')?.setAttribute('aria-label',t('ملخص حسابك','Your account summary'));
+    $('ffFreelancerStatsClose')?.setAttribute('aria-label',t('إغلاق','Close'));
   }catch(error){
     console.warn('Could not load freelancer dashboard summary.',error);
     const message=t('تعذر تحميل الإحصائيات حاليًا','Dashboard metrics are temporarily unavailable');
-    ['portfolioCountSummary','opportunitiesCountSummary','conversationsCountSummary','profileCompletionSummary'].forEach(id=>{
+    ['ffHomePortfolioCount','ffHomeOpportunityCount','ffHomeConversationCount','ffHomeProfilePercent','ffHomeProfileAnswered'].forEach(id=>{
       const node=$(id);if(node)node.textContent=message;
     });
   }
 }
 document.addEventListener('ff:languagechange',()=>{
-  if($('portfolioCountSummary'))loadFreelancerHomeSummary();
+  if($('ffFreelancerStatsToggle'))loadFreelancerHomeSummary();
 });
 
 if(getToken()){
