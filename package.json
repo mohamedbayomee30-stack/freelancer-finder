@@ -8,8 +8,9 @@
     "start": "python -m uvicorn app:app --host 0.0.0.0 --port 4173",
     "test": "python -m unittest discover -s tests -v",
     "build": "vite build",
-    "verify": "npm run build && npm test",
-    "demo:seed": "python seed_demo.py --yes"
+    "verify": "npm run verify:assets && npm run build && npm test",
+    "demo:seed": "python seed_demo.py --yes",
+    "verify:assets": "python verify_assets.py"
   },
   "devDependencies": {
     "vite": "^8.3.5"

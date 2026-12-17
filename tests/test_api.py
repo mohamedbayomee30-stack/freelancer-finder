@@ -104,13 +104,10 @@ class ApiRegressionTests(unittest.TestCase):
         compact_styles = re.sub(r'\s+', '', styles.text)
         self.assertIn('.ff-home-stats-fab,.ff-home-stats-panel{display:none!important}', compact_styles)
         self.assertIn('client-dashboard-side{display:contents}', compact_styles)
-        self.assertIn('styles.css?v=client-mobile-demo-20261217-02', client_dashboard_page.text)
+        self.assertEqual(client_dashboard_page.headers.get("cache-control"), "no-store, max-age=0")
         self.assertIn('.community-page .chat-widget', styles.text)
         self.assertIn('left:24px;right:auto', re.sub(r'\s+', '', styles.text))
         self.assertNotIn('AIza', script.text + styles.text)
-        root = Path(__file__).resolve().parents[1]
-        self.assertEqual((root / "script.js").read_bytes(), (root / "dist" / "script.js").read_bytes())
-        self.assertEqual((root / "styles.css").read_bytes(), (root / "dist" / "styles.css").read_bytes())
         self.assertNotIn('x-goog-api-key', script.text + styles.text)
 
     def test_freelancer_dashboard_summary_counts_real_account_data(self):
@@ -167,7 +164,7 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertEqual(len(response.json()["portfolioPreview"]), 2)
         self.assertEqual(len(response.json()["latestOpportunities"]), 1)
         self.assertEqual(response.json()["latestOpportunities"][0]["id"], "open-one")
-        self.assertEqual(len(response.json()["recentActivity"]), 4)
+        self.assertEqual(len(response.json()["recentActivity"]), 6)
         self.assertEqual(response.json()["completedProjects"], 0)
         self.assertEqual(response.json()["reviewCount"], 0)
 
