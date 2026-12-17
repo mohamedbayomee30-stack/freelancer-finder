@@ -91,6 +91,65 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertNotIn('AIza', script.text + styles.text)
         self.assertNotIn('x-goog-api-key', script.text + styles.text)
 
+    def test_freelancer_profile_and_api_errors_follow_selected_language(self):
+        freelancer = self.register("freelancer", "locale-profile@example.com")
+        self.complete_profile(freelancer["token"])
+
+        def set_bilingual_profile(state):
+            profile = next(item for item in state["freelancers"] if item["userId"] == freelancer["user"]["id"])
+            profile.update({
+                "titleAr": "مصمم واجهات",
+                "titleEn": "Interface designer",
+                "experienceAr": "من 3 إلى 5 سنوات",
+                "experienceEn": "3–5 years",
+                "bioAr": "أصمم واجهات سهلة الاستخدام.",
+                "bioEn": "I design easy-to-use interfaces.",
+                "responseTimeAr": "خلال عدة ساعات",
+                "responseTimeEn": "Within a few hours",
+                "availabilityAr": "متاح حاليًا",
+                "availabilityEn": "Available now",
+                "workTypeAr": "مشاريع قصيرة",
+                "workTypeEn": "Short-term projects",
+                "communicationPreferenceAr": "رسائل المنصة",
+                "communicationPreferenceEn": "Platform messages",
+                "servicesAr": ["تصميم ونماذج أولية"],
+                "servicesEn": ["Design and prototyping"],
+            })
+        self.client.app.state.database.mutate(set_bilingual_profile)
+
+        arabic_list = self.client.get("/api/freelancers?language=ar").json()["freelancers"][0]
+        english_list = self.client.get("/api/freelancers?language=en").json()["freelancers"][0]
+        self.assertEqual(arabic_list["title"], "مصمم واجهات")
+        self.assertEqual(english_list["title"], "Interface designer")
+        self.assertEqual(arabic_list["experience"], "من 3 إلى 5 سنوات")
+        self.assertEqual(english_list["experience"], "3–5 years")
+        self.assertEqual(arabic_list["services"], ["تصميم ونماذج أولية"])
+        self.assertEqual(english_list["services"], ["Design and prototyping"])
+
+        profile_en = self.client.get(
+            "/api/freelancer/profile",
+            headers={**self.auth(freelancer["token"]), "Accept-Language": "en"},
+        ).json()["profile"]
+        self.assertEqual(profile_en["availability"], "Available now")
+        self.assertEqual(profile_en["workType"], "Short-term projects")
+        self.assertEqual(profile_en["communicationPreference"], "Platform messages")
+
+        missing_profile_en = self.client.post(
+            "/api/freelancer/profile",
+            headers={**self.auth(freelancer["token"]), "Accept-Language": "en"},
+            json={},
+        )
+        self.assertEqual(missing_profile_en.status_code, 400)
+        self.assertEqual(missing_profile_en.json()["error"], "Complete all required fields before saving.")
+
+        missing_profile_ar = self.client.post(
+            "/api/freelancer/profile",
+            headers={**self.auth(freelancer["token"]), "Accept-Language": "ar"},
+            json={},
+        )
+        self.assertEqual(missing_profile_ar.status_code, 400)
+        self.assertEqual(missing_profile_ar.json()["error"], "من فضلك أكمل كل الحقول المطلوبة قبل الحفظ.")
+
     def test_community_feed_response_is_bounded(self):
         client = self.register("client", "community-load@example.com")
         created_posts = []
