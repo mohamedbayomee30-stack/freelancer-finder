@@ -1450,6 +1450,7 @@ const ffIconArtwork = {
   "📦": '<svg class="ff-art ff-art--package" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-package-body" d="m8 21 24-12 24 12v29L32 61 8 50z"/><path class="ff-art-package-top" d="m8 21 24 13 24-13M32 34v27"/><path class="ff-art-package-flap ff-art-package-flap--one" d="m20 15 24 13"/><path class="ff-art-package-flap ff-art-package-flap--two" d="m44 15-24 13"/><path class="ff-art-glint" d="m13 24 12 7"/></svg>',
   "🛡": '<svg class="ff-art ff-art--shield" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-shield-body" d="M32 7 52 15v15q0 18-20 28Q12 48 12 30V15z"/><path class="ff-art-shield-check" d="m22 32 7 7 14-16"/></svg>'
 };
+ffIconArtwork['🗂'] = ffIconArtwork['📁'];
 
 function enhanceWorkspace3DIcons(rootNode = document) {
   const selector = [

@@ -4144,3 +4144,21 @@ body.ff-workspace-mode textarea {
   );
   opacity: .9;
 }
+
+
+/* Keep Arabic copy right-aligned while card geometry remains left-to-right. */
+body.ff-workspace-mode .ff-added-welcome { direction: ltr; }
+html[dir="rtl"] body.ff-workspace-mode .ff-added-welcome-copy,
+html[dir="rtl"] body.ff-workspace-mode .ff-added-actions { direction: rtl; text-align: right; }
+html[dir="ltr"] body.ff-workspace-mode .ff-added-welcome-copy,
+html[dir="ltr"] body.ff-workspace-mode .ff-added-actions { direction: ltr; text-align: left; }
+html[dir="rtl"] body.ff-workspace-mode .ff-added-shortcut > span:nth-child(2) {
+  direction: rtl;
+  text-align: right;
+}
+html[dir="ltr"] body.ff-workspace-mode .ff-added-shortcut > span:nth-child(2) {
+  direction: ltr;
+  text-align: left;
+}
+html[dir="rtl"] body.ff-workspace-mode .ff-added-arrow { transform: scaleX(-1); }
+html[dir="ltr"] body.ff-workspace-mode .ff-added-arrow { transform: none; }
