@@ -1453,7 +1453,7 @@ const ffIconArtwork = {
 
 function enhanceWorkspace3DIcons(rootNode = document) {
   const selector = [
-    '.ff-added-shortcut-icon', '.stat-icon', '.ff-page-title-icon', '.icon-btn',
+    '.ff-added-shortcut-icon', '.stat-icon', '.ff-page-title-icon',
     '.side-nav .nav-item > span:first-child', '.ff-bottom-nav .nav-item > span:first-child',
     '.community-tool-button', '.community-compose-avatar', '.community-group-icon',
     '.community-rail-btn > span:first-child',
@@ -1477,12 +1477,38 @@ function enhanceWorkspace3DIcons(rootNode = document) {
     icon.dataset.ff3dIconReady = 'true';
   });
 }
+/* Add one edge-only light sweep to large glass surfaces, never to icon glyphs. */
+function enhanceWorkspaceGlassSurfaces(rootNode = document) {
+  const selector = [
+    '.ff-added-welcome', '.ff-added-shortcut', '.panel', '.stat-card',
+    '.live-item', '.freelancer-item', '.community-post', '.community-rail-btn',
+    '.conversation-box', '.chat-panel', '.ff-bottom-nav', '.ff-glass-drawer',
+    '.ff-wizard', '.ff-private-profile-panel', '.profile-card', '.freelancer-filters'
+  ].join(',');
+  const surfaces = [];
+  if (rootNode?.nodeType === 1 && rootNode.matches?.(selector)) surfaces.push(rootNode);
+  rootNode?.querySelectorAll?.(selector).forEach(node => surfaces.push(node));
+  surfaces.forEach(surface => {
+    if (surface.dataset.ffGlassEdgeReady === 'true') return;
+    const edge = document.createElement('span');
+    edge.className = 'ff-glass-edge';
+    edge.setAttribute('aria-hidden', 'true');
+    surface.appendChild(edge);
+    surface.classList.add('ff-glass-surface');
+    surface.dataset.ffGlassEdgeReady = 'true';
+  });
+}
+
 function observeWorkspace3DIcons() {
   if (!document.body || window.__ffWorkspaceIconObserver) return;
-  enhanceWorkspace3DIcons(document);
+  const enhance = node => {
+    enhanceWorkspace3DIcons(node);
+    enhanceWorkspaceGlassSurfaces(node);
+  };
+  enhance(document);
   const observer = new MutationObserver(records => {
     records.forEach(record => record.addedNodes.forEach(node => {
-      if (node.nodeType === 1) enhanceWorkspace3DIcons(node);
+      if (node.nodeType === 1) enhance(node);
     }));
   });
   observer.observe(document.body, { childList: true, subtree: true });
