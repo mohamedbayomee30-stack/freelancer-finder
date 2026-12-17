@@ -103,6 +103,15 @@ class ApiRegressionTests(unittest.TestCase):
         client_id = client["user"]["id"]
 
         def seed_dashboard_data(state):
+            profile = next(item for item in state["freelancers"] if item["userId"] == freelancer_id)
+            profile["onboardingAnswers"] = {
+                f"onboarding_{index:02d}": f"onboarding answer {index}" if index <= 15 else ""
+                for index in range(1, 31)
+            }
+            profile["privateProfileAnswers"] = {
+                f"q{index:02d}": f"private answer {index}" if index <= 15 else ""
+                for index in range(1, 31)
+            }
             state["freelancerPortfolioProjects"].extend([
                 {"id": "port-one", "freelancerUserId": freelancer_id},
                 {"id": "port-two", "freelancerUserId": freelancer_id},
@@ -130,8 +139,28 @@ class ApiRegressionTests(unittest.TestCase):
             "portfolioCount": 2,
             "opportunitiesCount": 2,
             "conversationsCount": 1,
-            "profileCompletion": 95,
+            "profileQuestionsAnswered": 30,
+            "profileQuestionsTotal": 60,
+            "profileCompletion": 50,
         })
+
+        def complete_all_sixty_questions(state):
+            profile = next(item for item in state["freelancers"] if item["userId"] == freelancer_id)
+            profile["onboardingAnswers"] = {
+                f"onboarding_{index:02d}": f"onboarding answer {index}"
+                for index in range(1, 31)
+            }
+            profile["privateProfileAnswers"] = {
+                f"q{index:02d}": f"private answer {index}"
+                for index in range(1, 31)
+            }
+        self.client.app.state.database.mutate(complete_all_sixty_questions)
+        complete_response = self.client.get(
+            "/api/freelancer/dashboard-summary",
+            headers=self.auth(freelancer["token"]),
+        )
+        self.assertEqual(complete_response.json()["profileQuestionsAnswered"], 60)
+        self.assertEqual(complete_response.json()["profileCompletion"], 100)
 
         self.assertEqual(
             self.client.get("/api/freelancer/dashboard-summary").status_code,
