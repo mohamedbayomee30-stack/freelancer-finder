@@ -1,36 +1,43 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title data-ar="الرئيسية | Freelancer Finder" data-en="Home | Freelancer Finder">الرئيسية | Freelancer Finder</title><link rel="stylesheet" href="styles.css?v=freelancer-smart-workspace-20261217-01"></head><body>
-<div class="dashboard">
-<main class="main-content"><header class="topbar"><div><p class="small-label" data-ar="مساحة العميل" data-en="Client area">مساحة العميل</p><h1 data-ar="الرئيسية" data-en="Home">الرئيسية</h1></div><div class="page-tools"><div class="lang-switch"><button type="button" class="lang-btn active" data-set-lang="ar">AR</button><button type="button" class="lang-btn" data-set-lang="en">EN</button></div><button type="button" class="icon-btn" data-theme-toggle aria-label="تبديل الوضع">🌙</button></div></header>
-<section class="ff-added-welcome panel"><div class="ff-added-welcome-copy"><p class="small-label" data-ar="مساحة العميل" data-en="Client workspace">مساحة العميل</p><h2 data-ar="ابدأ مشروعك من هنا" data-en="Start your project here">ابدأ مشروعك من هنا</h2><p class="muted" data-ar="اختار القسم اللي محتاجه. كل خدمة في صفحة مستقلة عشان تلاقي اللي بتدور عليه بسرعة." data-en="Choose the section you need. Each feature has its own page to keep everything organized.">اختار القسم اللي محتاجه. كل خدمة في صفحة مستقلة عشان تلاقي اللي بتدور عليه بسرعة.</p></div><div class="ff-added-actions"><a class="primary-btn" href="job-request.html" data-ar="+ تقديم طلب مشروع" data-en="+ Create project request">+ تقديم طلب مشروع</a></div></section>
-<section class="ff-added-shortcuts client-home-shortcuts" aria-label="الخدمات الرئيسية" data-aria-ar="الخدمات الرئيسية" data-aria-en="Main services">
-<a class="ff-added-shortcut" href="job-request.html"><span class="ff-added-shortcut-icon">📦</span><span><strong data-ar="تقديم طلب جديد" data-en="Create a request">تقديم طلب جديد</strong><small data-ar="اكتب المطلوب والميزانية والموعد" data-en="Describe scope, budget, and deadline">اكتب المطلوب والميزانية والموعد</small></span><span class="ff-added-arrow">←</span></a>
-<a class="ff-added-shortcut" href="client-freelancers.html"><span class="ff-added-shortcut-icon">👥</span><span><strong data-ar="استكشف المستقلين" data-en="Find freelancers">استكشف المستقلين</strong><small data-ar="ابحث بالاسم أو المهارة" data-en="Search by name or skill">ابحث بالاسم أو المهارة</small></span><span class="ff-added-arrow">←</span></a>
-<a class="ff-added-shortcut" href="client-projects.html"><span class="ff-added-shortcut-icon">📁</span><span><strong data-ar="مشاريعي" data-en="My projects">مشاريعي</strong><small data-ar="تابع حالة طلباتك" data-en="Track project status">تابع حالة طلباتك</small></span><span class="ff-added-arrow">←</span></a>
-<a class="ff-added-shortcut" href="client-offers.html"><span class="ff-added-shortcut-icon">📋</span><span><strong data-ar="الطلبات والعروض" data-en="Requests and offers">الطلبات والعروض</strong><small data-ar="راجع ردود المستقلين" data-en="Review freelancer replies">راجع ردود المستقلين</small></span><span class="ff-added-arrow">←</span></a>
-<a class="ff-added-shortcut" href="client-chats.html"><span class="ff-added-shortcut-icon">💬</span><span><strong data-ar="المحادثات" data-en="Messages">المحادثات</strong><small data-ar="كل رسائلك في صفحة مستقلة" data-en="All your conversations in one place">كل رسائلك في صفحة مستقلة</small></span><span class="ff-added-arrow">←</span></a>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title data-ar="لوحة العميل | Freelancer Finder" data-en="Client dashboard | Freelancer Finder">لوحة العميل | Freelancer Finder</title><link rel="stylesheet" href="styles.css?v=client-workspace-20261217-01"></head><body>
+<div class="dashboard"><main class="main-content client-dashboard-page">
+<header class="topbar"><div><p class="small-label" data-ar="مساحة العميل" data-en="Client workspace">مساحة العميل</p><h1 data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</h1></div><div class="page-tools"><a class="secondary-btn" href="client-chats.html"><span aria-hidden="true">💬</span> <span data-ar="المحادثات" data-en="Messages">المحادثات</span></a><div class="lang-switch"><button type="button" class="lang-btn active" data-set-lang="ar">AR</button><button type="button" class="lang-btn" data-set-lang="en">EN</button></div><button type="button" class="icon-btn" data-theme-toggle aria-label="تبديل الوضع">🌙</button></div></header>
+
+<section class="client-hero panel">
+ <div class="client-hero-copy"><p class="small-label" data-ar="من فكرتك إلى مشروع ناجح" data-en="From your idea to a successful project">من فكرتك إلى مشروع ناجح</p><h2><span data-ar="أهلاً، " data-en="Welcome, "></span><strong id="clientDashboardName" data-ar="بك" data-en="there">بك</strong> <span data-ar="👋" data-en="👋">👋</span></h2><p data-ar="اكتشف المواهب المناسبة، قارن الخبرات، وابدأ شغلك مع الفريلانسر الصح." data-en="Discover the right talent, compare expertise, and get your work moving with the right freelancer.">اكتشف المواهب المناسبة، قارن الخبرات، وابدأ شغلك مع الفريلانسر الصح.</p>
+ <form class="client-hero-search" id="clientDashboardSearchForm"><label class="sr-only" for="clientDashboardSearch" data-ar="ابحث عن فريلانسر أو مهارة" data-en="Search freelancers or skills">ابحث عن فريلانسر أو مهارة</label><span aria-hidden="true">⌕</span><input id="clientDashboardSearch" type="search" placeholder="بتدور على مين؟ اكتب اسم أو مهارة..." data-placeholder-ar="بتدور على مين؟ اكتب اسم أو مهارة..." data-placeholder-en="Looking for someone? Search a name or skill..."><button type="submit" class="primary-btn" data-ar="ابحث الآن" data-en="Search now">ابحث الآن</button></form>
+ <div class="client-hero-links"><a href="client-freelancers.html" data-ar="استكشف كل المستقلين ←" data-en="Explore all freelancers →">استكشف كل المستقلين ←</a><a href="job-request.html" data-ar="+ انشر مشروعك" data-en="+ Post a project">+ انشر مشروعك</a></div></div>
+ <div class="client-hero-art" aria-hidden="true"><div class="client-hero-orbit">✦</div><div class="client-hero-emoji">🤝</div><span class="client-hero-chip chip-one">✦</span><span class="client-hero-chip chip-two">⌘</span></div>
 </section>
-<section class="panel client-home-freelancer-search" id="clientHomeFreelancerSearch">
-  <div class="panel-header">
-    <div>
-      <p class="small-label" data-ar="اكتشف المواهب" data-en="Discover talent">اكتشف المواهب</p>
-      <h2 data-ar="ابحث عن المستقل المناسب" data-en="Find the right freelancer">ابحث عن المستقل المناسب</h2>
-    </div>
-    <a class="secondary-btn" href="client-freelancers.html" data-ar="عرض كل المستقلين" data-en="View all freelancers">عرض كل المستقلين</a>
-  </div>
-  <div class="freelancer-filters">
-    <div class="field freelancer-search-field">
-      <label for="freelancerSearch" data-ar="ابحث بالاسم أو المهارة" data-en="Search by name or skill">ابحث بالاسم أو المهارة</label>
-      <input id="freelancerSearch" type="search" placeholder="ابحث بالاسم أو المهارة" data-placeholder-ar="ابحث بالاسم أو المهارة" data-placeholder-en="Search by name or skill" aria-label="Search freelancers">
-    </div>
-    <div class="freelancer-filter-grid">
-      <div class="field"><label for="freelancerMinRating" data-ar="أقل تقييم" data-en="Minimum rating">أقل تقييم</label><select id="freelancerMinRating"><option value="0" data-ar="كل التقييمات" data-en="Any rating">كل التقييمات</option><option value="4.5" data-ar="4.5 نجمة فأعلى" data-en="4.5 stars and up">4.5 نجمة فأعلى</option><option value="4" data-ar="4 نجوم فأعلى" data-en="4 stars and up">4 نجوم فأعلى</option><option value="3" data-ar="3 نجوم فأعلى" data-en="3 stars and up">3 نجوم فأعلى</option></select></div>
-      <div class="field"><label for="freelancerMinPrice" data-ar="أقل سعر ($)" data-en="Minimum price ($)">أقل سعر ($)</label><input id="freelancerMinPrice" type="number" min="0" step="1" placeholder="من" data-placeholder-ar="من" data-placeholder-en="From"></div>
-      <div class="field"><label for="freelancerMaxPrice" data-ar="أعلى سعر ($)" data-en="Maximum price ($)">أعلى سعر ($)</label><input id="freelancerMaxPrice" type="number" min="0" step="1" placeholder="إلى" data-placeholder-ar="إلى" data-placeholder-en="To"></div>
-      <div class="field"><label for="freelancerSort" data-ar="ترتيب النتائج" data-en="Sort results">ترتيب النتائج</label><select id="freelancerSort"><option value="recommended" data-ar="الترتيب الافتراضي" data-en="Recommended">الترتيب الافتراضي</option><option value="rating" data-ar="الأعلى تقييمًا" data-en="Highest rated">الأعلى تقييمًا</option><option value="price-asc" data-ar="السعر: من الأقل للأعلى" data-en="Price: low to high">السعر: من الأقل للأعلى</option><option value="price-desc" data-ar="السعر: من الأعلى للأقل" data-en="Price: high to low">السعر: high to low</option></select></div>
-    </div>
-    <p id="freelancerResultsCount" class="freelancer-results-count" aria-live="polite"></p>
-  </div>
-  <div id="liveFreelancerList" class="freelancer-list"><div class="empty-state"><span class="empty-state-icon">🌱</span><h3 data-ar="جاري تحميل المستقلين..." data-en="Loading freelancers...">جاري تحميل المستقلين...</h3></div></div>
+
+<section class="client-dashboard-stats" aria-label="ملخص حساب العميل" data-aria-ar="ملخص حساب العميل" data-aria-en="Client account summary">
+ <a class="client-stat-card stat-projects" href="client-projects.html"><span class="client-stat-icon">▣</span><span class="client-stat-value" id="clientStatProjects">—</span><span class="client-stat-label" data-ar="إجمالي المشاريع" data-en="Total projects">إجمالي المشاريع</span></a>
+ <a class="client-stat-card stat-active" href="client-projects.html"><span class="client-stat-icon">◉</span><span class="client-stat-value" id="clientStatActive">—</span><span class="client-stat-label" data-ar="مشاريع قيد التنفيذ" data-en="In progress">مشاريع قيد التنفيذ</span></a>
+ <a class="client-stat-card stat-offers" href="client-offers.html"><span class="client-stat-icon">✉</span><span class="client-stat-value" id="clientStatOffers">—</span><span class="client-stat-label" data-ar="عروض بانتظارك" data-en="Offers awaiting review">عروض بانتظارك</span></a>
+ <a class="client-stat-card stat-chats" href="client-chats.html"><span class="client-stat-icon">☏</span><span class="client-stat-value" id="clientStatChats">—</span><span class="client-stat-label" data-ar="محادثاتك" data-en="Conversations">محادثاتك</span></a>
 </section>
-</main></div><script type="module" src="/script.js?v=freelancer-smart-workspace-20261217-01"></script></body></html>
+
+<div class="client-dashboard-grid">
+ <section class="panel client-dashboard-panel client-talent-panel">
+  <div class="panel-header"><div><p class="small-label" data-ar="اختيارات تستحق نظرة" data-en="Worth a closer look">اختيارات تستحق نظرة</p><h2 data-ar="فريلانسرز مميزون لك" data-en="Freelancers you may like">فريلانسرز مميزون لك</h2></div><a class="text-link" href="client-freelancers.html" data-ar="عرض الكل ←" data-en="View all →">عرض الكل ←</a></div>
+  <div id="clientDashboardFreelancers" class="client-dashboard-talent-list"><div class="client-dashboard-loading" data-ar="جاري تحميل المستقلين..." data-en="Loading freelancers...">جاري تحميل المستقلين...</div></div>
+ </section>
+ <section class="panel client-dashboard-panel client-projects-panel">
+  <div class="panel-header"><div><p class="small-label" data-ar="تابع شغلك" data-en="Keep work moving">تابع شغلك</p><h2 data-ar="أحدث مشاريعك" data-en="Your latest projects">أحدث مشاريعك</h2></div><a class="text-link" href="client-projects.html" data-ar="كل المشاريع ←" data-en="All projects →">كل المشاريع ←</a></div>
+  <div id="clientDashboardProjects" class="client-dashboard-project-list"><div class="client-dashboard-loading" data-ar="جاري تحميل المشاريع..." data-en="Loading projects...">جاري تحميل المشاريع...</div></div>
+ </section>
+ <section class="panel client-dashboard-panel client-activity-panel">
+  <div class="panel-header"><div><p class="small-label" data-ar="آخر المستجدات" data-en="What's happening">آخر المستجدات</p><h2 data-ar="النشاط الأخير" data-en="Recent activity">النشاط الأخير</h2></div><span class="client-panel-icon">◷</span></div>
+  <div id="clientDashboardActivity" class="client-dashboard-activity"><div class="client-dashboard-loading" data-ar="جاري تحميل النشاط..." data-en="Loading activity...">جاري تحميل النشاط...</div></div>
+ </section>
+ <aside class="client-dashboard-side">
+  <section class="panel client-quick-panel"><div class="panel-header"><div><p class="small-label" data-ar="خلّص اللي عليك بسرعة" data-en="Get things done">خلّص اللي عليك بسرعة</p><h2 data-ar="إجراءات سريعة" data-en="Quick actions">إجراءات سريعة</h2></div><span class="client-panel-icon">✦</span></div>
+   <a class="client-quick-action" href="client-freelancers.html"><span>⌕</span><span><strong data-ar="ابحث عن فريلانسر" data-en="Find a freelancer">ابحث عن فريلانسر</strong><small data-ar="اكتشف المهارات والخبرات" data-en="Explore skills and expertise">اكتشف المهارات والخبرات</small></span><b>←</b></a>
+   <a class="client-quick-action" href="job-request.html"><span>＋</span><span><strong data-ar="أنشئ مشروع جديد" data-en="Create a project">أنشئ مشروع جديد</strong><small data-ar="اكتب تفاصيل شغلك وابدأ" data-en="Describe your work and get started">اكتب تفاصيل شغلك وابدأ</small></span><b>←</b></a>
+   <a class="client-quick-action" href="client-offers.html"><span>▤</span><span><strong data-ar="راجع العروض" data-en="Review offers">راجع العروض</strong><small data-ar="قارن عروض المستقلين" data-en="Compare freelancer proposals">قارن عروض المستقلين</small></span><b>←</b></a>
+  </section>
+  <section class="client-tip-card"><span class="client-tip-icon">✧</span><div><strong data-ar="نصيحة صغيرة" data-en="A quick tip">نصيحة صغيرة</strong><p data-ar="كل ما كان وصف مشروعك أوضح، هتستقبل عروض أقرب لاحتياجك." data-en="The clearer your project brief, the more relevant your proposals will be.">كل ما كان وصف مشروعك أوضح، هتستقبل عروض أقرب لاحتياجك.</p></div><a href="job-request.html" data-ar="اكتب مشروعك ←" data-en="Write your brief →">اكتب مشروعك ←</a></section>
+ </aside>
+</div>
+</main></div>
+<script type="module" src="/script.js?v=client-workspace-20261217-01"></script></body></html>
