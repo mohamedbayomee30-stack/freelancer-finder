@@ -1629,3 +1629,181 @@ function setupWorkspaceNavigation() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupWorkspaceNavigation, { once: true });
 else setupWorkspaceNavigation();
+
+
+/* Attach a measured SVG perimeter to each icon frame and the glass dock.
+   The dash travels by true path length, so its linear speed stays consistent through corners. */
+function setupPremiumNeonEdges() {
+  if (window.__ffPremiumNeonEdgesReady || !document.body) return;
+  window.__ffPremiumNeonEdgesReady = true;
+  const selector = [
+    '.ff-bottom-nav',
+    '.ff-bottom-nav .nav-item > span:first-child',
+    '.ff-glass-drawer .nav-item > span:first-child',
+    '.ff-added-shortcut-icon',
+    '.stat-icon',
+    '.ff-page-title-icon',
+    '.community-tool-button',
+    '.community-group-icon',
+    '.ff-menu-toggle',
+    '.icon-btn',
+    '.lang-btn',
+    '.logo'
+  ].join(',');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  let edgeId = 0;
+
+  function createSvg(target) {
+    if (target.dataset.ffNeonEdgeReady === 'true') return;
+    target.dataset.ffNeonEdgeReady = 'true';
+    target.classList.add('ff-neon-edge-host');
+
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', 'ff-neon-edge-svg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+
+    const defs = document.createElementNS(svgNS, 'defs');
+    const gradient = document.createElementNS(svgNS, 'linearGradient');
+    const id = 'ffNeonGradient' + (++edgeId);
+    gradient.setAttribute('id', id);
+    gradient.setAttribute('x1', '0%');
+    gradient.setAttribute('y1', '0%');
+    gradient.setAttribute('x2', '100%');
+    gradient.setAttribute('y2', '100%');
+
+    [
+      ['0%', '#4deaff', '0.22'],
+      ['34%', '#a8f7ff', '1'],
+      ['52%', '#ffffff', '1'],
+      ['72%', '#73dfff', '0.96'],
+      ['100%', '#a98aff', '0.2']
+    ].forEach(([offset, color, opacity]) => {
+      const stop = document.createElementNS(svgNS, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      stop.setAttribute('stop-opacity', opacity);
+      gradient.appendChild(stop);
+    });
+
+    const railGradient = document.createElementNS(svgNS, 'linearGradient');
+    railGradient.setAttribute('id', id + 'Rail');
+    railGradient.setAttribute('x1', '0%');
+    railGradient.setAttribute('y1', '0%');
+    railGradient.setAttribute('x2', '100%');
+    railGradient.setAttribute('y2', '100%');
+    [['0%', '#39dfff', '0.26'], ['55%', '#75aaff', '0.2'], ['100%', '#aa7aff', '0.28']].forEach(([offset, color, opacity]) => {
+      const stop = document.createElementNS(svgNS, 'stop');
+      stop.setAttribute('offset', offset);
+      stop.setAttribute('stop-color', color);
+      stop.setAttribute('stop-opacity', opacity);
+      railGradient.appendChild(stop);
+    });
+
+    const filter = document.createElementNS(svgNS, 'filter');
+    filter.setAttribute('id', id + 'Blur');
+    filter.setAttribute('x', '-60%');
+    filter.setAttribute('y', '-60%');
+    filter.setAttribute('width', '220%');
+    filter.setAttribute('height', '220%');
+    const blur = document.createElementNS(svgNS, 'feGaussianBlur');
+    blur.setAttribute('stdDeviation', '2.1');
+    filter.appendChild(blur);
+
+    defs.append(gradient, railGradient, filter);
+    svg.appendChild(defs);
+
+    const makePath = (className) => {
+      const path = document.createElementNS(svgNS, 'path');
+      path.setAttribute('class', className);
+      path.setAttribute('vector-effect', 'non-scaling-stroke');
+      return path;
+    };
+    const rail = makePath('ff-edge-rail');
+    rail.setAttribute('stroke', 'url(#' + id + 'Rail)');
+    const glow = makePath('ff-edge-glow');
+    glow.setAttribute('stroke', 'url(#' + id + ')');
+    glow.setAttribute('filter', 'url(#' + id + 'Blur)');
+    const runner = makePath('ff-edge-runner');
+    runner.setAttribute('stroke', 'url(#' + id + ')');
+    const core = makePath('ff-edge-core');
+
+    svg.append(rail, glow, runner, core);
+    target.appendChild(svg);
+
+    const update = () => {
+      const rect = target.getBoundingClientRect();
+      const width = Math.max(0, rect.width);
+      const height = Math.max(0, rect.height);
+      if (width < 12 || height < 12) return;
+
+      const style = getComputedStyle(target);
+      const border = Math.max(1, parseFloat(style.borderTopWidth) || 1);
+      const inset = Math.max(1.25, border * 0.5 + 0.35);
+      const rawRadius = parseFloat(style.borderTopLeftRadius) || 12;
+      const radius = Math.max(2, Math.min(rawRadius, width / 2, height / 2) - inset);
+      const x1 = inset;
+      const y1 = inset;
+      const x2 = Math.max(x1 + 1, width - inset);
+      const y2 = Math.max(y1 + 1, height - inset);
+      const r = Math.min(radius, (x2 - x1) / 2, (y2 - y1) / 2);
+      const d = [
+        'M', x1 + r, y1,
+        'H', x2 - r,
+        'Q', x2, y1, x2, y1 + r,
+        'V', y2 - r,
+        'Q', x2, y2, x2 - r, y2,
+        'H', x1 + r,
+        'Q', x1, y2, x1, y2 - r,
+        'V', y1 + r,
+        'Q', x1, y1, x1 + r, y1,
+        'Z'
+      ].join(' ');
+
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      [rail, glow, runner, core].forEach(path => path.setAttribute('d', d));
+      const length = runner.getTotalLength();
+      if (!Number.isFinite(length) || length <= 0) return;
+
+      // A shared physical speed in CSS pixels per second avoids speed jumps at corners.
+      const dashLength = Math.min(46, Math.max(25, length * 0.18));
+      const coreLength = Math.min(10, dashLength * 0.28);
+      const duration = Math.max(0.8, length / 72);
+      svg.style.setProperty('--ff-edge-end', (-length) + 'px');
+      svg.style.setProperty('--ff-edge-dash', dashLength + 'px');
+      svg.style.setProperty('--ff-edge-gap', Math.max(1, length - dashLength) + 'px');
+      svg.style.setProperty('--ff-edge-core-gap', Math.max(1, length - coreLength) + 'px');
+      svg.style.setProperty('--ff-edge-duration', duration + 's');
+
+      glow.setAttribute('stroke-dasharray', dashLength + ' ' + Math.max(1, length - dashLength));
+      runner.setAttribute('stroke-dasharray', dashLength + ' ' + Math.max(1, length - dashLength));
+      core.setAttribute('stroke-dasharray', coreLength + ' ' + Math.max(1, length - coreLength));
+    };
+
+    update();
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(update);
+      observer.observe(target);
+    } else {
+      window.addEventListener('resize', update, { passive: true });
+    }
+  }
+
+  const scan = node => {
+    if (!node || node.nodeType !== 1) return;
+    if (node.matches(selector)) createSvg(node);
+    node.querySelectorAll(selector).forEach(createSvg);
+  };
+  scan(document.body);
+
+  const observer = new MutationObserver(records => {
+    records.forEach(record => record.addedNodes.forEach(scan));
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupPremiumNeonEdges, { once: true });
+} else {
+  setupPremiumNeonEdges();
+}
