@@ -3605,3 +3605,48 @@ body.ff-workspace-mode .community-tool-button::after,
 body.ff-workspace-mode .community-group-icon::after{
   inset:auto;left:0;top:-2px;right:auto;bottom:auto;
 }
+
+
+/* Premium edge light: a continuous dim rail plus one seamless moving luminous dash. */
+@keyframes ffPremiumNeonDash {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: var(--ff-edge-end, -400px); }
+}
+body.ff-workspace-mode .ff-neon-edge-host { position:relative; }
+body.ff-workspace-mode .ff-bottom-nav.ff-neon-edge-host { position:fixed; }
+body.ff-workspace-mode .ff-neon-edge-svg {
+  position:absolute;z-index:6;inset:0;width:100%;height:100%;
+  display:block;overflow:visible;pointer-events:none;
+  border-radius:inherit;mix-blend-mode:screen;
+}
+body.ff-workspace-mode .ff-neon-edge-svg path {
+  fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;
+}
+body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-rail { stroke-width:1.15;opacity:.54; }
+body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-glow {
+  stroke-width:7;opacity:.58;filter:url(#ff-edge-blur);
+  stroke-dasharray:var(--ff-edge-dash,42px) var(--ff-edge-gap,400px);
+  animation:ffPremiumNeonDash var(--ff-edge-duration,5s) linear infinite;
+}
+body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-runner {
+  stroke-width:2.35;opacity:.98;
+  stroke-dasharray:var(--ff-edge-dash,42px) var(--ff-edge-gap,400px);
+  animation:ffPremiumNeonDash var(--ff-edge-duration,5s) linear infinite;
+}
+body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-core {
+  stroke:#f8feff;stroke-width:1.05;opacity:.96;
+  stroke-dasharray:9px var(--ff-edge-core-gap,430px);
+  animation:ffPremiumNeonDash var(--ff-edge-duration,5s) linear infinite;
+}
+body.ff-workspace-mode .ff-bottom-nav::after,
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child::after,
+body.ff-workspace-mode .ff-added-shortcut-icon::after,
+body.ff-workspace-mode .stat-icon::after,
+body.ff-workspace-mode .ff-page-title-icon::after,
+body.ff-workspace-mode .community-tool-button::after,
+body.ff-workspace-mode .community-group-icon::after { display:none!important;animation:none!important; }
+@media(prefers-reduced-motion:reduce){
+  body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-glow,
+  body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-runner,
+  body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-core { animation:none!important; }
+}
