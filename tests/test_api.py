@@ -142,7 +142,10 @@ class ApiRegressionTests(unittest.TestCase):
             headers=self.auth(freelancer["token"]),
         )
         self.assertEqual(response.status_code, 200, response.text)
-        self.assertEqual(response.json(), {
+        self.assertEqual({key: response.json()[key] for key in (
+            "portfolioCount", "opportunitiesCount", "conversationsCount",
+            "profileQuestionsAnswered", "profileQuestionsTotal", "profileCompletion",
+        )}, {
             "portfolioCount": 2,
             "opportunitiesCount": 2,
             "conversationsCount": 1,
@@ -150,6 +153,11 @@ class ApiRegressionTests(unittest.TestCase):
             "profileQuestionsTotal": 60,
             "profileCompletion": 50,
         })
+        self.assertEqual(response.json()["portfolioPreview"], [])
+        self.assertEqual(response.json()["latestOpportunities"], [{}])
+        self.assertEqual(len(response.json()["recentActivity"]), 2)
+        self.assertEqual(response.json()["completedProjects"], 0)
+        self.assertEqual(response.json()["reviewCount"], 0)
 
         def complete_all_sixty_questions(state):
             profile = next(item for item in state["freelancers"] if item["userId"] == freelancer_id)
