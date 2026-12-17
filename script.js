@@ -156,6 +156,16 @@ function applyLanguage(language, { emit = true } = {}) {
   menu?.setAttribute('aria-label', t('فتح القائمة', 'Open menu'));
   overlay?.setAttribute('aria-label', t('إغلاق القائمة', 'Close menu'));
   bottom?.setAttribute('aria-label', t('التنقل الرئيسي', 'Main navigation'));
+  bottom?.querySelectorAll('.nav-item').forEach(link => {
+    const label = link.querySelectorAll('span')[1];
+    if (!label) return;
+    const translatedLabel = label.textContent.trim();
+    link.setAttribute('aria-label', translatedLabel);
+    if (link.dataset.homeTab === 'true') {
+      const homeTitle = t('الصفحة الرئيسية — أنت متصل', 'Home — connected');
+      link.setAttribute('title', homeTitle);
+    }
+  });
 
   const chatTitle = $('chatTitle');
   if (chatTitle) chatTitle.textContent = t('مساعد Freelancer Finder', 'Freelancer Finder Assistant');
