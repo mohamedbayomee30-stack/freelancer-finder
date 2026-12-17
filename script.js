@@ -89,7 +89,7 @@ window.addEventListener('storage', event => {
   if (event.key === 'language' && (event.newValue === 'ar' || event.newValue === 'en') && event.newValue !== currentLanguage) applyLanguage(event.newValue);
   if (event.key === 'theme' && (event.newValue === 'dark' || event.newValue === 'light')) applyTheme(event.newValue);
 });
-applyTheme(localStorage.getItem('theme') || 'light');
+applyTheme(localStorage.getItem('theme') || 'dark');
 applyLanguage(currentLanguage);
 if (window.location.protocol === 'file:') {
   window.addEventListener('DOMContentLoaded', () => notify(t('لتفعيل التسجيل وكلمة المرور، شغّل start.bat داخل مجلد Project ولا تفتح index.html مباشرة.','To enable registration and passwords, run start.bat inside the Project folder instead of opening index.html directly.'), 'info'));
@@ -1436,6 +1436,40 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
  }
 })();
 
+
+/* Decorative globe for the existing workspace hero. No navigation or page behavior is replaced. */
+function enhanceWorkspaceDashboardGlobe(rootNode = document) {
+  const panels = [];
+  if (rootNode?.nodeType === 1 && rootNode.matches?.('.ff-added-welcome')) panels.push(rootNode);
+  rootNode?.querySelectorAll?.('.ff-added-welcome').forEach(panel => panels.push(panel));
+  panels.forEach(panel => {
+    if (panel.querySelector('.ff-welcome-globe')) return;
+    const globe = document.createElement('div');
+    globe.className = 'ff-welcome-globe';
+    globe.setAttribute('aria-hidden', 'true');
+    globe.innerHTML = '<span class="ff-welcome-orbit ff-welcome-orbit-one"></span>' +
+      '<span class="ff-welcome-orbit ff-welcome-orbit-two"></span>' +
+      '<span class="ff-welcome-globe-core"><svg viewBox="0 0 220 220" focusable="false">' +
+      '<path class="ff-welcome-land" d="M24 69 42 48 69 42 81 54 76 69 94 77 90 93 72 99 64 119 49 125 40 112 27 106Z"/>' +
+      '<path class="ff-welcome-land" d="m103 30 17-11 24 8 8 16-12 14-22-3-17-9Z"/>' +
+      '<path class="ff-welcome-land" d="m111 95 21-8 21 13 3 22-13 15-8 31-17 26-11-19 3-26-12-22Z"/>' +
+      '<path class="ff-welcome-land" d="m161 61 18-8 22 14 9 24-15 12-13-12-18-3Z"/>' +
+      '<path class="ff-welcome-grid" d="M18 110h184M27 73h166M27 147h166M110 17v186"/>' +
+      '<ellipse class="ff-welcome-grid" cx="110" cy="110" rx="43" ry="92"/>' +
+      '<ellipse class="ff-welcome-grid" cx="110" cy="110" rx="76" ry="92"/>' +
+      '<ellipse class="ff-welcome-grid" cx="110" cy="110" rx="92" ry="32"/>' +
+      '<circle class="ff-welcome-globe-rim" cx="110" cy="110" r="92"/></svg></span>' +
+      '<span class="ff-welcome-orbit-dot"></span>' +
+      '<span class="ff-welcome-globe-chip ff-welcome-globe-chip-one">✦</span>' +
+      '<span class="ff-welcome-globe-chip ff-welcome-globe-chip-two">⌘</span>';
+    panel.prepend(globe);
+  });
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => enhanceWorkspaceDashboardGlobe(), { once: true });
+} else {
+  enhanceWorkspaceDashboardGlobe();
+}
 
 /* One canonical glass workspace shell. Navigation is built from the verified account role. */
 function setupWorkspaceNavigation() {
