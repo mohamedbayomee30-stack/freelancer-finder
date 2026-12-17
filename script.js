@@ -1767,7 +1767,7 @@ function setupPremiumNeonEdges() {
       // A shared physical speed in CSS pixels per second avoids speed jumps at corners.
       const dashLength = Math.min(46, Math.max(25, length * 0.18));
       const coreLength = Math.min(10, dashLength * 0.28);
-      const duration = Math.max(2.2, length / 72);
+      const duration = Math.max(0.8, length / 72);
       svg.style.setProperty('--ff-edge-end', (-length) + 'px');
       svg.style.setProperty('--ff-edge-dash', dashLength + 'px');
       svg.style.setProperty('--ff-edge-gap', Math.max(1, length - dashLength) + 'px');
