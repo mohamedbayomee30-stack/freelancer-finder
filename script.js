@@ -1437,7 +1437,20 @@ document.addEventListener('DOMContentLoaded', () => { renderFreelancerPortfolio(
 })();
 
 
-/* Animate 3D icons, including icons inserted later by live content. */
+/* Replace key workspace emoji with layered SVG artwork so each icon has independently animated parts. */
+const ffIconArtwork = {
+  "🗂": '<svg class="ff-art ff-art--folder" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-folder-back" d="M7 18Q7 14 12 14h15l6 7h14q5 0 5 5v21q0 5-5 5H12q-5 0-5-5z"/><path class="ff-art-folder-sheet ff-art-folder-sheet--one" d="M14 24h34l-4 25H12z"/><path class="ff-art-folder-sheet ff-art-folder-sheet--two" d="M18 20h31l-3 23H15z"/><path class="ff-art-folder-front" d="M7 29q0-4 5-4h39q5 0 4 5l-4 22q-1 4-5 4H12q-5 0-5-5z"/><path class="ff-art-glint" d="M14 33h30"/></svg>',
+  "💼": '<svg class="ff-art ff-art--briefcase" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-case-handle" d="M23 20v-5q0-4 4-4h10q4 0 4 4v5"/><rect class="ff-art-case-body" x="8" y="20" width="48" height="34" rx="7"/><path class="ff-art-case-line" d="M8 33h48M25 32v5h14v-5"/><rect class="ff-art-case-lock" x="28" y="39" width="8" height="7" rx="2"/><path class="ff-art-glint" d="M14 26h13"/></svg>',
+  "💬": '<svg class="ff-art ff-art--chat" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-chat-bubble" d="M10 13q0-7 8-7h28q8 0 8 8v22q0 8-8 8H29L17 54v-10q-7-2-7-9z"/><circle class="ff-art-chat-dot ff-art-chat-dot--one" cx="23" cy="28" r="3.3"/><circle class="ff-art-chat-dot ff-art-chat-dot--two" cx="32" cy="28" r="3.3"/><circle class="ff-art-chat-dot ff-art-chat-dot--three" cx="41" cy="28" r="3.3"/><path class="ff-art-glint" d="M17 16h12"/></svg>',
+  "🧑‍💼": '<svg class="ff-art ff-art--profile" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-profile-card" d="M16 9h32q5 0 5 5v39H11V14q0-5 5-5z"/><circle class="ff-art-profile-head" cx="32" cy="25" r="8"/><path class="ff-art-profile-body" d="M18 48q1-12 14-12t14 12"/><path class="ff-art-profile-line ff-art-profile-line--one" d="M23 53h18"/><path class="ff-art-profile-line ff-art-profile-line--two" d="M26 57h12"/></svg>',
+  "🏠": '<svg class="ff-art ff-art--home" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-home-roof" d="M7 30 32 9l25 21"/><path class="ff-art-home-body" d="M14 27v27h36V27"/><path class="ff-art-home-door" d="M27 54V38q0-5 5-5t5 5v16"/><path class="ff-art-glint" d="M17 29 32 16"/></svg>',
+  "🌐": '<svg class="ff-art ff-art--globe" viewBox="0 0 64 64" aria-hidden="true"><circle class="ff-art-globe-core" cx="32" cy="32" r="23"/><ellipse class="ff-art-globe-meridian" cx="32" cy="32" rx="10" ry="23"/><path class="ff-art-globe-latitude" d="M11 25h42M11 39h42"/><path class="ff-art-globe-orbit" d="M4 24q28-29 56 0"/></svg>',
+  "👥": '<svg class="ff-art ff-art--users" viewBox="0 0 64 64" aria-hidden="true"><circle class="ff-art-user-head ff-art-user-head--one" cx="24" cy="23" r="8"/><circle class="ff-art-user-head ff-art-user-head--two" cx="43" cy="25" r="7"/><path class="ff-art-user-body ff-art-user-body--one" d="M8 52q1-17 16-17t16 17"/><path class="ff-art-user-body ff-art-user-body--two" d="M37 39q15-3 19 13"/></svg>',
+  "📋": '<svg class="ff-art ff-art--clipboard" viewBox="0 0 64 64" aria-hidden="true"><rect class="ff-art-paper" x="13" y="12" width="38" height="44" rx="5"/><path class="ff-art-clip" d="M24 15v-4q0-4 4-4h8q4 0 4 4v4"/><path class="ff-art-paper-line ff-art-paper-line--one" d="M21 27h22"/><path class="ff-art-paper-line ff-art-paper-line--two" d="M21 36h19"/><path class="ff-art-paper-line ff-art-paper-line--three" d="M21 45h15"/><path class="ff-art-glint" d="M18 18h10"/></svg>',
+  "📦": '<svg class="ff-art ff-art--package" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-package-body" d="m8 21 24-12 24 12v29L32 61 8 50z"/><path class="ff-art-package-top" d="m8 21 24 13 24-13M32 34v27"/><path class="ff-art-package-flap ff-art-package-flap--one" d="m20 15 24 13"/><path class="ff-art-package-flap ff-art-package-flap--two" d="m44 15-24 13"/><path class="ff-art-glint" d="m13 24 12 7"/></svg>',
+  "🛡": '<svg class="ff-art ff-art--shield" viewBox="0 0 64 64" aria-hidden="true"><path class="ff-art-shield-body" d="M32 7 52 15v15q0 18-20 28Q12 48 12 30V15z"/><path class="ff-art-shield-check" d="m22 32 7 7 14-16"/></svg>'
+};
+
 function enhanceWorkspace3DIcons(rootNode = document) {
   const selector = [
     '.ff-added-shortcut-icon', '.stat-icon', '.ff-page-title-icon', '.icon-btn',
@@ -1452,6 +1465,10 @@ function enhanceWorkspace3DIcons(rootNode = document) {
   rootNode?.querySelectorAll?.(selector).forEach(node => nodes.push(node));
   nodes.forEach(icon => {
     if (icon.dataset.ff3dIconReady === 'true') return;
+    const glyphText = icon.textContent.trim().replace(/\uFE0F/g, '');
+    let artwork = ffIconArtwork[glyphText];
+    if (!artwork && glyphText.includes('🧑')) artwork = ffIconArtwork['🧑‍💼'];
+    if (artwork) icon.innerHTML = artwork;
     const glyph = document.createElement('span');
     glyph.className = 'ff-3d-glyph';
     while (icon.firstChild) glyph.appendChild(icon.firstChild);

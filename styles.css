@@ -2575,3 +2575,83 @@ body.ff-workspace-mode .ff-3d-icon:hover .ff-3d-glyph{animation-duration:1.25s}
   body.ff-workspace-mode .ff-3d-icon::after,
   body.ff-workspace-mode .ff-3d-glyph{animation:none!important;will-change:auto}
 }
+
+
+/* Animated inner mechanisms for the key 3D dashboard icons. */
+body.ff-workspace-mode .ff-3d-glyph .ff-art{
+  display:block;width:2.05em;height:2.05em;max-width:100%;max-height:100%;overflow:visible;
+  fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
+}
+body.ff-workspace-mode .ff-art--folder{color:#ffe3a6}
+body.ff-workspace-mode .ff-art--folder .ff-art-folder-back{fill:#b97838;stroke:#ffcf7b}
+body.ff-workspace-mode .ff-art--folder .ff-art-folder-sheet{fill:#f7c66f;stroke:#fff0bf}
+body.ff-workspace-mode .ff-art--folder .ff-art-folder-sheet--one{animation:ffFolderSheetOne 2.8s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--folder .ff-art-folder-sheet--two{animation:ffFolderSheetTwo 2.8s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--folder .ff-art-folder-front{fill:#e3a34f;stroke:#ffe0a0}
+body.ff-workspace-mode .ff-art--folder .ff-art-glint{stroke:#fff7d7;stroke-width:2.2;opacity:.8}
+body.ff-workspace-mode .ff-art--briefcase{color:#ffd5df}
+body.ff-workspace-mode .ff-art--briefcase .ff-art-case-body{fill:#c85c78;stroke:#ffc2d0}
+body.ff-workspace-mode .ff-art--briefcase .ff-art-case-handle{stroke:#ffe0e8;stroke-width:4;transform-origin:32px 20px;animation:ffBriefcaseHandle 2.4s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--briefcase .ff-art-case-line{stroke:#ffe7ed;opacity:.8}
+body.ff-workspace-mode .ff-art--briefcase .ff-art-case-lock{fill:#ffd36b;stroke:#fff1c2;animation:ffBriefcaseLock 2.4s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--briefcase .ff-art-glint{stroke:#fff;opacity:.8}
+body.ff-workspace-mode .ff-art--chat{color:#c8f3ff}
+body.ff-workspace-mode .ff-art--chat .ff-art-chat-bubble{fill:#318dc9;stroke:#a8edff;stroke-width:2.3}
+body.ff-workspace-mode .ff-art--chat .ff-art-chat-dot{fill:#e2fbff;stroke:#fff;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:ffChatDots 1.35s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--chat .ff-art-chat-dot--two{animation-delay:.18s}
+body.ff-workspace-mode .ff-art--chat .ff-art-chat-dot--three{animation-delay:.36s}
+body.ff-workspace-mode .ff-art--chat .ff-art-glint{stroke:#fff;opacity:.75}
+body.ff-workspace-mode .ff-art--profile{color:#e0d5ff}
+body.ff-workspace-mode .ff-art--profile .ff-art-profile-card{fill:#745ab4;stroke:#d6c5ff}
+body.ff-workspace-mode .ff-art--profile .ff-art-profile-head{fill:#c4abff;stroke:#f0eaff;transform-box:fill-box;transform-origin:center;animation:ffProfileHead 3s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--profile .ff-art-profile-body{fill:#ad92ef;stroke:#e5d9ff}
+body.ff-workspace-mode .ff-art--profile .ff-art-profile-line{stroke:#f0eaff;stroke-width:2.8;animation:ffProfileLine 2.6s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--profile .ff-art-profile-line--two{animation-delay:.32s}
+body.ff-workspace-mode .ff-art--home{color:#c4f5ff}
+body.ff-workspace-mode .ff-art--home .ff-art-home-roof{fill:#4c9dd0;stroke:#b8efff;stroke-width:4}
+body.ff-workspace-mode .ff-art--home .ff-art-home-body{fill:#347ebc;stroke:#c1efff}
+body.ff-workspace-mode .ff-art--home .ff-art-home-door{fill:#163a69;stroke:#b9ecff;transform-box:fill-box;transform-origin:center bottom;animation:ffHomeDoor 3.4s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--home .ff-art-glint{stroke:#fff;opacity:.7}
+body.ff-workspace-mode .ff-art--globe{color:#baf3ff}
+body.ff-workspace-mode .ff-art--globe .ff-art-globe-core{fill:#167eb2;stroke:#b9f2ff}
+body.ff-workspace-mode .ff-art--globe .ff-art-globe-meridian,
+body.ff-workspace-mode .ff-art--globe .ff-art-globe-latitude{stroke:#b9f2ff;opacity:.8}
+body.ff-workspace-mode .ff-art--globe .ff-art-globe-orbit{stroke:#fff;stroke-width:2.5;stroke-dasharray:8 7;transform-box:fill-box;transform-origin:center;animation:ffGlobeOrbit 4.5s linear infinite}
+body.ff-workspace-mode .ff-art--users{color:#e1d5ff}
+body.ff-workspace-mode .ff-art--users .ff-art-user-head{fill:#b39af0;stroke:#f0e9ff;transform-box:fill-box;transform-origin:center;animation:ffUsersBob 2.5s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--users .ff-art-user-head--two{animation-delay:.35s}
+body.ff-workspace-mode .ff-art--users .ff-art-user-body{fill:#8066c3;stroke:#d8c9ff}
+body.ff-workspace-mode .ff-art--users .ff-art-user-body--two{opacity:.85}
+body.ff-workspace-mode .ff-art--clipboard{color:#c8eeff}
+body.ff-workspace-mode .ff-art--clipboard .ff-art-paper{fill:#315982;stroke:#c5ecff}
+body.ff-workspace-mode .ff-art--clipboard .ff-art-clip{stroke:#fff;stroke-width:3.4;transform-box:fill-box;transform-origin:center top;animation:ffClipboardClip 2.8s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--clipboard .ff-art-paper-line{stroke:#b4eaff;stroke-width:2.5;stroke-dasharray:24;animation:ffClipboardLine 3.4s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--clipboard .ff-art-paper-line--two{animation-delay:.24s}
+body.ff-workspace-mode .ff-art--clipboard .ff-art-paper-line--three{animation-delay:.48s}
+body.ff-workspace-mode .ff-art--package{color:#ffdca1}
+body.ff-workspace-mode .ff-art--package .ff-art-package-body{fill:#af783e;stroke:#ffe0a7}
+body.ff-workspace-mode .ff-art--package .ff-art-package-top{stroke:#ffeac4}
+body.ff-workspace-mode .ff-art--package .ff-art-package-flap{stroke:#fff0c8;stroke-width:3;transform-box:fill-box;transform-origin:top center}
+body.ff-workspace-mode .ff-art--package .ff-art-package-flap--one{animation:ffPackageFlap 2.7s ease-in-out infinite}
+body.ff-workspace-mode .ff-art--package .ff-art-package-flap--two{animation:ffPackageFlap 2.7s ease-in-out infinite reverse}
+body.ff-workspace-mode .ff-art--shield{color:#c3e6ff}
+body.ff-workspace-mode .ff-art--shield .ff-art-shield-body{fill:#326ba7;stroke:#b9e4ff}
+body.ff-workspace-mode .ff-art--shield .ff-art-shield-check{stroke:#d7ffef;stroke-width:4;stroke-dasharray:32;stroke-dashoffset:0;animation:ffShieldCheck 3s ease-in-out infinite}
+@keyframes ffFolderSheetOne{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes ffFolderSheetTwo{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes ffBriefcaseHandle{0%,100%{transform:translateY(0)}45%{transform:translateY(-2px) rotate(-3deg)}}
+@keyframes ffBriefcaseLock{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes ffChatDots{0%,70%,100%{transform:translateY(0);opacity:.72}35%{transform:translateY(-4px);opacity:1}}
+@keyframes ffProfileHead{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes ffProfileLine{0%,100%{opacity:.48}50%{opacity:1}}
+@keyframes ffHomeDoor{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.90)}}
+@keyframes ffGlobeOrbit{to{transform:rotate(360deg)}}
+@keyframes ffUsersBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes ffClipboardClip{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+@keyframes ffClipboardLine{0%,100%{stroke-dashoffset:24;opacity:.35}50%{stroke-dashoffset:0;opacity:1}}
+@keyframes ffPackageFlap{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
+@keyframes ffShieldCheck{0%,100%{stroke-dashoffset:32;opacity:.55}40%,75%{stroke-dashoffset:0;opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  body.ff-workspace-mode .ff-3d-glyph .ff-art *,
+  body.ff-workspace-mode .ff-3d-glyph .ff-art{animation:none!important}
+}
