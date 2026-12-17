@@ -801,6 +801,7 @@ if(profileForm){
 }
 
 async function renderFreelancers() {
+ const searchParams=new URLSearchParams(location.search);const searchInput=$('freelancerSearch');if(searchInput&&searchParams.has('q')&&searchInput.dataset.queryApplied!=='true'){searchInput.value=searchParams.get('q')||'';searchInput.dataset.queryApplied='true';}
  const container=$('liveFreelancerList'); if(!container)return;
  container.innerHTML=`<div class="empty-state"><span class="empty-state-icon">👥</span><h3>${t('بنبحث عن المواهب المناسبة','Finding the right talent')}</h3><p>${t('جاري تحميل ملفات الفريلانسرز...','Loading freelancer profiles...')}</p></div>`;
  try {
@@ -2043,4 +2044,57 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', setupPremiumNeonEdges, { once: true });
 } else {
   setupPremiumNeonEdges();
+}
+
+
+/* Client dashboard: live account data only; no freelancer onboarding questionnaire. */
+async function loadClientDashboard(){
+  if(!$('clientDashboardFreelancers')||getUser()?.role!=='client')return;
+  const user=getUser();
+  const name=$('clientDashboardName');
+  if(name)name.textContent=user?.name||t('بك','there');
+  const setCount=(id,value)=>{const node=$(id);if(node)node.textContent=Number(value||0).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US');};
+  const empty=(message)=>'<div class="client-dashboard-empty">'+message+'</div>';
+  try{
+    const [projectData,offerData,chatData,freelancerData]=await Promise.all([
+      api('/api/projects'),api('/api/offers'),api('/api/conversations'),api('/api/freelancers?language='+encodeURIComponent(currentLanguage))
+    ]);
+    const projects=Array.isArray(projectData.projects)?projectData.projects:[];
+    const offers=Array.isArray(offerData.offers)?offerData.offers:[];
+    const contacts=Array.isArray(chatData.contacts)?chatData.contacts:[];
+    const freelancers=Array.isArray(freelancerData.freelancers)?freelancerData.freelancers:[];
+    const active=projects.filter(p=>['in_progress','active'].includes(String(p.status||'').toLowerCase().replaceAll('-','_')));
+    const awaiting=offers.filter(o=>['offered'].includes(String(o.status||'')));
+    setCount('clientStatProjects',projects.length);setCount('clientStatActive',active.length);
+    setCount('clientStatOffers',awaiting.length);setCount('clientStatChats',contacts.length);
+    const talentHost=$('clientDashboardFreelancers');
+    const recommended=[...freelancers].sort((a,b)=>(Number(b.reviewCount||0)>0?Number(b.rating||0):0)-(Number(a.reviewCount||0)>0?Number(a.rating||0):0)||Number(b.reviewCount||0)-Number(a.reviewCount||0)).slice(0,3);
+    talentHost.innerHTML=recommended.length?recommended.map(f=>{
+      const rating=Number(f.rating||0),reviews=Number(f.reviewCount||0);
+      const skills=Array.isArray(f.skills)?f.skills.join(' · '):String(f.skills||'');
+      return '<article class="client-talent-card">'+avatarMarkup(f,f.name,'client-talent-avatar')+'<div class="client-talent-info"><strong>'+escapeHtml(f.name||t('فريلانسر','Freelancer'))+'</strong><p>'+escapeHtml(f.title||f.categoryDisplay||'')+'</p><small>'+escapeHtml(skills)+'</small><div class="client-talent-rating">'+(reviews?('★ '+rating.toFixed(1)+' · '+reviews+' '+t('تقييم','reviews')):t('عضو جديد · لا توجد تقييمات بعد','New member · Not rated yet'))+'</div></div><div class="client-talent-actions"><span>$'+Number(f.rate||0).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US')+' / '+t('ساعة','hr')+'</span><a class="primary-btn" href="freelancer-public-profile.html?id='+encodeURIComponent(f.id)+'">'+t('عرض الملف','View profile')+'</a></div></article>';
+    }).join(''):empty(t('لسه مفيش فريلانسرز أكملوا ملفاتهم. جرّب تاني قريب.','No completed freelancer profiles yet. Check back soon.'));
+    const projectHost=$('clientDashboardProjects');
+    const statusMap={open:t('مفتوح','Open'),pending:t('قيد المراجعة','Pending'),in_progress:t('قيد التنفيذ','In progress'),'in-progress':t('قيد التنفيذ','In progress'),active:t('قيد التنفيذ','In progress'),completed:t('مكتمل','Completed'),closed:t('مغلق','Closed')};
+    projectHost.innerHTML=projects.length?[...projects].sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))).slice(0,4).map(p=>'<article class="client-project-row"><div class="client-project-mark">▣</div><div class="client-project-copy"><strong>'+escapeHtml(p.title||t('مشروع بدون عنوان','Untitled project'))+'</strong><small>'+escapeHtml(p.category||'')+' · $'+Number(p.budget||0).toLocaleString(currentLanguage==='ar'?'ar-EG':'en-US')+'</small></div><span class="client-project-status">'+escapeHtml(statusMap[p.status]||p.status||t('مفتوح','Open'))+'</span></article>').join(''):empty('<span>'+t('لسه ما أنشأتش مشاريع.','You have not created a project yet.')+'</span> <a href="job-request.html">'+t('ابدأ مشروعك الآن','Start a project')+'</a>');
+    const activity=[];
+    projects.forEach(p=>activity.push({date:p.updatedAt||p.createdAt,title:t('تم إنشاء مشروع: ','Project created: ')+(p.title||''),kind:'project'}));
+    offers.forEach(o=>activity.push({date:o.updatedAt||o.createdAt,title:(o.status==='offered'?t('وصلك عرض من ','You received an offer from '):t('تحديث طلب مع ','Request update with '))+(o.freelancerName||''),kind:'offer'}));
+    activity.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    const activityHost=$('clientDashboardActivity');
+    activityHost.innerHTML=activity.length?activity.slice(0,5).map(item=>'<div class="client-activity-row"><span class="client-activity-dot '+item.kind+'"></span><div><strong>'+escapeHtml(item.title)+'</strong><small>'+escapeHtml(item.date?new Date(item.date).toLocaleDateString(currentLanguage==='ar'?'ar-EG':'en-US'):'')+'</small></div></div>').join(''):empty(t('مفيش نشاط لسه. أول ما تبدأ مشروع أو تستقبل عرض هتلاقي التحديثات هنا.','No activity yet. Project and offer updates will appear here.'));
+  }catch(error){
+    ['clientDashboardFreelancers','clientDashboardProjects','clientDashboardActivity'].forEach(id=>{const node=$(id);if(node)node.innerHTML=empty(escapeHtml(error.message));});
+  }
+}
+function setupClientDashboardSearch(){
+  const form=$('clientDashboardSearchForm'),input=$('clientDashboardSearch');
+  if(!form||form.dataset.bound==='true')return;
+  form.dataset.bound='true';
+  form.addEventListener('submit',event=>{event.preventDefault();const query=String(input?.value||'').trim();window.location.href='client-freelancers.html'+(query?'?q='+encodeURIComponent(query):'');});
+}
+if($('clientDashboardFreelancers')){
+  setupClientDashboardSearch();
+  document.addEventListener('ff:auth-verified',loadClientDashboard,{once:true});
+  document.addEventListener('ff:languagechange',loadClientDashboard);
 }
