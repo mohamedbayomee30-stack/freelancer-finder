@@ -406,6 +406,41 @@ ENGLISH_API_ERRORS_AR = {
 }
 
 
+def freelancer_profile_completion(profile: dict[str, Any] | None) -> int:
+    """Calculate a consistent 0-100 completion score for the freelancer dashboard."""
+    if not isinstance(profile, dict):
+        return 0
+
+    def filled(*values: Any) -> bool:
+        for value in values:
+            if isinstance(value, list):
+                if any(str(item).strip() for item in value):
+                    return True
+            elif value is not None and str(value).strip():
+                return True
+        return False
+
+    avatar = str(profile.get("avatar") or "").strip()
+    has_photo = avatar.startswith("data:image/") or bool(re.match(r"^https?://", avatar, re.I))
+    sections = (
+        (filled(profile.get("name")), 5),
+        (has_photo, 5),
+        (filled(profile.get("titleAr"), profile.get("titleEn"), profile.get("title")), 10),
+        (filled(profile.get("category")), 10),
+        (filled(profile.get("bioAr"), profile.get("bioEn"), profile.get("bio")), 10),
+        (filled(profile.get("skills")), 10),
+        (filled(profile.get("experienceAr"), profile.get("experienceEn"), profile.get("experience")), 10),
+        (filled(profile.get("tools")), 5),
+        (filled(profile.get("workSamples"), profile.get("portfolio")), 10),
+        (profile.get("hourlyRate", profile.get("rate")) is not None, 5),
+        (filled(profile.get("availabilityAr"), profile.get("availabilityEn"), profile.get("availability")), 5),
+        (filled(profile.get("workTypeAr"), profile.get("workTypeEn"), profile.get("workType")), 5),
+        (filled(profile.get("languages")), 5),
+        (filled(profile.get("responseTimeAr"), profile.get("responseTimeEn"), profile.get("responseTime")), 5),
+    )
+    return sum(weight for complete, weight in sections if complete)
+
+
 def create_app(data_dir: Path | None = None) -> FastAPI:
     db = JsonDatabase(data_dir or Path(os.getenv("DATA_DIR", str(ROOT / "data"))))
     sessions: dict[str, str] = {}
@@ -1413,6 +1448,34 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 db_user["avatar"] = avatar
         db.mutate(save)
         return {"success": True, "avatar": avatar}
+
+    @app.get("/api/freelancer/dashboard-summary")
+    async def freelancer_dashboard_summary(
+        authorization: str | None = Header(default=None),
+        x_session_token: str | None = Header(default=None),
+    ):
+        user = role_user(authorization, x_session_token, ("freelancer",))
+        data = db.snapshot()
+        user_id = user["id"]
+        profile = next((item for item in data["freelancers"] if item.get("userId") == user_id), None)
+        portfolio_count = sum(1 for item in data["freelancerPortfolioProjects"] if item.get("freelancerUserId") == user_id)
+        public_opportunities = sum(1 for item in data["projects"] if item.get("status") == "open")
+        direct_requests = sum(
+            1 for item in data["offers"]
+            if item.get("freelancerUserId") == user_id and item.get("status") == "new"
+        )
+        conversation_participants: set[str] = set()
+        for message in data["messages"]:
+            if message.get("fromId") == user_id and message.get("toId"):
+                conversation_participants.add(str(message["toId"]))
+            elif message.get("toId") == user_id and message.get("fromId"):
+                conversation_participants.add(str(message["fromId"]))
+        return {
+            "portfolioCount": portfolio_count,
+            "opportunitiesCount": public_opportunities + direct_requests,
+            "conversationsCount": len(conversation_participants),
+            "profileCompletion": freelancer_profile_completion(profile),
+        }
 
     @app.get("/api/freelancer/profile")
     async def get_freelancer_profile(
