@@ -65,6 +65,7 @@ class ApiRegressionTests(unittest.TestCase):
         client_dashboard_page = self.client.get("/client-dashboard.html")
         freelancers_page = self.client.get("/client-freelancers.html")
         public_profile_page = self.client.get("/freelancer-public-profile.html")
+        freelancer_home_page = self.client.get("/freelancer-profile.html")
         script_match = re.search(r'<script[^>]+src=["\']([^"\']+\.js)["\']', freelancers_page.text)
         styles_match = re.search(r'<link[^>]+href=["\']([^"\']+\.css)["\']', freelancers_page.text)
         self.assertIsNotNone(script_match, freelancers_page.text)
@@ -75,6 +76,7 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertEqual(client_dashboard_page.status_code, 200)
         self.assertEqual(freelancers_page.status_code, 200)
         self.assertEqual(public_profile_page.status_code, 200)
+        self.assertEqual(freelancer_home_page.status_code, 200)
         for control_id in ("freelancerSearch", "freelancerMinRating", "freelancerMinPrice", "freelancerMaxPrice", "freelancerSort", "liveFreelancerList"):
             self.assertIn(f'id="{control_id}"', client_dashboard_page.text)
         self.assertEqual(script.status_code, 200)
@@ -88,8 +90,10 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertIn('/api/reviews', script.text)
         self.assertIn('/api/freelancer/dashboard-summary', script.text)
         self.assertIn('.freelancer-quote-form', script.text)
-        self.assertIn('Available opportunities:', script.text)
-        self.assertIn('.ff-home-progress', styles.text)
+        self.assertIn('Saved answers:', script.text)
+        for control_id in ("ffFreelancerStatsToggle", "ffFreelancerStatsPanel", "ffHomeProfileAnswered"):
+            self.assertIn(f'id="{control_id}"', freelancer_home_page.text)
+        self.assertIn('.ff-home-stats-fab', styles.text)
         self.assertIn('.community-page .chat-widget', styles.text)
         self.assertIn('left:24px;right:auto', re.sub(r'\s+', '', styles.text))
         self.assertNotIn('AIza', script.text + styles.text)
