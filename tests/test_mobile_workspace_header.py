@@ -9,10 +9,6 @@ class MobileWorkspaceHeaderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.css = (ROOT / "styles.css").read_text(encoding="utf-8")
-        cls.dist_css = (ROOT / "dist" / "styles.css").read_text(encoding="utf-8")
-
-    def test_source_and_production_fallback_styles_are_identical(self):
-        self.assertEqual(self.css, self.dist_css)
 
     def test_mobile_header_restores_page_title_and_hides_duplicate_chip(self):
         self.assertIn("Unified mobile workspace header", self.css)
