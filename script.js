@@ -801,6 +801,7 @@ if(profileForm){
 }
 
 async function renderFreelancers() {
+ const searchParams=new URLSearchParams(location.search);const searchInput=$('freelancerSearch');if(searchInput&&searchParams.has('q')&&searchInput.dataset.queryApplied!=='true'){searchInput.value=searchParams.get('q')||'';searchInput.dataset.queryApplied='true';}
  const container=$('liveFreelancerList'); if(!container)return;
  container.innerHTML=`<div class="empty-state"><span class="empty-state-icon">👥</span><h3>${t('بنبحث عن المواهب المناسبة','Finding the right talent')}</h3><p>${t('جاري تحميل ملفات الفريلانسرز...','Loading freelancer profiles...')}</p></div>`;
  try {
