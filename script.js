@@ -1639,6 +1639,7 @@ function setupPremiumNeonEdges() {
   const selector = [
     '.ff-bottom-nav',
     '.ff-bottom-nav .nav-item > span:first-child',
+    '.ff-glass-drawer .nav-item > span:first-child',
     '.ff-added-shortcut-icon',
     '.stat-icon',
     '.ff-page-title-icon',
