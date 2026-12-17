@@ -662,9 +662,6 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertEqual(db_file.read_text(encoding="utf-8"), corrupt)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_freelancer_home_premium_dashboard_markup_and_assets(self):
         home = (ROOT / "freelancer-profile.html").read_text(encoding="utf-8")
         script = (ROOT / "script.js").read_text(encoding="utf-8")
@@ -680,3 +677,6 @@ if __name__ == "__main__":
         self.assertEqual(script, (ROOT / "dist" / "script.js").read_text(encoding="utf-8"))
         self.assertEqual(styles, (ROOT / "dist" / "styles.css").read_text(encoding="utf-8"))
         self.assertEqual(home, (ROOT / "dist" / "freelancer-profile.html").read_text(encoding="utf-8"))
+
+if __name__ == "__main__":
+    unittest.main()
