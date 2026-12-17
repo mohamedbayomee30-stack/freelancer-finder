@@ -1887,7 +1887,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                             replacement = body_tag[:-1] + ' class="ff-workspace-mode">'
                             html = html[:body_start] + replacement + html[body_end + 1:]
                 # Versioned assets bypass stale Safari/iOS CSS and module caches.
-                asset_version = "freelancer-presence-motion-20261217-01"
+                asset_version = "freelancer-mobile-workspace-shell-20261217-01"
                 html = re.sub(
                     r'((?:href|src)=["\'])/?(styles\.css|script\.js)(?:\?v=[^"\']*)?(["\'])',
                     lambda match: f'{match.group(1)}/{match.group(2)}?v={asset_version}{match.group(3)}',
