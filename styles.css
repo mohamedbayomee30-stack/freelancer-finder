@@ -3650,3 +3650,32 @@ body.ff-workspace-mode .community-group-icon::after { display:none!important;ani
   body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-runner,
   body.ff-workspace-mode .ff-neon-edge-svg .ff-edge-core { animation:none!important; }
 }
+
+
+/* The perimeter SVG also styles the authentication/header icon holders outside workspace mode. */
+.ff-neon-edge-host { position:relative; }
+.ff-neon-edge-host.ff-bottom-nav { position:fixed; }
+.ff-neon-edge-svg {
+  position:absolute;z-index:6;inset:0;width:100%;height:100%;
+  display:block;overflow:visible;pointer-events:none;border-radius:inherit;mix-blend-mode:screen;
+}
+.ff-neon-edge-svg path { fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round; }
+.ff-neon-edge-svg .ff-edge-rail { stroke-width:1.15;opacity:.54; }
+.ff-neon-edge-svg .ff-edge-glow {
+  stroke-width:7;opacity:.58;filter:drop-shadow(0 0 2.2px rgba(79,218,255,.7));
+  stroke-dasharray:var(--ff-edge-dash,42px) var(--ff-edge-gap,400px);
+  animation:ffPremiumNeonDash var(--ff-edge-duration,5s) linear infinite;
+}
+.ff-neon-edge-svg .ff-edge-runner {
+  stroke-width:2.35;opacity:.98;
+  stroke-dasharray:var(--ff-edge-dash,42px) var(--ff-edge-gap,400px);
+  animation:ffPremiumNeonDash var(--ff-edge-duration,5s) linear infinite;
+}
+.ff-neon-edge-svg .ff-edge-core {
+  stroke:#f8feff;stroke-width:1.05;opacity:.96;
+  stroke-dasharray:9px var(--ff-edge-core-gap,430px);
+  animation:ffPremiumNeonDash var(--ff-edge-duration,5s) linear infinite;
+}
+@media(prefers-reduced-motion:reduce) {
+  .ff-neon-edge-svg .ff-edge-glow,.ff-neon-edge-svg .ff-edge-runner,.ff-neon-edge-svg .ff-edge-core { animation:none!important; }
+}
