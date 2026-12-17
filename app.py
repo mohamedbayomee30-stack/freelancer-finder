@@ -365,6 +365,8 @@ ARABIC_API_ERRORS_EN = {
     "صيغة الإجابات غير صحيحة.": "The answers format is invalid.",
     "لا توجد إجابات صالحة للحفظ.": "There are no valid answers to save.",
     "أكمل ملفك المهني أولًا.": "Complete your professional profile first.",
+    "يمكنك تقييم الفريلانسر بعد اكتمال مشروع أو طلب تعاملت معه فقط.": "You can review a freelancer only after a project or request you worked on is completed.",
+    "لقد قيّمت هذا التعامل بالفعل.": "You have already reviewed this engagement.",
 }
 ENGLISH_API_ERRORS_AR = {
     "Unauthorized or invalid session": "جلسة الدخول غير صالحة. سجّل الدخول مرة أخرى.",
@@ -408,6 +410,8 @@ ENGLISH_API_ERRORS_AR = {
     "Reviews are only allowed for the freelancer on your completed project.": "يمكنك تقييم الفريلانسر الذي نفذ مشروعك المكتمل فقط.",
     "Rating must be between 1 and 5 and comment must be under 3000 characters.": "يجب أن يكون التقييم بين 1 و5، وألا يتجاوز التعليق 3000 حرف.",
     "You have already reviewed this project.": "لقد قيّمت هذا المشروع بالفعل.",
+    "You have already reviewed this engagement.": "لقد قيّمت هذا التعامل بالفعل.",
+    "You can review a freelancer only after a project or request you worked on is completed.": "يمكنك تقييم الفريلانسر بعد اكتمال مشروع أو طلب تعاملت معه فقط.",
     "Commission must be between 0 and 50 percent.": "يجب أن تتراوح العمولة بين 0 و50 بالمائة.",
     "Not found": "غير موجود.",
 }
@@ -1665,37 +1669,151 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         profile = public_freelancer(raw, locale)
         profile["reviewCount"] = len(reviews)
         profile["rating"] = round(sum(int(r.get("rating", 0)) for r in reviews) / len(reviews), 1) if reviews else 0
-        return {"freelancer": profile, "reviews": reviews}
+        public_reviews = [{
+            "id": item.get("id"),
+            "authorName": item.get("authorName") or "Client",
+            "rating": int(item.get("rating") or 0),
+            "comment": item.get("comment") or "",
+            "createdAt": item.get("createdAt") or "",
+            "engagementTitle": item.get("engagementTitle") or "",
+        } for item in reviews]
+        return {"freelancer": profile, "reviews": public_reviews}
+
+    @app.get("/api/freelancers/{freelancer_id}/review-eligibility")
+    async def freelancer_review_eligibility(
+        freelancer_id: str,
+        authorization: str | None = Header(default=None),
+        x_session_token: str | None = Header(default=None),
+    ):
+        user = role_user(authorization, x_session_token, ("client",))
+        data = db.snapshot()
+        freelancer = next((
+            item for item in data["freelancers"]
+            if (item.get("id") == freelancer_id or item.get("userId") == freelancer_id)
+            and item.get("profileComplete") is True
+        ), None)
+        if not freelancer:
+            fail(404, "Freelancer not found")
+        target_id = freelancer["userId"]
+        engagements = []
+        for project in data["projects"]:
+            if (
+                project.get("clientId") == user["id"]
+                and project.get("selectedFreelancerId") == target_id
+                and project.get("status") == "completed"
+            ):
+                already_reviewed = any(
+                    review.get("authorId") == user["id"]
+                    and review.get("targetUserId") == target_id
+                    and (
+                        review.get("projectId") == project.get("id")
+                        or (review.get("engagementType") == "project" and review.get("engagementId") == project.get("id"))
+                    )
+                    for review in data["reviews"]
+                )
+                if not already_reviewed:
+                    engagements.append({
+                        "id": project.get("id"), "type": "project",
+                        "title": project.get("title") or "Completed project",
+                        "createdAt": project.get("updatedAt") or project.get("createdAt") or "",
+                    })
+        for offer in data["offers"]:
+            if (
+                offer.get("clientId") == user["id"]
+                and offer.get("freelancerUserId") == target_id
+                and offer.get("status") == "completed"
+            ):
+                already_reviewed = any(
+                    review.get("authorId") == user["id"]
+                    and review.get("targetUserId") == target_id
+                    and (
+                        review.get("offerId") == offer.get("id")
+                        or (review.get("engagementType") == "offer" and review.get("engagementId") == offer.get("id"))
+                    )
+                    for review in data["reviews"]
+                )
+                if not already_reviewed:
+                    engagements.append({
+                        "id": offer.get("id"), "type": "offer",
+                        "title": offer.get("title") or "Completed request",
+                        "createdAt": offer.get("updatedAt") or offer.get("createdAt") or "",
+                    })
+        engagements.sort(key=lambda item: str(item.get("createdAt") or ""), reverse=True)
+        return {"engagements": engagements}
 
     @app.post("/api/reviews", status_code=201)
     async def create_review(request: Request, authorization: str | None = Header(default=None), x_session_token: str | None = Header(default=None)):
         user = role_user(authorization, x_session_token, ("client",))
         body = await body_dict(request)
-        project_id, target_id, rating, comment = (body.get(k) for k in ("projectId", "targetUserId", "rating", "comment"))
-        if not project_id or not target_id or not rating or not comment:
+        target_id = str(body.get("targetUserId") or "").strip()
+        engagement_type = str(body.get("engagementType") or ("project" if body.get("projectId") else "offer")).strip().lower()
+        engagement_id = str(body.get("engagementId") or body.get("projectId") or body.get("offerId") or "").strip()
+        rating, comment = body.get("rating"), str(body.get("comment") or "").strip()
+        if not engagement_id or not target_id or rating is None or not comment:
             fail(400, "Project, target user, rating, and comment are required")
+        if engagement_type not in ("project", "offer"):
+            fail(400, "يمكنك تقييم الفريلانسر بعد اكتمال مشروع أو طلب تعاملت معه فقط.")
         data = db.snapshot()
-        project = next((p for p in data["projects"] if p.get("id") == project_id), None)
-        if not project or project.get("clientId") != user["id"] or project.get("selectedFreelancerId") != target_id or project.get("status") != "completed":
-            fail(403, "Reviews are only allowed for the freelancer on your completed project.")
+        if engagement_type == "project":
+            engagement = next((item for item in data["projects"] if item.get("id") == engagement_id), None)
+            allowed = bool(
+                engagement and engagement.get("clientId") == user["id"]
+                and engagement.get("selectedFreelancerId") == target_id
+                and engagement.get("status") == "completed"
+            )
+        else:
+            engagement = next((item for item in data["offers"] if item.get("id") == engagement_id), None)
+            allowed = bool(
+                engagement and engagement.get("clientId") == user["id"]
+                and engagement.get("freelancerUserId") == target_id
+                and engagement.get("status") == "completed"
+            )
+        if not allowed:
+            fail(403, "يمكنك تقييم الفريلانسر بعد اكتمال مشروع أو طلب تعاملت معه فقط.")
+        engagement_title = str(engagement.get("title") or "").strip()
         try:
+            if isinstance(rating, bool):
+                raise ValueError
             rating_num = int(rating)
             if float(rating) != rating_num:
                 raise ValueError
         except (ValueError, TypeError):
             fail(400, "Rating must be between 1 and 5 and comment must be under 3000 characters.")
-        if not 1 <= rating_num <= 5 or len(str(comment)) > 3000:
+        if not 1 <= rating_num <= 5 or len(comment) > 3000:
             fail(400, "Rating must be between 1 and 5 and comment must be under 3000 characters.")
-        if any(r.get("projectId") == project_id and r.get("authorId") == user["id"] for r in data["reviews"]):
-            fail(409, "You have already reviewed this project.")
-        review = {"id": make_id("rev"), "projectId": project_id, "targetUserId": target_id, "authorId": user["id"],
-                  "authorName": user["name"], "rating": rating_num, "comment": str(comment).strip(), "createdAt": now_iso()}
+        review = {
+            "id": make_id("rev"),
+            "projectId": engagement_id if engagement_type == "project" else None,
+            "offerId": engagement_id if engagement_type == "offer" else None,
+            "engagementType": engagement_type,
+            "engagementId": engagement_id,
+            "engagementTitle": engagement_title,
+            "targetUserId": target_id,
+            "authorId": user["id"],
+            "authorName": user["name"],
+            "rating": rating_num,
+            "comment": comment,
+            "createdAt": now_iso(),
+        }
         def save(state):
+            already_reviewed = any(
+                item.get("authorId") == user["id"] and (
+                    item.get("projectId") == engagement_id
+                    if engagement_type == "project"
+                    else item.get("offerId") == engagement_id
+                )
+                for item in state["reviews"]
+            )
+            if already_reviewed:
+                fail(409, "لقد قيّمت هذا التعامل بالفعل.")
             state["reviews"].append(review)
-            profile = next((f for f in state["freelancers"] if f.get("userId") == target_id), None)
+            profile = next((item for item in state["freelancers"] if item.get("userId") == target_id), None)
             if profile:
-                reviews = [r for r in state["reviews"] if r.get("targetUserId") == target_id]
-                profile.update(rating=round(sum(r["rating"] for r in reviews) / len(reviews), 1), reviewCount=len(reviews))
+                reviews = [item for item in state["reviews"] if item.get("targetUserId") == target_id]
+                profile.update(
+                    rating=round(sum(int(item.get("rating") or 0) for item in reviews) / len(reviews), 1),
+                    reviewCount=len(reviews),
+                )
         db.mutate(save)
         return {"review": review}
 
@@ -1769,7 +1887,7 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                             replacement = body_tag[:-1] + ' class="ff-workspace-mode">'
                             html = html[:body_start] + replacement + html[body_end + 1:]
                 # Versioned assets bypass stale Safari/iOS CSS and module caches.
-                asset_version = "client-mobile-demo-20261217-02"
+                asset_version = "client-reviews-20261217-01"
                 html = re.sub(
                     r'((?:href|src)=["\'])/?(styles\.css|script\.js)(?:\?v=[^"\']*)?(["\'])',
                     lambda match: f'{match.group(1)}/{match.group(2)}?v={asset_version}{match.group(3)}',

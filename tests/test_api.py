@@ -93,6 +93,10 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertIn('data-freelancer-profile-link', script.text)
         self.assertIn('/api/freelancers/', script.text)
         self.assertIn('/api/reviews', script.text)
+        self.assertIn('/review-eligibility', script.text)
+        self.assertIn('data-review-rating', script.text)
+        self.assertIn('freelancerReviewForm', script.text)
+        self.assertIn('id="freelancerReviews"', public_profile_page.text)
         self.assertIn('/api/freelancer/dashboard-summary', script.text)
         self.assertIn('.freelancer-quote-form', script.text)
         self.assertIn('Saved answers:', script.text)
@@ -372,6 +376,11 @@ class ApiRegressionTests(unittest.TestCase):
             "projectId": project["id"], "targetUserId": freelancer["user"]["id"], "rating": 5, "comment": "Great work",
         })
         self.assertEqual(review_response.status_code, 201, review_response.text)
+        duplicate_project_review = self.client.post("/api/reviews", headers=self.auth(client_token), json={
+            "projectId": project["id"], "targetUserId": freelancer["user"]["id"],
+            "rating": 4, "comment": "Second review for the same project",
+        })
+        self.assertEqual(duplicate_project_review.status_code, 409)
         reviewed_profile = self.client.get(f"/api/freelancers/{freelancer['user']['id']}")
         self.assertEqual(reviewed_profile.status_code, 200, reviewed_profile.text)
         self.assertEqual(reviewed_profile.json()["freelancer"]["rating"], 5)
@@ -385,6 +394,80 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/transactions", headers=self.auth(client_token)).status_code, 403)
         self.assertEqual(self.client.put("/api/payments/config", headers=self.auth(client_token), json={
             "platformCommissionPercent": 99,
+        }).status_code, 403)
+
+    def test_clients_can_review_freelancers_after_completed_direct_offers(self):
+        client = self.register("client", "review-offer-client@example.com")
+        freelancer = self.register("freelancer", "review-offer-freelancer@example.com")
+        client_headers = self.auth(client["token"])
+        freelancer_headers = self.auth(freelancer["token"])
+        self.complete_profile(freelancer["token"])
+        freelancer_id = freelancer["user"]["id"]
+
+        pending = self.client.post("/api/offers", headers=client_headers, json={
+            "freelancerUserId": freelancer_id, "title": "Pending logo request",
+            "details": "This request is not completed yet.", "budget": 150,
+        })
+        self.assertEqual(pending.status_code, 201, pending.text)
+        pending_id = pending.json()["offer"]["id"]
+
+        completed = self.client.post("/api/offers", headers=client_headers, json={
+            "freelancerUserId": freelancer_id, "title": "Brand identity package",
+            "details": "Logo, color palette, and social templates.", "budget": 450,
+        })
+        self.assertEqual(completed.status_code, 201, completed.text)
+        offer_id = completed.json()["offer"]["id"]
+        self.assertEqual(self.client.get(
+            f"/api/freelancers/{freelancer_id}/review-eligibility", headers=client_headers,
+        ).json()["engagements"], [])
+
+        submitted = self.client.post(f"/api/offers/{offer_id}/submit-offer", headers=freelancer_headers, json={
+            "amount": 420, "deliveryDays": 7, "message": "I can deliver the full identity package.",
+        })
+        self.assertEqual(submitted.status_code, 200, submitted.text)
+        for status in ("accepted", "in_progress", "completed"):
+            changed = self.client.patch(f"/api/offers/{offer_id}", headers=client_headers, json={"status": status})
+            self.assertEqual(changed.status_code, 200, changed.text)
+
+        eligible = self.client.get(
+            f"/api/freelancers/{freelancer_id}/review-eligibility", headers=client_headers,
+        )
+        self.assertEqual(eligible.status_code, 200, eligible.text)
+        self.assertEqual(len(eligible.json()["engagements"]), 1)
+        self.assertEqual(eligible.json()["engagements"][0]["id"], offer_id)
+        self.assertEqual(eligible.json()["engagements"][0]["type"], "offer")
+        self.assertEqual(self.client.get(
+            f"/api/freelancers/{freelancer_id}/review-eligibility", headers=freelancer_headers,
+        ).status_code, 403)
+
+        review = self.client.post("/api/reviews", headers=client_headers, json={
+            "engagementType": "offer", "engagementId": offer_id, "targetUserId": freelancer_id,
+            "rating": 4, "comment": "Professional communication and a very good delivery.",
+        })
+        self.assertEqual(review.status_code, 201, review.text)
+        self.assertEqual(review.json()["review"]["offerId"], offer_id)
+        self.assertEqual(review.json()["review"]["engagementTitle"], "Brand identity package")
+        duplicate = self.client.post("/api/reviews", headers=client_headers, json={
+            "engagementType": "offer", "engagementId": offer_id,
+            "targetUserId": freelancer_id, "rating": 5, "comment": "Duplicate review",
+        })
+        self.assertEqual(duplicate.status_code, 409)
+        remaining = self.client.get(
+            f"/api/freelancers/{freelancer_id}/review-eligibility", headers=client_headers,
+        ).json()["engagements"]
+        self.assertEqual(remaining, [])
+        self.assertNotIn(pending_id, [item["id"] for item in remaining])
+
+        public_profile = self.client.get(f"/api/freelancers/{freelancer_id}")
+        self.assertEqual(public_profile.status_code, 200)
+        self.assertEqual(public_profile.json()["freelancer"]["rating"], 4)
+        self.assertEqual(public_profile.json()["freelancer"]["reviewCount"], 1)
+        self.assertEqual(public_profile.json()["reviews"][0]["comment"], "Professional communication and a very good delivery.")
+        self.assertNotIn("authorId", public_profile.json()["reviews"][0])
+        outsider = self.register("client", "review-offer-outsider@example.com")
+        self.assertEqual(self.client.post("/api/reviews", headers=self.auth(outsider["token"]), json={
+            "engagementType": "offer", "engagementId": offer_id,
+            "targetUserId": freelancer_id, "rating": 5, "comment": "Not my project",
         }).status_code, 403)
 
     def test_community_offers_and_private_messaging(self):

@@ -942,34 +942,78 @@ async function renderProfile(){
   const profileRating=ratingCount>0
    ? `<div class="profile-rating-summary"><span class="rating-stars">${'★'.repeat(Math.max(0,Math.min(5,Math.round(ratingValue))))}${'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(ratingValue))))}</span><strong>${ratingValue.toFixed(1)}/5</strong><small>(${ratingCount} ${t('تقييم','reviews')})</small></div>`
    : `<div class="profile-rating-summary freelancer-not-rated"><span class="rating-stars">☆☆☆☆☆</span><small>${t('لم يحصل على تقييمات بعد','Not rated yet')}</small></div>`;
-  host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span>${profileRating}</div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\/\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(profile.portfolio)}</a></p>`:''}${[[t('التخصص','Specialty'),'categoryDisplay'],[t('الخدمات','Services'),'services'],[t('الأدوات','Tools'),'tools'],[t('التعليم والشهادات','Education and certificates'),'education'],[t('نماذج الأعمال','Work samples'),'workSamples'],[t('نوع العمل المفضل','Preferred work type'),'workType'],[t('اللغات','Languages'),'languages'],[t('مستوى الإنجليزية','English level'),'englishLevel'],[t('الساعات الأسبوعية','Weekly hours'),'weeklyHours'],[t('طريقة التواصل','Communication preference'),'communicationPreference'],[t('وقت الرد','Response time'),'responseTime']].filter(([,key])=>profile[key]&&(Array.isArray(profile[key])?profile[key].length:true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">${t('تعديل بيانات الملف','Edit profile details')}</a></div>`:''}`;
+  host.innerHTML=`<div class="profile-top">${avatarMarkup(profile,profile.name,'avatar profile-avatar')}<div><h2>${escapeHtml(profile.name)}</h2><p class="muted">${escapeHtml(profile.title)} · ${escapeHtml(profile.experience)}</p><span class="rating">${Number(profile.rate).toLocaleString()} ${t('للمشروع/حسب الاتفاق','starting rate')}</span>${profileRating}</div></div><p class="profile-bio">${escapeHtml(profile.bio)}</p><div class="profile-tags">${escapeHtml(profile.skills)}</div><p><strong>${t('التوفر: ','Availability: ')}</strong>${escapeHtml(profile.availability||t('غير محدد','Not specified'))}</p>${profile.portfolio?`<p><strong>${t('معرض الأعمال: ','Portfolio: ')}</strong><a href="${/^https?:\/\//i.test(profile.portfolio)?escapeHtml(profile.portfolio):'#'}" target="_blank" rel="noopener noreferrer">${escapeHtml(profile.portfolio)}</a></p>`:''}${[[t('التخصص','Specialty'),'categoryDisplay'],[t('الخدمات','Services'),'services'],[t('الأدوات','Tools'),'tools'],[t('التعليم والشهادات','Education and certificates'),'education'],[t('نماذج الأعمال','Work samples'),'workSamples'],[t('نوع العمل المفضل','Preferred work type'),'workType'],[t('اللغات','Languages'),'languages'],[t('مستوى الإنجليزية','English level'),'englishLevel'],[t('الساعات الأسبوعية','Weekly hours'),'weeklyHours'],[t('طريقة التواصل','Communication preference'),'communicationPreference'],[t('وقت الرد','Response time'),'responseTime']].filter(([,key])=>profile[key]&&(Array.isArray(profile[key])?profile[key].length:true)).map(([label,key])=>`<p><strong>${label}: </strong>${escapeHtml(Array.isArray(profile[key])?profile[key].join('، '):profile[key])}</p>`).join('')}${user?.role==='client'?`<div class="live-item-actions profile-contact-actions"><button type="button" class="primary-btn request-freelancer" data-freelancer-user="${escapeHtml(profile.userId)}" data-freelancer-name="${escapeHtml(profile.name)}">${t('تقديم طلب','Send a request')}</button><button type="button" class="secondary-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}">${t('مراسلة','Message')}</button><button type="button" class="icon-btn start-conversation" data-other-user="${escapeHtml(profile.userId)}" data-other-name="${escapeHtml(profile.name)}" aria-label="${t('فتح الشات','Open chat')}" title="${t('فتح الشات','Open chat')}">💬</button><a class="secondary-btn" href="#freelancerReviews">${t('التقييمات','Reviews')}</a></div>`:user?.role==='freelancer'?`<div class="live-item-actions"><a class="primary-btn" href="freelancer-onboarding.html">${t('تعديل بيانات الملف','Edit profile details')}</a></div>`:''}`;
   const reviewsHost=$('freelancerReviews');
   if(reviewsHost){
    const sortedReviews=profileReviews.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
-   let eligibleProjects=[];
+   let eligibleEngagements=[];
+   let eligibilityError='';
    if(user?.role==='client'&&id){
     try{
-     const {projects=[]}=await api('/api/projects?status=completed');
-     eligibleProjects=projects.filter(project=>project.status==='completed'&&project.selectedFreelancerId===profile.userId&&!profileReviews.some(review=>review.projectId===project.id&&review.authorId===user.id));
-    }catch(error){console.warn('Could not load completed projects for reviews.',error);}
+     const result=await api(`/api/freelancers/${encodeURIComponent(id)}/review-eligibility`);
+     eligibleEngagements=Array.isArray(result.engagements)?result.engagements:[];
+    }catch(error){
+     eligibilityError=error.message||t('تعذر التحقق من أهلية التقييم الآن.','Could not check review eligibility right now.');
+     console.warn('Could not load completed engagements for reviews.',error);
+    }
    }
    const reviewCards=sortedReviews.length?sortedReviews.map(review=>{
     const score=Math.max(0,Math.min(5,Number(review.rating)||0));
     const stars='★'.repeat(score)+'☆'.repeat(5-score);
     const date=review.createdAt?new Date(review.createdAt).toLocaleDateString(currentLanguage==='ar'?'ar-EG':'en-US'):'';
-    return `<article class="freelancer-review-card"><div class="freelancer-review-head"><strong>${escapeHtml(review.authorName||t('عميل','Client'))}</strong><span class="rating-stars">${stars}</span><b>${score}/5</b></div><p>${escapeHtml(review.comment||'')}</p><small>${escapeHtml(date)}</small></article>`;
-   }).join(''):`<div class="empty-state compact"><span class="empty-state-icon">⭐</span><strong>${t('لا توجد تقييمات حتى الآن','No reviews yet')}</strong><p>${t('ستظهر هنا تقييمات العملاء بعد اكتمال المشاريع.','Client reviews will appear here after completed projects.')}</p></div>`;
-   const reviewForm=eligibleProjects.length?`<form id="freelancerReviewForm" class="freelancer-review-form"><h3>${t('أضف تقييمك','Add your review')}</h3><div class="field"><label for="reviewProjectId">${t('المشروع المكتمل','Completed project')}</label><select id="reviewProjectId" name="projectId" required>${eligibleProjects.map(project=>`<option value="${escapeHtml(project.id)}">${escapeHtml(project.title||t('مشروع','Project'))}</option>`).join('')}</select></div><div class="field"><label for="reviewRating">${t('التقييم','Rating')}</label><select id="reviewRating" name="rating" required><option value="5">★★★★★ 5/5</option><option value="4">★★★★☆ 4/5</option><option value="3">★★★☆☆ 3/5</option><option value="2">★★☆☆☆ 2/5</option><option value="1">★☆☆☆☆ 1/5</option></select></div><div class="field"><label for="reviewComment">${t('تعليقك','Your comment')}</label><textarea id="reviewComment" name="comment" rows="3" maxlength="3000" required placeholder="${t('اكتب تجربتك مع الفريلانسر...','Describe your experience with this freelancer...')}"></textarea></div><button type="submit" class="primary-btn">${t('إرسال التقييم','Submit review')}</button></form>`:'';
-   reviewsHost.innerHTML=`<div class="freelancer-reviews-summary"><strong>${ratingCount>0?ratingValue.toFixed(1):'—'}/5</strong><span class="rating-stars">${ratingCount>0?'★'.repeat(Math.max(0,Math.min(5,Math.round(ratingValue))))+'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(ratingValue)))):'☆☆☆☆☆'}</span><small>${ratingCount} ${t('تقييم','reviews')}</small></div><div class="freelancer-reviews-list">${reviewCards}</div>${reviewForm}`;
+    const engagement=review.engagementTitle?`<small class="freelancer-review-engagement">${t('التعامل: ','Engagement: ')}${escapeHtml(review.engagementTitle)}</small>`:'';
+    return `<article class="freelancer-review-card"><div class="freelancer-review-head"><strong>${escapeHtml(review.authorName||t('عميل','Client'))}</strong><span class="rating-stars">${stars}</span><b>${score}/5</b></div><p>${escapeHtml(review.comment||'')}</p>${engagement}<small>${escapeHtml(date)}</small></article>`;
+   }).join(''):`<div class="empty-state compact"><span class="empty-state-icon">⭐</span><strong>${t('لا توجد تقييمات حتى الآن','No reviews yet')}</strong><p>${t('ستظهر هنا آراء العملاء بعد اكتمال تعاملاتهم مع الفريلانسر.','Client feedback will appear here after they complete work with this freelancer.')}</p></div>`;
+   const eligibilityNote=eligibilityError
+    ? `<p class="freelancer-review-note">${escapeHtml(eligibilityError)}</p>`
+    : user?.role==='client'&&!eligibleEngagements.length
+     ? `<p class="freelancer-review-note">${t('يمكنك التقييم بعد اكتمال مشروع أو طلب تعاملت فيه مع الفريلانسر.','You can leave a review after completing a project or request with this freelancer.')}</p>`
+     : '';
+   const reviewForm=eligibleEngagements.length?`<form id="freelancerReviewForm" class="freelancer-review-form"><h3>${t('قيّم تجربتك مع الفريلانسر','Review your experience')}</h3><div class="field"><label for="reviewEngagementId">${t('اختار التعامل المكتمل','Choose the completed engagement')}</label><select id="reviewEngagementId" name="engagementId" required>${eligibleEngagements.map(item=>`<option value="${escapeHtml(item.id)}" data-engagement-type="${escapeHtml(item.type)}">${escapeHtml(item.title||t('تعامل مكتمل','Completed engagement'))} · ${item.type==='offer'?t('طلب مباشر','Direct request'):t('مشروع','Project')}</option>`).join('')}</select></div><div class="field"><label>${t('تقييمك من 5 نجوم','Your rating out of 5 stars')}</label><div class="freelancer-review-star-picker" role="radiogroup" aria-label="${t('اختر تقييمًا من نجمة إلى خمس نجوم','Choose one to five stars')}" data-review-star-picker>${[1,2,3,4,5].map(score=>`<button type="button" class="freelancer-review-star ${score<=5?'is-selected':''}" role="radio" aria-checked="${score===5?'true':'false'}" aria-label="${score} ${t('من 5 نجوم','out of 5 stars')}" data-review-rating="${score}" tabindex="${score===5?'0':'-1'}">★</button>`).join('')}</div><input type="hidden" name="rating" value="5"></div><div class="field"><label for="reviewComment">${t('اكتب تعليقك عن التعامل','Write a comment about the experience')}</label><textarea id="reviewComment" name="comment" rows="4" maxlength="3000" required placeholder="${t('احكيلنا عن جودة الشغل، الالتزام، والتواصل مع الفريلانسر...','Share your experience with work quality, reliability, and communication...')}"></textarea></div><button type="submit" class="primary-btn">${t('إرسال التقييم','Submit review')}</button></form>`:'';
+   reviewsHost.innerHTML=`<div class="freelancer-reviews-summary"><strong>${ratingCount>0?ratingValue.toFixed(1):'—'}/5</strong><span class="rating-stars">${ratingCount>0?'★'.repeat(Math.max(0,Math.min(5,Math.round(ratingValue))))+'☆'.repeat(5-Math.max(0,Math.min(5,Math.round(ratingValue)))):'☆☆☆☆☆'}</span><small>${ratingCount} ${t('تقييم','reviews')}</small></div><div class="freelancer-reviews-list">${reviewCards}</div>${eligibilityNote}${reviewForm}`;
    const reviewFormNode=$('freelancerReviewForm');
-   if(reviewFormNode)reviewFormNode.addEventListener('submit',async event=>{
-    event.preventDefault();
-    const button=reviewFormNode.querySelector('[type="submit"]');button.disabled=true;
-    const payload={projectId:reviewFormNode.elements.projectId.value,targetUserId:profile.userId,rating:Number(reviewFormNode.elements.rating.value),comment:reviewFormNode.elements.comment.value.trim()};
-    try{await api('/api/reviews',{method:'POST',body:JSON.stringify(payload)});notify(t('شكرًا لك! تم حفظ تقييمك.','Thank you! Your review has been saved.'),'success');await renderProfile();}
-    catch(error){notify(error.message);}
-    finally{if(button.isConnected)button.disabled=false;}
-   });
+   if(reviewFormNode){
+    const ratingInput=reviewFormNode.elements.rating;
+    const ratingButtons=[...reviewFormNode.querySelectorAll('[data-review-rating]')];
+    const setReviewRating=value=>{
+     const score=Math.max(1,Math.min(5,Number(value)||5));
+     ratingInput.value=String(score);
+     ratingButtons.forEach(button=>{
+      const buttonScore=Number(button.dataset.reviewRating);
+      button.classList.toggle('is-selected',buttonScore<=score);
+      button.setAttribute('aria-checked',String(buttonScore===score));
+      button.tabIndex=buttonScore===score?0:-1;
+     });
+    };
+    ratingButtons.forEach(button=>button.addEventListener('click',()=>setReviewRating(button.dataset.reviewRating)));
+    const ratingPicker=reviewFormNode.querySelector('[data-review-star-picker]');
+    ratingPicker?.addEventListener('keydown',event=>{
+     if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+     event.preventDefault();
+     const current=Number(ratingInput.value)||5;
+     const next=event.key==='Home'?1:event.key==='End'?5:Math.max(1,Math.min(5,current+(event.key==='ArrowRight'?1:-1)));
+     setReviewRating(next);
+     ratingButtons.find(button=>Number(button.dataset.reviewRating)===next)?.focus();
+    });
+    reviewFormNode.addEventListener('submit',async event=>{
+     event.preventDefault();
+     const button=reviewFormNode.querySelector('[type="submit"]');button.disabled=true;
+     const selected=reviewFormNode.elements.engagementId.selectedOptions[0];
+     const payload={
+      engagementType:selected?.dataset.engagementType||'project',
+      engagementId:reviewFormNode.elements.engagementId.value,
+      targetUserId:profile.userId,
+      rating:Number(ratingInput.value),
+      comment:reviewFormNode.elements.comment.value.trim()
+     };
+     try{
+      await api('/api/reviews',{method:'POST',body:JSON.stringify(payload)});
+      notify(t('شكرًا لك! تم حفظ تقييمك.','Thank you! Your review has been saved.'),'success');
+      await renderProfile();
+     }catch(error){notify(error.message);}
+     finally{if(button.isConnected)button.disabled=false;}
+    });
+   }
   }
  }catch(error){
   host.innerHTML=`<div class="empty-state"><p>${escapeHtml(error.message)}</p><a class="secondary-btn" href="client-freelancers.html">${t('العودة لقائمة المستقلين','Back to freelancers')}</a></div>`;
