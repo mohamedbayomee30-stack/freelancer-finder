@@ -3594,3 +3594,14 @@ body.ff-workspace-mode .community-group-icon{position:relative;isolation:isolate
   body.ff-workspace-mode .community-tool-button::after,
   body.ff-workspace-mode .community-group-icon::after{animation:none!important}
 }
+
+/* Keep the moving icon highlight anchored to the icon holder, with no auto-inset reset. */
+body.ff-workspace-mode .ff-bottom-nav .nav-item>span:first-child::after,
+body.ff-workspace-mode .ff-added-shortcut-icon::after,
+body.ff-workspace-mode .stat-icon::after,
+body.ff-workspace-mode .ff-page-title-icon::after,
+body.ff-workspace-mode .community-tool-button::after,
+body.ff-workspace-mode .community-group-icon::after{
+  left:0!important;top:-2px!important;right:auto!important;bottom:auto!important;
+  inset:auto!important;
+}
