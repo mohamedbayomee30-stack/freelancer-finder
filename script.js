@@ -711,9 +711,11 @@ if (onboardingForm) {
         onboardName: 'name', onboardSpecialty: 'category', onboardServices: 'services',
         onboardExperience: currentLanguage === 'en' ? 'experienceEn' : 'experienceAr', onboardSkills: 'skills', onboardTools: 'tools',
         onboardPortfolio: 'portfolio',
-        onboardSamples: 'workSamples', onboardBio: currentLanguage === 'en' ? 'bioEn' : 'bioAr', onboardWorkType: 'workType',
-        onboardRate: 'hourlyRate', onboardAvailability: 'availability', onboardHours: 'weeklyHours',
-        onboardLanguages: 'languages', onboardResponse: currentLanguage === 'en' ? 'responseTimeEn' : 'responseTimeAr', onboardCommunication: 'communicationPreference'
+        onboardSamples: 'workSamples', onboardBio: currentLanguage === 'en' ? 'bioEn' : 'bioAr',
+        onboardWorkType: currentLanguage === 'en' ? 'workTypeEn' : 'workTypeAr',
+        onboardRate: 'hourlyRate', onboardAvailability: currentLanguage === 'en' ? 'availabilityEn' : 'availabilityAr', onboardHours: 'weeklyHours',
+        onboardLanguages: 'languages', onboardResponse: currentLanguage === 'en' ? 'responseTimeEn' : 'responseTimeAr',
+        onboardCommunication: currentLanguage === 'en' ? 'communicationPreferenceEn' : 'communicationPreferenceAr'
       };
       Object.entries(map).forEach(([id, key]) => {
         const el = $(id);
