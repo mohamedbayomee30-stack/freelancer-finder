@@ -767,6 +767,15 @@ html[dir="ltr"] .ff-added-arrow{transform:scaleX(-1)}
 .freelancer-review-form h3{margin:0;font-size:1rem}
 .freelancer-review-form .field{margin:0}
 .freelancer-review-form select,.freelancer-review-form textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;color:var(--text);background:var(--card);font:inherit}
+.freelancer-review-form textarea{resize:vertical;min-height:112px;line-height:1.7}
+.freelancer-review-star-picker{display:flex;align-items:center;gap:5px;direction:ltr;width:max-content;max-width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:13px;background:var(--bg-soft)}
+.freelancer-review-star{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:9px;background:transparent;color:#9aa7b8;font-size:1.75rem;line-height:1;cursor:pointer;transition:transform .15s,color .15s,background .15s}
+.freelancer-review-star:hover{transform:translateY(-2px);color:#e5a000}
+.freelancer-review-star.is-selected{color:#e5a000;background:rgba(229,160,0,.12)}
+.freelancer-review-star:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.freelancer-review-note{margin:14px 0 0;padding:11px 13px;border:1px dashed var(--border);border-radius:11px;color:var(--muted);font-size:.84rem;line-height:1.7}
+.freelancer-review-engagement{display:block;color:var(--muted);font-size:.78rem}
+@media(max-width:520px){.freelancer-review-star{width:34px;height:36px;font-size:1.55rem}.freelancer-review-form{padding-top:14px}}
 @media(max-width:900px){.freelancer-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.freelancer-filter-grid{grid-template-columns:1fr}.freelancer-meta{align-items:flex-start!important;flex-direction:column!important}}
 
