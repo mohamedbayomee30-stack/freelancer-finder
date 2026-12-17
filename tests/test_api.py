@@ -153,9 +153,10 @@ class ApiRegressionTests(unittest.TestCase):
             "profileQuestionsTotal": 60,
             "profileCompletion": 50,
         })
-        self.assertEqual(response.json()["portfolioPreview"], [])
-        self.assertEqual(response.json()["latestOpportunities"], [{}])
-        self.assertEqual(len(response.json()["recentActivity"]), 2)
+        self.assertEqual(len(response.json()["portfolioPreview"]), 2)
+        self.assertEqual(len(response.json()["latestOpportunities"]), 1)
+        self.assertEqual(response.json()["latestOpportunities"][0]["id"], "open-one")
+        self.assertEqual(len(response.json()["recentActivity"]), 4)
         self.assertEqual(response.json()["completedProjects"], 0)
         self.assertEqual(response.json()["reviewCount"], 0)
 
