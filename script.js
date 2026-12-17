@@ -1407,9 +1407,14 @@ async function renderLiveOffers({force = false} = {}){
   // The 15-second background refresh must never replace an offer form while
   // the freelancer is typing; doing so discards all three unsent fields.
   const activeElement = document.activeElement;
-  const editingQuote = [...host.querySelectorAll('.freelancer-quote-form')]
-    .some(form => activeElement && form.contains(activeElement));
-  if (editingQuote && !force) return;
+  const quoteForms = [...host.querySelectorAll('.freelancer-quote-form')];
+  const editingQuote = quoteForms.some(form => activeElement && form.contains(activeElement));
+  const hasQuoteDraft = quoteForms.some(form =>
+    ['amount', 'deliveryDays', 'message'].some(name =>
+      String(form.elements.namedItem(name)?.value || '').trim() !== ''
+    )
+  );
+  if ((editingQuote || hasQuoteDraft) && !force) return;
   try {
     const {offers=[]}=await api('/api/offers');
     if(!offers.length){host.innerHTML=`<div class="empty-state compact"><p>${t('لا توجد طلبات أو عروض حتى الآن.','There are no requests or offers yet.')}</p></div>`;return;}
