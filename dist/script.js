@@ -1484,6 +1484,9 @@ function enhanceWorkspaceWelcomeArt(rootNode = document) {
   if (rootNode?.nodeType === 1 && rootNode.matches?.('.ff-added-welcome')) panels.push(rootNode);
   rootNode?.querySelectorAll?.('.ff-added-welcome').forEach(panel => panels.push(panel));
   panels.forEach(panel => {
+    const copy = panel.querySelector('.ff-added-welcome-copy');
+    const actions = panel.querySelector('.ff-added-actions');
+    if (copy && actions && actions.parentElement !== copy) copy.appendChild(actions);
     if (panel.querySelector('.ff-welcome-art')) return;
     const art = document.createElement('div');
     art.className = 'ff-welcome-art';
