@@ -1472,13 +1472,47 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
                 conversation_participants.add(str(message["toId"]))
             elif message.get("toId") == user_id and message.get("fromId"):
                 conversation_participants.add(str(message["fromId"]))
+
+        portfolio_items = [item for item in data["freelancerPortfolioProjects"] if item.get("freelancerUserId") == user_id]
+        portfolio_preview = [
+            {"id": item.get("id"), "title": item.get("title") or "", "category": item.get("category") or "",
+             "link": item.get("link") or "", "createdAt": item.get("createdAt") or ""}
+            for item in sorted(portfolio_items, key=lambda item: str(item.get("createdAt") or ""), reverse=True)[:3]
+        ]
+        latest_opportunities = [
+            short_project(project) for project in sorted(
+                (item for item in data["projects"] if item.get("status") == "open"),
+                key=lambda item: str(item.get("createdAt") or ""), reverse=True,
+            )[:4]
+        ]
+        activity = []
+        for message in data["messages"]:
+            if message.get("fromId") == user_id or message.get("toId") == user_id:
+                activity.append({"type": "message", "title": message.get("senderName") or "", "createdAt": message.get("createdAt") or ""})
+        for offer in data["offers"]:
+            if offer.get("freelancerUserId") == user_id:
+                activity.append({"type": "offer", "title": offer.get("title") or "", "status": offer.get("status") or "", "createdAt": offer.get("createdAt") or ""})
+        for item in portfolio_items:
+            activity.append({"type": "portfolio", "title": item.get("title") or "", "createdAt": item.get("createdAt") or ""})
+        activity.sort(key=lambda item: str(item.get("createdAt") or ""), reverse=True)
+        answered = profile_questions_answered(profile)
+        completion = freelancer_profile_completion(profile)
+        completed_projects = int((profile or {}).get("completedProjects") or 0)
+        rating = float((profile or {}).get("rating") or 0)
+        review_count = int((profile or {}).get("reviewCount") or 0)
         return {
             "portfolioCount": portfolio_count,
             "opportunitiesCount": public_opportunities + direct_requests,
             "conversationsCount": len(conversation_participants),
-            "profileQuestionsAnswered": profile_questions_answered(profile),
+            "profileQuestionsAnswered": answered,
             "profileQuestionsTotal": PROFILE_QUESTION_TOTAL,
-            "profileCompletion": freelancer_profile_completion(profile),
+            "profileCompletion": completion,
+            "portfolioPreview": portfolio_preview,
+            "latestOpportunities": latest_opportunities,
+            "recentActivity": activity[:6],
+            "completedProjects": completed_projects,
+            "rating": rating,
+            "reviewCount": review_count,
         }
 
     @app.get("/api/freelancer/profile")
