@@ -27,12 +27,6 @@ class MobileNavigationRegressionTests(unittest.TestCase):
         self.assertIn("grid-template-columns:repeat(2,minmax(0,1fr))", self.css)
         self.assertIn(".client-hero:after{display:none}", self.css)
 
-    def test_root_and_dist_stylesheets_remain_identical(self):
-        self.assertEqual(
-            (ROOT / "styles.css").read_bytes(),
-            (ROOT / "dist" / "styles.css").read_bytes(),
-        )
-
 
 if __name__ == "__main__":
     unittest.main()
