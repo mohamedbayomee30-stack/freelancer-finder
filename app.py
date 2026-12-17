@@ -1412,11 +1412,17 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
         return {"success": True, "avatar": avatar}
 
     @app.get("/api/freelancer/profile")
-    async def get_freelancer_profile(authorization: str | None = Header(default=None), x_session_token: str | None = Header(default=None)):
+    async def get_freelancer_profile(
+        authorization: str | None = Header(default=None),
+        x_session_token: str | None = Header(default=None),
+        accept_language: str | None = Header(default=None),
+    ):
         user = required_user(authorization, x_session_token)
         if user["role"] != "freelancer":
             fail(403, "هذه الصفحة مخصصة للفريلانسر.")
-        profile = next((f for f in db.snapshot()["freelancers"] if f.get("userId") == user["id"]), None)
+        raw_profile = next((f for f in db.snapshot()["freelancers"] if f.get("userId") == user["id"]), None)
+        locale = normalize_language(accept_language)
+        profile = public_freelancer(raw_profile, locale) if raw_profile else None
         return {"profile": profile, "onboardingCompleted": bool(profile and profile.get("profileComplete"))}
 
     @app.post("/api/freelancer/profile")
