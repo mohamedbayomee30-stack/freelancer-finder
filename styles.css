@@ -2299,3 +2299,28 @@ body.ff-workspace-mode .ff-page-title-icon{font-size:1.1rem;filter:drop-shadow(0
   body.ff-workspace-mode .sidebar.ff-glass-drawer{width:min(300px,88vw);padding-top:20px}
   body.ff-workspace-mode .ff-page-title-chip{max-width:34vw;padding:6px 8px;font-size:.68rem}
 }
+
+/* Align the glass drawer with the top-right menu trigger in the RTL workspace. */
+body.ff-workspace-mode .sidebar.ff-glass-drawer{
+  inset:0 0 0 auto!important;
+  left:auto!important;right:0!important;
+  border-radius:26px 0 0 26px!important;
+  transform:translateX(110%)!important;
+  box-shadow:-22px 0 68px rgba(15,23,42,.2),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+body.ff-workspace-mode.ff-menu-open .sidebar.ff-glass-drawer{
+  transform:translateX(0)!important;
+}
+
+/* The menu glyph uses one SVG stroke so all three bars share the exact same color and weight. */
+body.ff-workspace-mode .ff-menu-toggle{
+  display:grid;place-items:center;align-content:initial;justify-items:initial;
+  color:#1d4ed8!important;
+}
+body.ff-workspace-mode .ff-menu-toggle svg{
+  display:block;width:22px;height:22px;overflow:visible;
+}
+body.ff-workspace-mode .ff-menu-toggle svg path{
+  fill:none;stroke:currentColor;stroke-width:2.15;stroke-linecap:round;stroke-linejoin:round;
+}
+body.ff-workspace-mode .ff-menu-toggle span{display:none!important}

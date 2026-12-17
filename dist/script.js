@@ -1531,7 +1531,7 @@ function setupWorkspaceNavigation() {
   menu.setAttribute('aria-label', t('فتح القائمة', 'Open menu'));
   menu.setAttribute('aria-controls', drawer.id);
   menu.setAttribute('aria-expanded', 'false');
-  menu.innerHTML = '<span></span><span></span><span></span>';
+  menu.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6.5H20M4 12H20M4 17.5H20" /></svg>';
   if (tools) tools.prepend(menu);
   else if (topbar) topbar.prepend(menu);
   else document.querySelector('.main-content')?.prepend(menu);
