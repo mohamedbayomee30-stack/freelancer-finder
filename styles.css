@@ -2655,3 +2655,570 @@ body.ff-workspace-mode .ff-art--shield .ff-art-shield-check{stroke:#d7ffef;strok
   body.ff-workspace-mode .ff-3d-glyph .ff-art *,
   body.ff-workspace-mode .ff-3d-glyph .ff-art{animation:none!important}
 }
+
+
+/* ===== Layout repair: stable spacing, legible themes, and glass-edge lighting ===== */
+@property --ff-edge-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Keep the original icon box dimensions; the SVG artwork must never push its neighbours. */
+body.ff-workspace-mode .ff-3d-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden !important;
+  isolation: isolate;
+  transform: none !important;
+  perspective: none;
+}
+body.ff-workspace-mode .ff-3d-icon::before,
+body.ff-workspace-mode .ff-3d-icon::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+body.ff-workspace-mode .ff-3d-icon > .ff-3d-glyph {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  transform: none !important;
+  animation: none !important;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.22));
+  line-height: 1;
+}
+body.ff-workspace-mode .ff-3d-glyph > .ff-art {
+  display: block;
+  width: 86%;
+  height: 86%;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: visible;
+}
+body.ff-workspace-mode .ff-added-shortcut-icon,
+body.ff-workspace-mode .stat-icon,
+body.ff-workspace-mode .ff-page-title-icon,
+body.ff-workspace-mode .side-nav .nav-item > span:first-child,
+body.ff-workspace-mode .ff-bottom-nav .nav-item > span:first-child,
+body.ff-workspace-mode .community-tool-button,
+body.ff-workspace-mode .community-compose-avatar,
+body.ff-workspace-mode .community-group-icon,
+body.ff-workspace-mode .community-rail-btn > span:first-child {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+body.ff-workspace-mode .ff-added-shortcut-icon > .ff-3d-glyph { font-size: inherit; }
+body.ff-workspace-mode .ff-bottom-nav .nav-item > span:first-child > .ff-3d-glyph,
+body.ff-workspace-mode .ff-glass-drawer .nav-item > span:first-child > .ff-3d-glyph {
+  font-size: inherit;
+}
+
+/* The moving white highlight belongs to the large glass surfaces, not to every icon. */
+body.ff-workspace-mode .ff-glass-surface {
+  position: relative;
+  isolation: isolate;
+}
+body.ff-workspace-mode .ff-glass-edge {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: block;
+  padding: 1.15px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .72;
+  background: linear-gradient(145deg, rgba(255,255,255,.42), rgba(255,255,255,.06));
+  background: conic-gradient(
+    from var(--ff-edge-angle, 0deg),
+    transparent 0deg 274deg,
+    rgba(255,255,255,.10) 292deg,
+    rgba(255,255,255,.94) 310deg,
+    rgba(215,248,255,.96) 320deg,
+    rgba(255,255,255,.18) 333deg,
+    transparent 349deg 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 3px rgba(225,246,255,.18));
+  animation: ffGlassEdgeSweep 7.5s linear infinite;
+}
+@keyframes ffGlassEdgeSweep {
+  to { --ff-edge-angle: 360deg; }
+}
+
+/* Remove the old broad white wash across shortcut cards: retain the edge-only sweep. */
+body.ff-workspace-mode .ff-added-shortcut::after {
+  content: none !important;
+}
+
+/* Mobile header: put brand and controls in separate grid cells instead of overlapping absolute layers. */
+@media (max-width: 700px) {
+  body.ff-workspace-mode .main-content {
+    width: 100%;
+    min-width: 0;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 14px
+      calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.ff-workspace-mode .topbar {
+    position: relative;
+    display: grid !important;
+    grid-template-rows: auto;
+    align-items: center;
+    gap: 10px;
+    min-height: 0 !important;
+    margin: 0 0 18px;
+    padding: 0 !important;
+  }
+  :root[dir="rtl"] body.ff-workspace-mode .topbar {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "tools brand";
+  }
+  :root[dir="ltr"] body.ff-workspace-mode .topbar {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas: "brand tools";
+  }
+  body.ff-workspace-mode .topbar > .ff-mobile-brand {
+    position: static !important;
+    inset: auto !important;
+    grid-area: brand;
+    display: inline-flex !important;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    overflow: hidden;
+    justify-self: start;
+    color: #f4f8ff;
+    font-size: .78rem;
+    font-weight: 850;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  :root[dir="rtl"] body.ff-workspace-mode .topbar > .ff-mobile-brand { justify-self: end; }
+  :root[dir="ltr"] body.ff-workspace-mode .topbar > .ff-mobile-brand { justify-self: start; }
+  body.ff-workspace-mode .ff-mobile-brand strong {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    color: #f4f8ff;
+    text-overflow: ellipsis;
+  }
+  body.ff-workspace-mode .ff-mobile-brand-mark {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 12px;
+    font-size: 1.06rem;
+  }
+  body.ff-workspace-mode .topbar > .page-tools {
+    position: static !important;
+    inset: auto !important;
+    grid-area: tools;
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    width: max-content;
+    max-width: 100% !important;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 4px;
+    border: 1px solid rgba(148,190,245,.22);
+    border-radius: 15px;
+    background: rgba(17,31,51,.58);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+  }
+  body.ff-workspace-mode .topbar > .page-tools > * { flex: 0 0 auto; }
+  body.ff-workspace-mode .topbar > .page-tools .ff-menu-toggle,
+  body.ff-workspace-mode .topbar > .page-tools [data-theme-toggle] {
+    width: 37px !important;
+    height: 37px !important;
+    min-width: 37px;
+    flex-basis: 37px !important;
+    border-radius: 11px;
+    padding: 0;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .ff-menu-toggle svg {
+    width: 20px;
+    height: 20px;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .lang-switch {
+    gap: 1px;
+    padding: 2px;
+    border-radius: 11px;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .lang-btn {
+    min-width: 27px;
+    padding: 6px 5px;
+    font-size: .69rem;
+    line-height: 1;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .ff-page-title-chip {
+    display: none !important;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .community-create-group-shortcut {
+    display: inline-grid !important;
+    place-items: center;
+    width: 34px;
+    height: 37px;
+    min-width: 34px;
+    flex: 0 0 34px;
+    overflow: hidden;
+    padding: 0 !important;
+    border-radius: 11px;
+    font-size: 0 !important;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .community-create-group-shortcut > span:first-child {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .community-create-group-shortcut > span:nth-child(2) {
+    display: none !important;
+  }
+
+  /* One card per row, with fixed icon/arrow columns and a flexible text column. */
+  body.ff-workspace-mode .ff-added-shortcuts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 11px;
+    width: 100%;
+    margin-top: 14px;
+  }
+  body.ff-workspace-mode .ff-added-shortcut {
+    display: grid !important;
+    grid-template-columns: 50px minmax(0, 1fr) 18px;
+    align-items: center;
+    column-gap: 11px;
+    width: 100%;
+    min-width: 0;
+    min-height: 88px;
+    padding: 12px !important;
+    border-radius: 18px !important;
+    text-align: start;
+  }
+  body.ff-workspace-mode .ff-added-shortcut-icon {
+    display: grid;
+    place-items: center;
+    width: 50px !important;
+    height: 50px !important;
+    min-width: 50px;
+    min-height: 50px;
+    flex: 0 0 50px !important;
+    border-radius: 15px !important;
+    font-size: 1.4rem;
+    transform: none !important;
+  }
+  body.ff-workspace-mode .ff-added-shortcut > span:nth-child(2) {
+    display: grid;
+    grid-column: 2;
+    min-width: 0;
+    gap: 3px;
+    overflow: hidden;
+  }
+  body.ff-workspace-mode .ff-added-shortcut strong {
+    display: block;
+    min-width: 0;
+    font-size: .86rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  body.ff-workspace-mode .ff-added-shortcut small {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    font-size: .72rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  body.ff-workspace-mode .ff-added-arrow {
+    grid-column: 3;
+    width: 18px;
+    margin: 0;
+    font-size: .95rem;
+    text-align: center;
+  }
+  body.ff-workspace-mode .stat-card {
+    min-width: 0;
+    gap: 10px;
+  }
+  body.ff-workspace-mode .stat-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    flex: 0 0 42px;
+    font-size: 1.15rem;
+  }
+  body.ff-workspace-mode .ff-glass-drawer .side-nav .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  body.ff-workspace-mode .ff-glass-drawer .side-nav .nav-item > span:first-child {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    flex: 0 0 40px;
+  }
+  body.ff-workspace-mode .ff-glass-drawer .side-nav .nav-item > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Compact, scrollable bottom navigation: no icon or label can collide with its neighbour. */
+  body.ff-workspace-mode .ff-bottom-nav {
+    left: 50%;
+    right: auto;
+    bottom: calc(7px + env(safe-area-inset-bottom, 0px));
+    top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    min-height: 68px;
+    padding: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-radius: 19px;
+    transform: translateX(-50%);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+  body.ff-workspace-mode .ff-bottom-nav::-webkit-scrollbar { display: none; }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item {
+    display: flex;
+    flex: 0 0 62px;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 62px;
+    min-width: 62px;
+    max-width: 62px;
+    min-height: 54px;
+    padding: 4px 3px;
+    border-radius: 13px;
+    white-space: nowrap;
+    scroll-snap-align: center;
+    transform: none !important;
+  }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item > span:first-child {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    min-height: 29px;
+    flex: 0 0 29px;
+    padding: 0;
+    border-radius: 9px;
+    font-size: 16px;
+    line-height: 1;
+  }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item > span:nth-child(2) {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .59rem;
+    line-height: 1.25;
+    text-align: center;
+    text-overflow: ellipsis;
+  }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item.active {
+    transform: none !important;
+    background: rgba(98,155,210,.12);
+  }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item.active > span:first-child {
+    width: 31px;
+    height: 31px;
+    min-width: 31px;
+    min-height: 31px;
+    flex-basis: 31px;
+  }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item.active::after {
+    top: 1px;
+    right: calc(50% - 4px);
+    width: 7px;
+    height: 7px;
+  }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item.active::before {
+    bottom: 1px;
+    width: 24px;
+    height: 2px;
+  }
+}
+@media (max-width: 380px) {
+  body.ff-workspace-mode .ff-mobile-brand strong { display: none; }
+  body.ff-workspace-mode .ff-mobile-brand-mark { width: 36px; height: 36px; flex-basis: 36px; }
+  body.ff-workspace-mode .topbar { gap: 6px; }
+  body.ff-workspace-mode .topbar > .page-tools { gap: 3px !important; padding: 3px; }
+  body.ff-workspace-mode .topbar > .page-tools .ff-menu-toggle,
+  body.ff-workspace-mode .topbar > .page-tools [data-theme-toggle] {
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px;
+    flex-basis: 35px !important;
+  }
+  body.ff-workspace-mode .topbar > .page-tools .lang-btn {
+    min-width: 25px;
+    padding-inline: 4px;
+  }
+}
+
+/* Tablet and desktop: allow the glass navigation to scroll instead of squeezing labels. */
+@media (min-width: 701px) {
+  body.ff-workspace-mode .ff-bottom-nav {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.ff-workspace-mode .ff-bottom-nav::-webkit-scrollbar { display: none; }
+  body.ff-workspace-mode .ff-bottom-nav .nav-item {
+    flex-shrink: 0;
+    min-width: 76px;
+    white-space: nowrap;
+  }
+  body.ff-workspace-mode .ff-nav-brand {
+    flex: 0 0 auto;
+  }
+  body.ff-workspace-mode .main-content {
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+    min-width: 0;
+  }
+}
+
+/* Theme-aware text and controls: no muted-on-muted or light-on-light copy. */
+:root[data-theme="light"] body.ff-workspace-mode {
+  --text: #17243a;
+  --muted: #52627a;
+}
+:root[data-theme="light"] body.ff-workspace-mode .panel,
+:root[data-theme="light"] body.ff-workspace-mode .stat-card,
+:root[data-theme="light"] body.ff-workspace-mode .live-item,
+:root[data-theme="light"] body.ff-workspace-mode .conversation-box,
+:root[data-theme="light"] body.ff-workspace-mode .community-post,
+:root[data-theme="light"] body.ff-workspace-mode .community-group-card {
+  color: #17243a;
+}
+:root[data-theme="light"] body.ff-workspace-mode .panel h1,
+:root[data-theme="light"] body.ff-workspace-mode .panel h2,
+:root[data-theme="light"] body.ff-workspace-mode .panel h3,
+:root[data-theme="light"] body.ff-workspace-mode .stat-card strong,
+:root[data-theme="light"] body.ff-workspace-mode .live-item strong,
+:root[data-theme="light"] body.ff-workspace-mode .community-post strong {
+  color: #17243a;
+}
+:root[data-theme="light"] body.ff-workspace-mode .panel .muted,
+:root[data-theme="light"] body.ff-workspace-mode .stat-card p,
+:root[data-theme="light"] body.ff-workspace-mode .live-item .muted,
+:root[data-theme="light"] body.ff-workspace-mode .ff-added-shortcut small {
+  color: #52627a;
+}
+:root[data-theme="dark"] body.ff-workspace-mode {
+  --text: #edf4ff;
+  --muted: #b0c0d5;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .panel,
+:root[data-theme="dark"] body.ff-workspace-mode .stat-card,
+:root[data-theme="dark"] body.ff-workspace-mode .live-item,
+:root[data-theme="dark"] body.ff-workspace-mode .conversation-box,
+:root[data-theme="dark"] body.ff-workspace-mode .community-post,
+:root[data-theme="dark"] body.ff-workspace-mode .community-group-card,
+:root[data-theme="dark"] body.ff-workspace-mode .profile-card,
+:root[data-theme="dark"] body.ff-workspace-mode .freelancer-filters {
+  color: #edf4ff;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .panel h1,
+:root[data-theme="dark"] body.ff-workspace-mode .panel h2,
+:root[data-theme="dark"] body.ff-workspace-mode .panel h3,
+:root[data-theme="dark"] body.ff-workspace-mode .panel label,
+:root[data-theme="dark"] body.ff-workspace-mode .panel strong,
+:root[data-theme="dark"] body.ff-workspace-mode .stat-card strong,
+:root[data-theme="dark"] body.ff-workspace-mode .live-item strong,
+:root[data-theme="dark"] body.ff-workspace-mode .community-post strong,
+:root[data-theme="dark"] body.ff-workspace-mode .community-group-card strong {
+  color: #f0f6ff;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .panel .muted,
+:root[data-theme="dark"] body.ff-workspace-mode .stat-card p,
+:root[data-theme="dark"] body.ff-workspace-mode .live-item .muted,
+:root[data-theme="dark"] body.ff-workspace-mode .community-post .muted,
+:root[data-theme="dark"] body.ff-workspace-mode .profile-info,
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-shortcut small {
+  color: #b0c0d5;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-added-arrow { color: #8bdcf9; }
+:root[data-theme="dark"] body.ff-workspace-mode .ff-page-title-chip { color: #edf6ff; }
+:root[data-theme="dark"] body.ff-workspace-mode .ff-page-title-text { color: #edf6ff; }
+:root[data-theme="dark"] body.ff-workspace-mode .secondary-btn,
+:root[data-theme="dark"] body.ff-workspace-mode .chat-chip,
+:root[data-theme="dark"] body.ff-workspace-mode .community-rail-btn:not(.community-rail-btn-primary) {
+  color: #eaf2ff !important;
+  border-color: rgba(160,194,235,.26);
+  background: linear-gradient(145deg, rgba(45,65,92,.94), rgba(17,31,52,.96)) !important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode .primary-btn,
+:root[data-theme="dark"] body.ff-workspace-mode .community-rail-btn-primary {
+  color: #fff !important;
+}
+:root[data-theme="dark"] body.ff-workspace-mode select option {
+  color: #edf4ff;
+  background: #14243a;
+}
+:root[data-theme="light"] body.ff-workspace-mode select option {
+  color: #17243a;
+  background: #fff;
+}
+body.ff-workspace-mode input,
+body.ff-workspace-mode select,
+body.ff-workspace-mode textarea {
+  color: var(--text);
+}
+:root[data-theme="dark"] body.ff-workspace-mode .ff-menu-toggle svg path { stroke: #eaf4ff; }
+
+/* Respect reduced motion without removing the static glass border. */
+@media (prefers-reduced-motion: reduce) {
+  body.ff-workspace-mode .ff-glass-edge {
+    animation: none !important;
+    opacity: .42;
+  }
+  body.ff-workspace-mode .ff-3d-glyph,
+  body.ff-workspace-mode .ff-3d-icon::before,
+  body.ff-workspace-mode .ff-3d-icon::after {
+    animation: none !important;
+  }
+}
