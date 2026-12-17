@@ -65,6 +65,7 @@ class ApiRegressionTests(unittest.TestCase):
         client_dashboard_page = self.client.get("/client-dashboard.html")
         freelancers_page = self.client.get("/client-freelancers.html")
         public_profile_page = self.client.get("/freelancer-public-profile.html")
+        freelancer_home_page = self.client.get("/freelancer-profile.html")
         script_match = re.search(r'<script[^>]+src=["\']([^"\']+\.js)["\']', freelancers_page.text)
         styles_match = re.search(r'<link[^>]+href=["\']([^"\']+\.css)["\']', freelancers_page.text)
         self.assertIsNotNone(script_match, freelancers_page.text)
@@ -75,6 +76,7 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertEqual(client_dashboard_page.status_code, 200)
         self.assertEqual(freelancers_page.status_code, 200)
         self.assertEqual(public_profile_page.status_code, 200)
+        self.assertEqual(freelancer_home_page.status_code, 200)
         for control_id in ("freelancerSearch", "freelancerMinRating", "freelancerMinPrice", "freelancerMaxPrice", "freelancerSort", "liveFreelancerList"):
             self.assertIn(f'id="{control_id}"', client_dashboard_page.text)
         self.assertEqual(script.status_code, 200)
@@ -88,8 +90,10 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertIn('/api/reviews', script.text)
         self.assertIn('/api/freelancer/dashboard-summary', script.text)
         self.assertIn('.freelancer-quote-form', script.text)
-        self.assertIn('Available opportunities:', script.text)
-        self.assertIn('.ff-home-progress', styles.text)
+        self.assertIn('Saved answers:', script.text)
+        for control_id in ("ffFreelancerStatsToggle", "ffFreelancerStatsPanel", "ffHomeProfileAnswered"):
+            self.assertIn(f'id="{control_id}"', freelancer_home_page.text)
+        self.assertIn('.ff-home-stats-fab', styles.text)
         self.assertIn('.community-page .chat-widget', styles.text)
         self.assertIn('left:24px;right:auto', re.sub(r'\s+', '', styles.text))
         self.assertNotIn('AIza', script.text + styles.text)
@@ -103,6 +107,15 @@ class ApiRegressionTests(unittest.TestCase):
         client_id = client["user"]["id"]
 
         def seed_dashboard_data(state):
+            profile = next(item for item in state["freelancers"] if item["userId"] == freelancer_id)
+            profile["onboardingAnswers"] = {
+                f"onboarding_{index:02d}": f"onboarding answer {index}" if index <= 15 else ""
+                for index in range(1, 31)
+            }
+            profile["privateProfileAnswers"] = {
+                f"q{index:02d}": f"private answer {index}" if index <= 15 else ""
+                for index in range(1, 31)
+            }
             state["freelancerPortfolioProjects"].extend([
                 {"id": "port-one", "freelancerUserId": freelancer_id},
                 {"id": "port-two", "freelancerUserId": freelancer_id},
@@ -130,8 +143,28 @@ class ApiRegressionTests(unittest.TestCase):
             "portfolioCount": 2,
             "opportunitiesCount": 2,
             "conversationsCount": 1,
-            "profileCompletion": 95,
+            "profileQuestionsAnswered": 30,
+            "profileQuestionsTotal": 60,
+            "profileCompletion": 50,
         })
+
+        def complete_all_sixty_questions(state):
+            profile = next(item for item in state["freelancers"] if item["userId"] == freelancer_id)
+            profile["onboardingAnswers"] = {
+                f"onboarding_{index:02d}": f"onboarding answer {index}"
+                for index in range(1, 31)
+            }
+            profile["privateProfileAnswers"] = {
+                f"q{index:02d}": f"private answer {index}"
+                for index in range(1, 31)
+            }
+        self.client.app.state.database.mutate(complete_all_sixty_questions)
+        complete_response = self.client.get(
+            "/api/freelancer/dashboard-summary",
+            headers=self.auth(freelancer["token"]),
+        )
+        self.assertEqual(complete_response.json()["profileQuestionsAnswered"], 60)
+        self.assertEqual(complete_response.json()["profileCompletion"], 100)
 
         self.assertEqual(
             self.client.get("/api/freelancer/dashboard-summary").status_code,
