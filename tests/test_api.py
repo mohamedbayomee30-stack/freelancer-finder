@@ -663,9 +663,10 @@ class ApiRegressionTests(unittest.TestCase):
 
 
     def test_freelancer_home_premium_dashboard_markup_and_assets(self):
-        home = (ROOT / "freelancer-profile.html").read_text(encoding="utf-8")
-        script = (ROOT / "script.js").read_text(encoding="utf-8")
-        styles = (ROOT / "styles.css").read_text(encoding="utf-8")
+        root = Path(__file__).resolve().parents[1]
+        home = (root / "freelancer-profile.html").read_text(encoding="utf-8")
+        script = (root / "script.js").read_text(encoding="utf-8")
+        styles = (root / "styles.css").read_text(encoding="utf-8")
         for marker in ("ff-home-hero", "ffHomeUserName", "ffHomeVisiblePortfolio",
                        "ffHomeVisibleOpportunities", "ffHomeVisibleConversations",
                        "ffHomeVisibleProgressRing", "ffHomeVisiblePercent"):
@@ -674,9 +675,9 @@ class ApiRegressionTests(unittest.TestCase):
         self.assertIn("--ff-home-progress", script)
         self.assertIn(".ff-home-overview", styles)
         self.assertIn("@media(max-width:680px)", styles)
-        self.assertEqual(script, (ROOT / "dist" / "script.js").read_text(encoding="utf-8"))
-        self.assertEqual(styles, (ROOT / "dist" / "styles.css").read_text(encoding="utf-8"))
-        self.assertEqual(home, (ROOT / "dist" / "freelancer-profile.html").read_text(encoding="utf-8"))
+        self.assertEqual(script, (root / "dist" / "script.js").read_text(encoding="utf-8"))
+        self.assertEqual(styles, (root / "dist" / "styles.css").read_text(encoding="utf-8"))
+        self.assertEqual(home, (root / "dist" / "freelancer-profile.html").read_text(encoding="utf-8"))
 
 if __name__ == "__main__":
     unittest.main()
