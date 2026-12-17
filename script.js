@@ -710,27 +710,32 @@ if (onboardingForm) {
       const button = onboardingForm.querySelector('[type="submit"]');
       button.disabled = true;
       button.textContent = t('جاري حفظ الملف...', 'Saving profile...');
-      const services = Array.from(onboardingForm.querySelectorAll('[name="onboardServices"]:checked')).map((el) => el.value);
+      const selectedLabel = (id) => {
+        const field = $(id);
+        return field?.selectedOptions?.[0]?.textContent?.trim() || field?.value || '';
+      };
+      const services = Array.from(onboardingForm.querySelectorAll('[name="onboardServices"]:checked'))
+        .map(el => el.closest('.choice-option')?.textContent?.trim() || el.value);
       const payload = {
         language: currentLanguage,
         name: $('onboardName').value.trim(),
         category: $('onboardSpecialty').value,
         services,
-        title: $('onboardSpecialty').selectedOptions[0]?.textContent || $('onboardSpecialty').value,
-        experience: $('onboardExperience').value,
+        title: selectedLabel('onboardSpecialty'),
+        experience: selectedLabel('onboardExperience'),
         skills: $('onboardSkills').value.trim(),
         tools: $('onboardTools').value.trim(),
         education: '',
         portfolio: $('onboardPortfolio').value.trim(),
         workSamples: $('onboardSamples').value.trim(),
         bio: $('onboardBio').value.trim(),
-        workType: $('onboardWorkType').value,
+        workType: selectedLabel('onboardWorkType'),
         rate: $('onboardRate').value,
-        availability: $('onboardAvailability').value,
+        availability: selectedLabel('onboardAvailability'),
         weeklyHours: '',
         languages: $('onboardLanguages').value.trim(),
-        responseTime: $('onboardResponse').value,
-        communicationPreference: $('onboardCommunication').value,
+        responseTime: selectedLabel('onboardResponse'),
+        communicationPreference: selectedLabel('onboardCommunication'),
         onboardingAnswers: window.__ffCollectOnboardingAnswers ? window.__ffCollectOnboardingAnswers() : {}
       };
       try {
