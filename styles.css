@@ -4209,3 +4209,91 @@ body.ff-workspace-mode .ff-bottom-nav .nav-item[href="client-chats.html"].active
   .client-hero-links{gap:7px}
   .client-hero-links a{min-height:42px;padding:7px 6px;font-size:.71rem}
 }
+
+
+/* Freelancer presence: animated blue signal around the profile photo. */
+.ff-home-avatar-wrap{
+  isolation:isolate;
+  box-shadow:0 0 0 5px rgba(78,172,255,.15),0 0 26px rgba(47,161,255,.46);
+  animation:ff-home-avatar-aura 2.8s ease-in-out infinite
+}
+.ff-home-avatar-wrap::before,
+.ff-home-avatar-wrap::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:-5px;
+  border:1.5px solid rgba(92,190,255,.82);
+  border-radius:50%;
+  pointer-events:none;
+  opacity:0;
+  animation:ff-home-avatar-ring 2.8s cubic-bezier(.18,.62,.3,1) infinite
+}
+.ff-home-avatar-wrap::after{
+  animation-delay:1.4s;
+  border-color:rgba(83,145,255,.72)
+}
+.ff-home-avatar{
+  position:relative;
+  z-index:1
+}
+.ff-home-avatar-status{
+  z-index:2;
+  box-shadow:0 0 0 3px rgba(46,230,166,.14),0 0 12px rgba(46,230,166,.62);
+  animation:ff-home-online-pulse 2s ease-in-out infinite
+}
+@keyframes ff-home-avatar-ring{
+  0%{transform:scale(.92);opacity:.72;box-shadow:0 0 10px rgba(58,164,255,.34)}
+  100%{transform:scale(1.62);opacity:0;box-shadow:0 0 25px rgba(58,164,255,0)}
+}
+@keyframes ff-home-avatar-aura{
+  0%,100%{box-shadow:0 0 0 5px rgba(78,172,255,.12),0 0 23px rgba(47,161,255,.34)}
+  50%{box-shadow:0 0 0 8px rgba(78,172,255,.2),0 0 37px rgba(47,161,255,.58)}
+}
+@keyframes ff-home-online-pulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(46,230,166,.12),0 0 8px rgba(46,230,166,.42)}
+  50%{box-shadow:0 0 0 5px rgba(46,230,166,.05),0 0 15px rgba(46,230,166,.78)}
+}
+
+/* The decorative planet stays centered while its orbital rings revolve. */
+.ff-home-orbit-one{
+  transform-origin:center;
+  animation:ff-home-orbit-spin-one 13s linear infinite
+}
+.ff-home-orbit-two{
+  transform-origin:center;
+  animation:ff-home-orbit-spin-two 18s linear infinite
+}
+.ff-home-globe{
+  transform-origin:center;
+  animation:ff-home-globe-float 4.8s ease-in-out infinite
+}
+.ff-home-spark-one{animation:ff-home-spark-twinkle 2.8s ease-in-out infinite}
+.ff-home-spark-two{animation:ff-home-spark-twinkle 3.4s ease-in-out -1.3s infinite}
+@keyframes ff-home-orbit-spin-one{
+  from{transform:rotate(-24deg)}
+  to{transform:rotate(336deg)}
+}
+@keyframes ff-home-orbit-spin-two{
+  from{transform:rotate(35deg)}
+  to{transform:rotate(-325deg)}
+}
+@keyframes ff-home-globe-float{
+  0%,100%{transform:translateY(0) rotate(-4deg)}
+  50%{transform:translateY(-6px) rotate(4deg)}
+}
+@keyframes ff-home-spark-twinkle{
+  0%,100%{opacity:.62;filter:drop-shadow(0 0 2px rgba(98,223,255,.35))}
+  50%{opacity:1;filter:drop-shadow(0 0 9px rgba(98,223,255,.95))}
+}
+@media(prefers-reduced-motion:reduce){
+  .ff-home-avatar-wrap,
+  .ff-home-avatar-wrap::before,
+  .ff-home-avatar-wrap::after,
+  .ff-home-avatar-status,
+  .ff-home-orbit-one,
+  .ff-home-orbit-two,
+  .ff-home-globe,
+  .ff-home-spark-one,
+  .ff-home-spark-two{animation:none!important}
+}
